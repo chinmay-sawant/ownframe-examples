@@ -15,7 +15,7 @@ import (
 
 func main() {
 	webMode := flag.Bool("web", false, "serve the picture in a browser on -addr")
-	addr := flag.String("addr", "127.0.0.1:8122", "listen address for -web")
+	addr := flag.String("addr", "127.0.0.1:8127", "listen address for -web")
 	flag.Parse()
 
 	app, err := resize.New()
