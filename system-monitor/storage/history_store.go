@@ -5,33 +5,74 @@ import (
 	"time"
 )
 
-// Append writes metric rows for a session. A duplicate row (same session,
-// metric, device, and timestamp) is ignored rather than overwriting, so a
-// retried batch cannot corrupt history. The second return counts rows the
-// store kept.
-func (s *Store) Append(ctx context.Context, sessionID int64, rows []Row) (int, error) {
-	return 0, errNotImplemented
-}
-
 // History returns raw rows in ID order, oldest first.
 func (s *Store) History(ctx context.Context, q Query) ([]Point, error) {
-	return nil, errNotImplemented
-}
+	if err := s.ready(); err != nil {
+		return nil, err
+	}
+	if q.SessionID == 0 {
+		return nil, errNoSession
+	}
 
-// Aggregates returns downsampled buckets in bucket order.
-func (s *Store) Aggregates(ctx context.Context, q Query) ([]Aggregate, error) {
-	return nil, errNotImplemented
-}
+	limit := q.Limit
+	if limit <= 0 {
+		limit = defaultHistoryLimit
+	}
 
-// Retain folds raw rows older than RawRetention into aggregates, deletes the
-// folded rows in bounded batches, drops aggregates older than
-// AggregateRetention, and trims both tables to their caps. It is safe to run
-// while sessions are recording and while the UI reads history.
-func (s *Store) Retain(ctx context.Context, now time.Time) (RetainResult, error) {
-	return RetainResult{}, errNotImplemented
-}
+	query := `SELECT id, metric, device, ts_ns, mono_ns, value, valid
+FROM metric_history WHERE session_id = ?`
+	args := []any{q.SessionID}
 
-// CountRows returns how many raw rows a session holds.
-func (s *Store) CountRows(ctx context.Context, sessionID int64) (int64, error) {
-	return 0, errNotImplemented
+	if q.Metric != "" {
+		query += " AND metric = ?"
+		args = append(args, string(q.Metric))
+	}
+	if q.Device != "" {
+		query += " AND device = ?"
+		args = append(args, q.Device)
+	}
+	if !q.Since.IsZero() {
+		query += " AND ts_ns >= ?"
+		args = append(args, q.Since.UnixNano())
+	}
+	if !q.Until.IsZero() {
+		query += " AND ts_ns <= ?"
+		args = append(args, q.Until.UnixNano())
+	}
+	if q.AfterID > 0 {
+		query += " AND id > ?"
+		args = append(args, q.AfterID)
+	}
+
+	query += " ORDER BY id LIMIT ?"
+	args = append(args, limit)
+
+	ctx, cancel := s.opCtx(ctx)
+	defer cancel()
+
+	rows, err := s.db.QueryContext(ctx, query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var out []Point
+
+	for rows.Next() {
+		var (
+			p     Point
+			ts    int64
+			mono  int64
+			valid int
+		)
+		if err := rows.Scan(&p.ID, &p.Metric, &p.Device, &ts, &mono, &p.Value, &valid); err != nil {
+			return nil, err
+		}
+		p.At = time.Unix(0, ts)
+		p.Mono = time.Duration(mono)
+		p.Valid = valid != 0
+		out = append(out, p)
+	}
+
+	return out, rows.Err()
 }
