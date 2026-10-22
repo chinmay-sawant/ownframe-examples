@@ -1,8 +1,9 @@
 package login_test
 
 import (
+	"bytes"
 	"context"
-	"image/color"
+	"image/png"
 	"math"
 	"testing"
 
@@ -58,7 +59,55 @@ func assertFilledFrame(t *testing.T, app *login.App) {
 	}
 }
 
-var (
-	pageBackground = color.RGBA{R: 0xf4, G: 0xf1, B: 0xea, A: 0xff}
-	cardBackground = color.RGBA{R: 0xff, G: 0xff, B: 0xff, A: 0xff}
-)
+func TestSetSizeClampsAndRedraws(t *testing.T) {
+	t.Parallel()
+
+	ctx := context.Background()
+	app := newApp(t, ctx)
+	before := app.Generation()
+
+	app.SetSize(10, 10)
+	width, height := app.Size()
+	if width != login.MinWidth || height != login.MinHeight {
+		t.Fatalf("clamped size = %d x %d", width, height)
+	}
+
+	if err := app.Redraw(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	cfg, err := png.DecodeConfig(bytes.NewReader(app.PNG()))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if cfg.Width != login.MinWidth || cfg.Height != login.MinHeight {
+		t.Fatalf("png = %d x %d", cfg.Width, cfg.Height)
+	}
+
+	if app.Generation() <= before {
+		t.Fatalf("generation = %d, before = %d", app.Generation(), before)
+	}
+}
+
+func TestFieldHitBoxStaysInsideTheCard(t *testing.T) {
+	t.Parallel()
+
+	ctx := context.Background()
+	app := newApp(t, ctx)
+	card := boxByID(t, app, "card")
+	email := boxByID(t, app, "email")
+
+	if email.X < card.X || email.Y < card.Y {
+		t.Fatalf("email origin = %.1f, %.1f, card origin = %.1f, %.1f", email.X, email.Y, card.X, card.Y)
+	}
+
+	if email.X+email.W > card.X+card.W+1 || email.Y+email.H > card.Y+card.H+1 {
+		t.Fatalf("email extends outside the card")
+	}
+
+	click(t, ctx, app, "email", "")
+	if got := app.Page().FocusedField(); got != "email" {
+		t.Fatalf("focus = %q", got)
+	}
+}
