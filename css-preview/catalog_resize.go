@@ -26,8 +26,8 @@ func (d *demo) checkSize() {
 	d.wake()
 }
 
-// remeasureCatalog lays the whole catalog out again and measures its rows,
-// so a resize gets fresh geometry. The windowed rows come back after it.
+// remeasureCatalog lays the whole catalog out again and measures its rows, so
+// a resize gets fresh geometry. The windowed rows come back after it.
 func (d *demo) remeasureCatalog(ctx context.Context) error {
 	w := d.window
 	if w == nil {
