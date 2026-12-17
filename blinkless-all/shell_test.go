@@ -361,7 +361,7 @@ func TestClickingATabLoadsThatTab(t *testing.T) {
 				}
 			}
 
-			if len(page.Probe().PNG()) == 0 { //nolint:contextcheck // Probe().PNG() takes no context
+			if len(page.Probe().PNG()) == 0 {
 				t.Errorf("after clicking %s: empty picture", target.ID)
 			}
 		})
