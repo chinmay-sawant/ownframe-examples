@@ -3,6 +3,7 @@ package ui
 import (
 	"context"
 	"errors"
+	"time"
 )
 
 // drainBudget bounds the worker answers one tick applies so a burst cannot
@@ -16,6 +17,8 @@ func (a *App) tick(ctx context.Context) error {
 	if w, h := a.page.Size(); w != a.viewW || h != a.viewH {
 		changed = true
 	}
+
+	a.pollWorkingTree()
 
 	for range drainBudget {
 		select {
@@ -39,16 +42,39 @@ func (a *App) tick(ctx context.Context) error {
 	return nil
 }
 
+// pollWorkingTree asks git for a fresh snapshot when the poll interval elapses.
+func (a *App) pollWorkingTree() {
+	if a.pollEvery <= 0 || a.loading || a.loadingMore || !a.work.idle() || len(a.work.out) > 0 {
+		return
+	}
+
+	if a.lastPoll.IsZero() {
+		a.lastPoll = time.Now()
+
+		return
+	}
+
+	if time.Since(a.lastPoll) < a.pollEvery {
+		return
+	}
+
+	a.lastPoll = time.Now()
+	a.startLoad(jobLoad)
+}
+
 // applyResult folds one worker answer into app state and reports whether the
 // frame changed.
 func (a *App) applyResult(r result) bool {
 	switch r.kind {
-	case jobLoad, jobFetch:
+	case jobLoad, jobFetch, jobStage, jobUnstage, jobStageAll, jobUnstageAll,
+		jobDiscard, jobStageHunk, jobUnstageHunk, jobDiscardHunk, jobCommit:
 		return a.applyLoad(r)
 	case jobPage:
 		return a.applyPage(r)
 	case jobDetail:
 		return a.applyDetail(r)
+	case jobWTDetail:
+		return a.applyWTDetail(r)
 	default:
 		return false
 	}
@@ -93,6 +119,14 @@ func (a *App) applyLoad(r result) bool {
 		a.selIdx = 0
 	}
 
+	if r.committed {
+		a.commitSubj = ""
+		a.commitBody = ""
+		a.amend = false
+		a.page.Form().SetFormValue("commit-subject", "")
+		a.page.Form().SetFormValue("commit-body", "")
+	}
+
 	a.detail = nil
 	a.detailHash = ""
 	a.detailDiffs = nil
@@ -109,6 +143,36 @@ func (a *App) applyLoad(r result) bool {
 	}
 
 	a.ensureVisible()
+	a.syncWorkingView()
+
+	return true
+}
+
+// applyWTDetail stores a working tree file diff when it still matches the open
+// file view.
+func (a *App) applyWTDetail(r result) bool {
+	if r.hash != a.wtPath || r.staged != a.wtStaged {
+		return false
+	}
+
+	a.lastCmd, a.lastMs = r.cmd, r.ms
+	if r.err != nil {
+		a.wtLoaded = true
+		a.wtDiff = nil
+		a.statusErr = r.err.Error()
+
+		return true
+	}
+
+	a.wtLoaded = true
+	if len(r.diffs) > 0 {
+		d := r.diffs[0]
+		a.wtDiff = &d
+	} else {
+		a.wtDiff = nil
+	}
+
+	a.statusErr = ""
 
 	return true
 }

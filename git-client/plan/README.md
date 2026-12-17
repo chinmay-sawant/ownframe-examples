@@ -61,11 +61,11 @@ Read next: [features.md](features.md), [themes.md](themes.md),
 
 ### Phase 5: working tree and staging
 
-- [ ] Unstaged and staged lists with counts
-- [ ] Stage and unstage a file, a hunk, or everything
-- [ ] Commit box with subject length hint
-- [ ] Discard with a confirm step
-- [ ] Refresh when the working tree changes
+- [x] Unstaged and staged lists with counts
+- [x] Stage and unstage a file, a hunk, or everything
+- [x] Commit box with subject length hint
+- [x] Discard with a confirm step
+- [x] Refresh when the working tree changes
 
 ### Phase 6: visualizations
 

@@ -22,29 +22,47 @@ const (
 	jobFetch
 	jobPage
 	jobDetail
+	jobWTDetail
+	jobStage
+	jobUnstage
+	jobStageAll
+	jobUnstageAll
+	jobDiscard
+	jobStageHunk
+	jobUnstageHunk
+	jobDiscardHunk
+	jobCommit
 )
 
 // job is one request for the git worker.
 type job struct {
-	kind jobKind
-	gen  uint64
-	rev  string
-	skip int
+	kind      jobKind
+	gen       uint64
+	rev       string
+	skip      int
+	path      string
+	patch     string
+	message   string
+	staged    bool
+	untracked bool
+	amend     bool
 }
 
 // result is one answer from the git worker.
 type result struct {
-	kind     jobKind
-	gen      uint64
-	hash     string
-	cmd      string
-	ms       int64
-	status   gitcli.Status
-	commits  []gitcli.Commit
-	branches []gitcli.Branch
-	detail   gitcli.Detail
-	diffs    []gitcli.FileDiff
-	err      error
+	kind      jobKind
+	gen       uint64
+	hash      string
+	cmd       string
+	ms        int64
+	status    gitcli.Status
+	commits   []gitcli.Commit
+	branches  []gitcli.Branch
+	detail    gitcli.Detail
+	diffs     []gitcli.FileDiff
+	staged    bool
+	committed bool
+	err       error
 }
 
 // worker runs git calls off the UI loop. One job runs at a time and answers
@@ -96,6 +114,16 @@ func (w *worker) post(j job) bool {
 		kept := make([]job, 0, len(w.queue)+1)
 		for _, q := range w.queue {
 			if q.kind != jobDetail {
+				kept = append(kept, q)
+			}
+		}
+
+		kept = append(kept, j)
+		w.queue = kept
+	case jobWTDetail:
+		kept := make([]job, 0, len(w.queue)+1)
+		for _, q := range w.queue {
+			if q.kind != jobWTDetail {
 				kept = append(kept, q)
 			}
 		}
@@ -230,6 +258,11 @@ func (w *worker) exec(ctx context.Context, j job) result {
 		return w.page(ctx, j)
 	case jobDetail:
 		return w.show(ctx, j)
+	case jobWTDetail:
+		return w.wtDetail(ctx, j)
+	case jobStage, jobUnstage, jobStageAll, jobUnstageAll, jobDiscard,
+		jobStageHunk, jobUnstageHunk, jobDiscardHunk, jobCommit:
+		return w.mutate(ctx, j)
 	default:
 		return result{kind: j.kind}
 	}
@@ -245,34 +278,116 @@ func (w *worker) load(ctx context.Context, j job) result {
 		}
 	}
 
-	st, err := w.repo.Status(ctx)
-	if err != nil {
-		return result{kind: j.kind, gen: j.gen, cmd: "git status", ms: millisSince(start), err: err}
-	}
-
-	commits, err := w.repo.Log(ctx, gitcli.LogOptions{Max: logPageSize})
-	if err != nil {
-		return result{kind: j.kind, gen: j.gen, cmd: "git log", ms: millisSince(start), err: err}
-	}
-
-	branches, err := w.repo.Branches(ctx)
-	if err != nil {
-		return result{kind: j.kind, gen: j.gen, cmd: "git for-each-ref", ms: millisSince(start), err: err}
-	}
-
 	cmd := "refresh"
 	if j.kind == jobFetch {
 		cmd = "git fetch"
 	}
 
+	return w.snapshot(ctx, j.kind, j.gen, cmd, start)
+}
+
+// snapshot reads status, the first history page, and branches.
+func (w *worker) snapshot(ctx context.Context, kind jobKind, gen uint64, cmd string, start time.Time) result {
+	st, err := w.repo.Status(ctx)
+	if err != nil {
+		return result{kind: kind, gen: gen, cmd: "git status", ms: millisSince(start), err: err}
+	}
+
+	commits, err := w.repo.Log(ctx, gitcli.LogOptions{Max: logPageSize})
+	if err != nil {
+		return result{kind: kind, gen: gen, cmd: "git log", ms: millisSince(start), err: err}
+	}
+
+	branches, err := w.repo.Branches(ctx)
+	if err != nil {
+		return result{kind: kind, gen: gen, cmd: "git for-each-ref", ms: millisSince(start), err: err}
+	}
+
 	return result{
-		kind:     j.kind,
-		gen:      j.gen,
+		kind:     kind,
+		gen:      gen,
 		cmd:      cmd,
 		ms:       millisSince(start),
 		status:   st,
 		commits:  commits,
 		branches: branches,
+	}
+}
+
+// mutate runs one working tree or history write and reloads the snapshot.
+func (w *worker) mutate(ctx context.Context, j job) result {
+	start := time.Now()
+
+	var (
+		cmd string
+		err error
+	)
+
+	switch j.kind {
+	case jobStage:
+		cmd = "git add"
+		err = w.repo.Stage(ctx, j.path)
+	case jobUnstage:
+		cmd = "git reset"
+		err = w.repo.Unstage(ctx, j.path)
+	case jobStageAll:
+		cmd = "git add"
+		err = w.repo.Stage(ctx, ".")
+	case jobUnstageAll:
+		cmd = "git reset"
+		err = w.repo.Unstage(ctx, ".")
+	case jobDiscard:
+		cmd = "git discard"
+		err = w.repo.Discard(ctx, j.path, j.untracked)
+	case jobStageHunk:
+		cmd = "git apply"
+		err = w.repo.ApplyPatch(ctx, j.patch, false)
+	case jobUnstageHunk:
+		cmd = "git apply"
+		err = w.repo.ApplyPatch(ctx, j.patch, true)
+	case jobDiscardHunk:
+		cmd = "git apply"
+		err = w.repo.DiscardHunk(ctx, j.patch)
+	case jobCommit:
+		cmd = "git commit"
+		err = w.repo.Commit(ctx, j.message, j.amend)
+	}
+
+	if err != nil {
+		return result{kind: j.kind, gen: j.gen, cmd: cmd, ms: millisSince(start), err: err}
+	}
+
+	res := w.snapshot(ctx, j.kind, j.gen, cmd, start)
+	if res.err == nil && j.kind == jobCommit {
+		res.committed = true
+	}
+
+	return res
+}
+
+// wtDetail reads the diff of one working tree file.
+func (w *worker) wtDetail(ctx context.Context, j job) result {
+	start := time.Now()
+
+	var (
+		files []gitcli.FileDiff
+		err   error
+	)
+
+	if !j.staged && j.untracked {
+		files, err = w.repo.DiffUntracked(ctx, j.path)
+	} else {
+		files, err = w.repo.Diff(ctx, gitcli.DiffOptions{Staged: j.staged, Path: j.path})
+	}
+
+	return result{
+		kind:   j.kind,
+		hash:   j.path,
+		staged: j.staged,
+		cmd:    "git diff",
+		ms:     millisSince(start),
+		diffs:  files,
+		err:    err,
 	}
 }
 

@@ -19,5 +19,7 @@ func (a *App) handlers() ownframe.Handlers {
 		KeyDown: a.onKeyDown,
 		KeyUp:   a.onKeyUp,
 		Wheel:   a.onWheel,
+		Change:  a.onChange,
+		Submit:  a.onSubmit,
 	}
 }

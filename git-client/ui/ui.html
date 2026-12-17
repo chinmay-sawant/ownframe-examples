@@ -30,12 +30,24 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:sa
 .srow{position:absolute;box-sizing:border-box;padding:0 12px;line-height:26px;white-space:nowrap;overflow:hidden;background:var(--panel);color:var(--fg)}
 .srow.group{color:var(--muted);font-size:11px;font-weight:bold}
 .srow.current{color:var(--accent)}
+.srow.file{display:flex;align-items:center;gap:6px;padding:0 12px;line-height:26px;white-space:nowrap;overflow:hidden;background:var(--panel);color:var(--fg)}
+.srow .sname{flex:1 1 0;overflow:hidden;white-space:nowrap}
+.st.u{color:var(--muted)}
+.st.t{color:var(--muted)}
+.commitbox{background:var(--panel);border-top:1px solid var(--line)}
+.chint{position:absolute;color:var(--muted);font-size:11px;line-height:14px;white-space:nowrap;overflow:hidden}
+.chint.warn{color:var(--del-fg)}
+.cinput,.cbody{position:absolute;box-sizing:border-box;background:var(--row);color:var(--fg);border:1px solid var(--btn-line);border-radius:4px;font-family:sans-serif;font-size:12px;padding:4px 6px}
+.cbody{white-space:pre-wrap}
+.cbtn{position:absolute;box-sizing:border-box;background:var(--btn);border:1px solid var(--btn-line);border-radius:4px;color:var(--fg);font-family:sans-serif;font-size:12px;line-height:24px;text-align:center;white-space:nowrap;overflow:hidden}
+.cbtn.on{border-color:var(--accent);color:var(--accent)}
 .dline{position:absolute;box-sizing:border-box;padding:0 12px;line-height:20px;white-space:nowrap;overflow:hidden;color:var(--fg)}
 .dline.title{font-weight:bold;font-size:14px}
 .dline.muted{color:var(--muted)}
 .dline.mono{font-family:monospace;color:var(--muted)}
 .dline.section{font-weight:bold}
 .dline.link{color:var(--accent)}
+.dline.warn{color:var(--del-fg);font-weight:bold}
 .dline.diff-hunk{background:var(--hunk-bg);color:var(--muted);font-family:monospace;font-size:12px}
 .dline.diff-meta{color:var(--muted);font-family:monospace;font-size:12px}
 .dline.diff-line{padding:0;white-space:pre}
@@ -69,7 +81,14 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:sa
   <div class="tools">{{range .Buttons}}<button id="{{.ID}}" class="btn" type="button" data-action="{{.Action}}" aria-label="{{.Label}}">{{.Text}}</button>{{end}}</div>
 </div>
 <div id="sidebar" class="pane sidebar" style="left:{{.Sidebar.X}}px;top:{{.Sidebar.Y}}px;width:{{.Sidebar.W}}px;height:{{.Sidebar.H}}px">
-{{range .SideItems}}<div class="srow {{.Class}}" style="left:0;top:{{.Top}}px;width:{{$.Sidebar.W}}px;height:{{.H}}px">{{.Text}}</div>{{end}}
+{{range .SideItems}}<div{{if .ID}} id="{{.ID}}"{{end}} class="srow {{.Class}}"{{if .Action}} data-action="{{.Action}}"{{end}} style="left:0;top:{{.Top}}px;width:{{$.Sidebar.W}}px;height:{{.H}}px">{{if .File}}<span class="st {{.StClass}}">{{.Status}}</span><span class="sname">{{.Text}}</span>{{else}}{{.Text}}{{end}}</div>{{end}}
+</div>
+<div id="commitbox" class="pane commitbox" style="left:{{.CommitBox.X}}px;top:{{.CommitBox.Y}}px;width:{{.CommitBox.W}}px;height:{{.CommitBox.H}}px">
+<input id="commit-subject" class="cinput" type="text" data-bind="CommitSubject" placeholder="Commit subject" aria-label="Commit subject" style="left:8px;top:8px;width:{{.CommitFieldW}}px;height:28px">
+<div id="commit-hint" class="chint{{if .SubjectWarn}} warn{{end}}" style="left:8px;top:38px;width:{{.CommitFieldW}}px;height:14px">{{.SubjectHint}}</div>
+<textarea id="commit-body" class="cbody" data-bind="CommitBody" placeholder="Description (optional)" aria-label="Commit body" style="left:8px;top:54px;width:{{.CommitFieldW}}px;height:54px"></textarea>
+<button id="commit-btn" class="cbtn" type="button" data-action="commit-submit" aria-label="Commit staged changes" style="left:8px;top:116px;width:92px;height:26px">Commit</button>
+<button id="amend-btn" class="cbtn{{if .Amend}} on{{end}}" type="button" data-action="amend-toggle" aria-label="Amend last commit" style="left:108px;top:116px;width:70px;height:26px">Amend</button>
 </div>
 <div id="history" class="pane history" style="left:{{.History.X}}px;top:{{.History.Y}}px;width:{{.History.W}}px;height:{{.History.H}}px">
 {{range .Rows}}<div id="c-{{.Hash}}" class="row{{if .Class}} {{.Class}}{{end}}" data-action="{{.Action}}" style="left:0;top:{{.Top}}px;width:{{$.History.W}}px;height:{{.H}}px">

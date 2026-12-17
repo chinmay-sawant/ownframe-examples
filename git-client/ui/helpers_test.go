@@ -110,6 +110,7 @@ func newTestApp(t *testing.T, repo *gitcli.Repo, dataDir string) *App {
 		t.Fatal(err)
 	}
 
+	app.pollEvery = 0
 	t.Cleanup(func() { _ = app.Close() })
 
 	return app

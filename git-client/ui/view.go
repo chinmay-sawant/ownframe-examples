@@ -10,6 +10,7 @@ type View struct {
 	Height      int
 	Toolbar     Rect
 	Sidebar     Rect
+	CommitBox   Rect
 	History     Rect
 	Detail      Rect
 	Status      Rect
@@ -21,6 +22,13 @@ type View struct {
 	DetailLines []DetailLine
 	StatusText  string
 	StatusError bool
+
+	CommitFieldW  int
+	CommitSubject string
+	CommitBody    string
+	SubjectHint   string
+	SubjectWarn   bool
+	Amend         bool
 }
 
 // Button is one toolbar action.
@@ -33,10 +41,15 @@ type Button struct {
 
 // SideItem is one visible sidebar row.
 type SideItem struct {
-	Top   int
-	H     int
-	Class string
-	Text  string
+	Top     int
+	H       int
+	ID      string
+	Action  template.URL
+	Class   string
+	Text    string
+	File    bool
+	Status  string
+	StClass string
 }
 
 // RowView is one visible commit row.

@@ -269,7 +269,8 @@ func TestCommitListWindowedAndWheelScrolls(t *testing.T) {
 		t.Fatalf("wheel outside panes = took %v err %v", took, err)
 	}
 
-	sideStart, sideEnd := rowWindow(0, lay.Sidebar.H, SideRowH, len(app.branches)+sideGroupCount, RowOverscan)
+	sideCount := len(sideEntries(app.branches, app.status))
+	sideStart, sideEnd := rowWindow(0, sidebarListH(lay), SideRowH, sideCount, RowOverscan)
 	if len(app.View().SideItems) != sideEnd-sideStart {
 		t.Fatalf("windowed sidebar items = %d, want %d", len(app.View().SideItems), sideEnd-sideStart)
 	}

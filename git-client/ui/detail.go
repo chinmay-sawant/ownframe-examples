@@ -16,9 +16,13 @@ const (
 	wordDiffLims = 40000
 )
 
-// detailLines builds the full detail pane rows for the selected commit, its
-// file list, or the open file diff.
+// detailLines builds the full detail pane rows for the open working file,
+// selected commit, or open commit file diff.
 func (a *App) detailLines() []DetailLine {
+	if a.wtPath != "" {
+		return a.workingTreeLines()
+	}
+
 	if len(a.commits) == 0 {
 		return []DetailLine{{Text: "No commits yet", Class: "muted"}}
 	}
@@ -190,29 +194,38 @@ func (a *App) diffLines(f gitcli.FileDiff) []DetailLine {
 
 	for _, h := range f.Hunks {
 		rows = append(rows, DetailLine{Text: h.Header, Class: "diff-hunk"})
-		parts := hunkParts(h)
-		for i, line := range h.Lines {
-			if line.Kind == '\\' {
-				rows = append(rows, DetailLine{Text: "\\ " + line.Text, Class: "diff-meta"})
+		rows = append(rows, hunkLineRows(h)...)
+	}
 
-				continue
-			}
+	return rows
+}
 
-			class, sign := diffLineStyle(line.Kind)
-			p := parts[i]
-			if len(p) == 0 {
-				p = []DiffPart{{Text: line.Text}}
-			}
+// hunkLineRows renders the lines of one hunk with word-level highlights.
+func hunkLineRows(h gitcli.Hunk) []DetailLine {
+	rows := make([]DetailLine, 0, len(h.Lines))
+	parts := hunkParts(h)
 
-			rows = append(rows, DetailLine{
-				Class: class,
-				Diff:  true,
-				OldNo: lineNumber(line.Old),
-				NewNo: lineNumber(line.New),
-				Sign:  sign,
-				Parts: p,
-			})
+	for i, line := range h.Lines {
+		if line.Kind == '\\' {
+			rows = append(rows, DetailLine{Text: "\\ " + line.Text, Class: "diff-meta"})
+
+			continue
 		}
+
+		class, sign := diffLineStyle(line.Kind)
+		p := parts[i]
+		if len(p) == 0 {
+			p = []DiffPart{{Text: line.Text}}
+		}
+
+		rows = append(rows, DetailLine{
+			Class: class,
+			Diff:  true,
+			OldNo: lineNumber(line.Old),
+			NewNo: lineNumber(line.New),
+			Sign:  sign,
+			Parts: p,
+		})
 	}
 
 	return rows
@@ -394,13 +407,26 @@ func buildDetailLines(entries []DetailLine, lay paneLayout, offset, scrollX int)
 	return out
 }
 
+// activeDiff returns the diff shown in the detail pane, if any.
+func (a *App) activeDiff() *gitcli.FileDiff {
+	if a.wtPath != "" {
+		return a.wtDiff
+	}
+
+	if a.detailFile >= 0 && a.detailFile < len(a.detailDiffs) {
+		return &a.detailDiffs[a.detailFile]
+	}
+
+	return nil
+}
+
 // diffMaxX is the furthest the diff code can scroll sideways.
 func (a *App) diffMaxX(viewW int) int {
-	if a.detailFile < 0 || a.detailFile >= len(a.detailDiffs) {
+	f := a.activeDiff()
+	if f == nil {
 		return 0
 	}
 
-	f := a.detailDiffs[a.detailFile]
 	maxChars := 0
 	for _, h := range f.Hunks {
 		for _, l := range h.Lines {

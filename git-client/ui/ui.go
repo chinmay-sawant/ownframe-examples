@@ -15,8 +15,23 @@ import (
 	"github.com/chinmay-sawant/ownframe-examples/git-client/graph"
 )
 
-// shutdownBudget is how long Close waits for the worker to join.
-const shutdownBudget = 2 * time.Second
+const (
+	// shutdownBudget is how long Close waits for the worker to join.
+	shutdownBudget = 2 * time.Second
+	// autoPollEvery is how often the tick asks git for working tree changes.
+	autoPollEvery = 2 * time.Second
+	// commitSubjectLimit is the recommended subject length in columns.
+	commitSubjectLimit = 72
+)
+
+// discardReq is a pending discard that needs a confirm click first.
+type discardReq struct {
+	file      bool
+	path      string
+	untracked bool
+	hunk      int
+	patch     string
+}
 
 // Options configures a new screen.
 type Options struct {
@@ -54,6 +69,15 @@ type App struct {
 	detailFile    int
 	detailScrollX int
 
+	wtPath     string
+	wtStaged   bool
+	wtDiff     *gitcli.FileDiff
+	wtLoaded   bool
+	confirm    *discardReq
+	commitSubj string
+	commitBody string
+	amend      bool
+
 	listScroll   int
 	sideScroll   int
 	detailScroll int
@@ -68,11 +92,13 @@ type App struct {
 	lastMs    int64
 	statusErr string
 
-	view   View
-	viewW  int
-	viewH  int
-	now    func() time.Time
-	closed bool
+	view      View
+	viewW     int
+	viewH     int
+	now       func() time.Time
+	pollEvery time.Duration
+	lastPoll  time.Time
+	closed    bool
 }
 
 // New builds the screen, installs handlers and the tick, draws once, and
@@ -144,6 +170,8 @@ func New(ctx context.Context, opts Options) (*App, error) {
 		selIdx:     -1,
 		detailFile: -1,
 		now:        time.Now,
+		pollEvery:  autoPollEvery,
+		lastPoll:   time.Now(),
 	}
 	a.work = newWorker(workCtx, opts.Repo)
 	p.Handle(a.handlers())

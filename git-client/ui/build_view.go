@@ -2,15 +2,19 @@ package ui
 
 import (
 	"fmt"
+	"html/template"
 	"path/filepath"
+	"strings"
+	"unicode/utf8"
 
 	"github.com/chinmay-sawant/ownframe-examples/git-client/gitcli"
 	"github.com/chinmay-sawant/ownframe-examples/git-client/graph"
 )
 
 const (
-	sideGroupCount = 3
-	minGraphLanes  = 1
+	branchGroupCount = 3
+	changeGroupCount = 2
+	minGraphLanes    = 1
 )
 
 // sideGroup is one sidebar section.
@@ -21,8 +25,13 @@ type sideGroup struct {
 
 // sideEntry is one flattened sidebar row before windowing.
 type sideEntry struct {
-	Text  string
-	Class string
+	ID      string
+	Action  template.URL
+	Text    string
+	Class   string
+	File    bool
+	Status  string
+	StClass string
 }
 
 // buildView fills a View from the app state and the current frame size.
@@ -30,37 +39,51 @@ func (a *App) buildView() View {
 	w, h := a.page.Size()
 	a.viewW, a.viewH = w, h
 	lay := layoutFor(w, h)
-	entries := sideEntries(a.branches)
+	entries := sideEntries(a.branches, a.status)
 	lines := a.detailLines()
+	sideH := sidebarListH(lay)
 
 	a.listScroll = clampScroll(a.listScroll, len(a.commits)*CommitRowH, lay.History.H)
-	a.sideScroll = clampScroll(a.sideScroll, len(entries)*SideRowH, lay.Sidebar.H)
+	a.sideScroll = clampScroll(a.sideScroll, len(entries)*SideRowH, sideH)
 	a.detailScroll = clampScroll(a.detailScroll, len(lines)*DetailRowH, lay.Detail.H)
 
-	if a.detailFile < 0 {
+	if a.detailFile < 0 && a.wtPath == "" {
 		a.detailScrollX = 0
 	} else {
 		maxX := a.diffMaxX(lay.Detail.W)
 		a.detailScrollX = clampScroll(a.detailScrollX, maxX+lay.Detail.W, lay.Detail.W)
 	}
 
+	fieldW := lay.CommitBox.W - commitBoxSides*CommitPad
+	if fieldW < 0 {
+		fieldW = 0
+	}
+
+	subjectLen := utf8.RuneCountInString(a.commitSubj)
 	v := View{
-		Dark:        a.dark,
-		Width:       w,
-		Height:      h,
-		Toolbar:     lay.Toolbar,
-		Sidebar:     lay.Sidebar,
-		History:     lay.History,
-		Detail:      lay.Detail,
-		Status:      lay.Status,
-		RepoName:    repoName(a.repo),
-		Branch:      branchLabel(a.status),
-		Buttons:     a.buildButtons(),
-		SideItems:   buildSideItems(entries, lay, a.sideScroll),
-		Rows:        a.buildRows(lay),
-		DetailLines: buildDetailLines(lines, lay, a.detailScroll, a.detailScrollX),
-		StatusText:  a.statusText(),
-		StatusError: a.statusErr != "",
+		Dark:          a.dark,
+		Width:         w,
+		Height:        h,
+		Toolbar:       lay.Toolbar,
+		Sidebar:       lay.Sidebar,
+		CommitBox:     lay.CommitBox,
+		History:       lay.History,
+		Detail:        lay.Detail,
+		Status:        lay.Status,
+		RepoName:      repoName(a.repo),
+		Branch:        branchLabel(a.status),
+		Buttons:       a.buildButtons(),
+		SideItems:     buildSideItems(entries, lay, a.sideScroll),
+		Rows:          a.buildRows(lay),
+		DetailLines:   buildDetailLines(lines, lay, a.detailScroll, a.detailScrollX),
+		StatusText:    a.statusText(),
+		StatusError:   a.statusErr != "",
+		CommitFieldW:  fieldW,
+		CommitSubject: a.commitSubj,
+		CommitBody:    a.commitBody,
+		SubjectHint:   fmt.Sprintf("Subject %d/%d", subjectLen, commitSubjectLimit),
+		SubjectWarn:   subjectLen > commitSubjectLimit,
+		Amend:         a.amend,
 	}
 
 	return v
@@ -117,20 +140,77 @@ func (a *App) statusText() string {
 	return joinStatus(parts...)
 }
 
-// sideGroups returns the three sidebar sections in display order.
-func sideGroups() [sideGroupCount]sideGroup {
-	return [sideGroupCount]sideGroup{
+// sideGroups returns the three branch sidebar sections in display order.
+func sideGroups() [branchGroupCount]sideGroup {
+	return [branchGroupCount]sideGroup{
 		{name: "Local", kind: gitcli.RefLocal},
 		{name: "Remote", kind: gitcli.RefRemote},
 		{name: "Tags", kind: gitcli.RefTag},
 	}
 }
 
-// sideEntries flattens branches into group headers and branch rows.
-func sideEntries(branches []gitcli.Branch) []sideEntry {
-	groups := sideGroups()
-	entries := make([]sideEntry, 0, len(branches)+len(groups))
+// sideEntries flattens working tree changes and branches into group headers
+// and rows.
+func sideEntries(branches []gitcli.Branch, st gitcli.Status) []sideEntry {
+	staged := st.Staged()
+	unstaged := st.Unstaged()
+	entries := make([]sideEntry, 0, len(branches)+len(staged)+len(unstaged)+branchGroupCount+changeGroupCount)
 
+	stagedText := fmt.Sprintf("Staged (%d)", len(staged))
+	if len(staged) > 0 {
+		stagedText += "  [unstage all]"
+	}
+
+	entries = append(entries, sideEntry{
+		ID:     "group-staged",
+		Action: optionalAction("unstage-all", len(staged) > 0),
+		Text:   stagedText,
+		Class:  "group",
+	})
+
+	for i, f := range staged {
+		letter := string(f.Index)
+		entries = append(entries, sideEntry{
+			ID:      fmt.Sprintf("staged-%d", i),
+			Action:  act("change:staged:" + encodePath(f.Path)),
+			Text:    f.Path,
+			Class:   "file",
+			File:    true,
+			Status:  letter,
+			StClass: strings.ToLower(letter),
+		})
+	}
+
+	unstagedText := fmt.Sprintf("Unstaged (%d)", len(unstaged))
+	if len(unstaged) > 0 {
+		unstagedText += "  [stage all]"
+	}
+
+	entries = append(entries, sideEntry{
+		ID:     "group-unstaged",
+		Action: optionalAction("stage-all", len(unstaged) > 0),
+		Text:   unstagedText,
+		Class:  "group",
+	})
+
+	for i, f := range unstaged {
+		letter := string(f.Work)
+		if f.Untracked() {
+			letter = "?"
+		}
+
+		entries = append(entries, sideEntry{
+			ID:      fmt.Sprintf("unstaged-%d", i),
+			Action:  act("change:unstaged:" + encodePath(f.Path)),
+			Text:    f.Path,
+			Class:   "file",
+			File:    true,
+			Status:  letter,
+			StClass: strings.ToLower(letter),
+		})
+	}
+
+	groups := sideGroups()
 	for _, grp := range groups {
 		count := 0
 		for _, b := range branches {
@@ -167,17 +247,33 @@ func sideEntries(branches []gitcli.Branch) []sideEntry {
 	return entries
 }
 
-// buildSideItems windows the sidebar entries for the sidebar pane.
+// optionalAction returns an action token when on is true.
+func optionalAction(action string, on bool) template.URL {
+	if !on {
+		return ""
+	}
+
+	return act(action)
+}
+
+// buildSideItems windows the sidebar entries for the sidebar list above the
+// commit box.
 func buildSideItems(entries []sideEntry, lay paneLayout, offset int) []SideItem {
-	start, end := rowWindow(offset, lay.Sidebar.H, SideRowH, len(entries), RowOverscan)
+	start, end := rowWindow(offset, sidebarListH(lay), SideRowH, len(entries), RowOverscan)
 	out := make([]SideItem, 0, end-start)
 
 	for i := start; i < end; i++ {
+		e := entries[i]
 		out = append(out, SideItem{
-			Top:   i*SideRowH - offset,
-			H:     SideRowH,
-			Class: entries[i].Class,
-			Text:  entries[i].Text,
+			Top:     i*SideRowH - offset,
+			H:       SideRowH,
+			ID:      e.ID,
+			Action:  e.Action,
+			Class:   e.Class,
+			Text:    e.Text,
+			File:    e.File,
+			Status:  e.Status,
+			StClass: e.StClass,
 		})
 	}
 

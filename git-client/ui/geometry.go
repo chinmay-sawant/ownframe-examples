@@ -9,7 +9,7 @@ const (
 
 	ToolbarH = 44
 	StatusH  = 26
-	SidebarW = 220
+	SidebarW = 280
 
 	MinHistoryW = 240
 	MinDetailW  = 300
@@ -22,6 +22,10 @@ const (
 	DetailRowH  = 20
 	RowOverscan = 2
 	WheelStep   = 48
+
+	CommitBoxH     = 152
+	CommitPad      = 8
+	commitBoxSides = 2
 
 	DiffCodeLeft = 72
 	DiffRightPad = 8
@@ -39,13 +43,29 @@ type Rect struct {
 }
 
 // paneLayout is the window split into toolbar, sidebar, history, detail, and
-// status bar.
+// status bar. CommitBox sits at the bottom of the sidebar.
 type paneLayout struct {
-	Toolbar Rect
-	Sidebar Rect
-	History Rect
-	Detail  Rect
-	Status  Rect
+	Toolbar   Rect
+	Sidebar   Rect
+	CommitBox Rect
+	History   Rect
+	Detail    Rect
+	Status    Rect
+}
+
+// sidebarListH is the height of the scrollable sidebar list above the commit
+// box.
+func sidebarListH(lay paneLayout) int {
+	h := lay.CommitBox.Y - lay.Sidebar.Y
+	if h < 0 {
+		h = 0
+	}
+
+	if h > lay.Sidebar.H {
+		h = lay.Sidebar.H
+	}
+
+	return h
 }
 
 // layoutFor splits a window of w by h CSS pixels into its five panes.
@@ -86,12 +106,18 @@ func layoutFor(w, h int) paneLayout {
 		historyW = 0
 	}
 
+	commitH := CommitBoxH
+	if commitH > mainH {
+		commitH = mainH
+	}
+
 	return paneLayout{
-		Toolbar: Rect{X: 0, Y: 0, W: w, H: ToolbarH},
-		Sidebar: Rect{X: 0, Y: ToolbarH, W: SidebarW, H: mainH},
-		History: Rect{X: SidebarW, Y: ToolbarH, W: historyW, H: mainH},
-		Detail:  Rect{X: SidebarW + historyW, Y: ToolbarH, W: detailW, H: mainH},
-		Status:  Rect{X: 0, Y: ToolbarH + mainH, W: w, H: StatusH},
+		Toolbar:   Rect{X: 0, Y: 0, W: w, H: ToolbarH},
+		Sidebar:   Rect{X: 0, Y: ToolbarH, W: SidebarW, H: mainH},
+		CommitBox: Rect{X: 0, Y: ToolbarH + mainH - commitH, W: SidebarW, H: commitH},
+		History:   Rect{X: SidebarW, Y: ToolbarH, W: historyW, H: mainH},
+		Detail:    Rect{X: SidebarW + historyW, Y: ToolbarH, W: detailW, H: mainH},
+		Status:    Rect{X: 0, Y: ToolbarH + mainH, W: w, H: StatusH},
 	}
 }
 

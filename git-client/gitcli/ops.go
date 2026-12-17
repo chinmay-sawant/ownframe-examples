@@ -97,6 +97,13 @@ func (r *Repo) ApplyPatch(ctx context.Context, patch string, reverse bool) error
 	return err
 }
 
+// DiscardHunk applies a reverse patch to the working tree.
+func (r *Repo) DiscardHunk(ctx context.Context, patch string) error {
+	_, err := r.run(ctx, patch, "apply", "--reverse", "--recount", "-")
+
+	return err
+}
+
 // Detail is the full record of one commit.
 type Detail struct {
 	Commit

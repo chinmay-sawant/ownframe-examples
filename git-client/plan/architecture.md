@@ -21,7 +21,7 @@ takes plain commit data, so it is tested without git.
 - Every call takes a context, so the UI can cancel a stale request.
 - A `Repo` value holds the directory and offers typed methods: `Status`,
   `Log`, `Branches`, `Diff`, `Stage`, `Unstage`, `Commit`, `Checkout`,
-  `ApplyPatch`, `Fetch`.
+  `ApplyPatch`, `DiscardHunk`, `Fetch`.
 - Parsers are pure functions on strings, so they are tested on fixtures and
   on real repositories created in a temp directory.
 
@@ -51,6 +51,9 @@ The algorithm keeps a list of open lanes, each waiting for a hash:
   screen.
 - With `RetainState`, selecting a row, hover, and stage clicks use
   `PatchElement` on the one element that changed.
+- The working tree lists sit in the sidebar above the commit box. The detail
+  pane shows working file diffs with per-hunk actions, and the tick polls git
+  for working tree changes.
 - The graph is inline SVG per row, so each row is one op group and a scroll
   never rebuilds lanes.
 

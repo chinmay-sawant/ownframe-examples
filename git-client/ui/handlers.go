@@ -2,8 +2,11 @@ package ui
 
 import (
 	"context"
+	"fmt"
 	"strconv"
 	"strings"
+	"time"
+	"unicode/utf8"
 
 	"github.com/chinmay-sawant/ownframe"
 )
@@ -27,6 +30,57 @@ func (a *App) onClick(_ context.Context, box ownframe.Box) error {
 		return nil
 	}
 
+	if rest, ok := strings.CutPrefix(box.Action, "change:"); ok {
+		if scope, enc, ok := strings.Cut(rest, ":"); ok {
+			a.openWorking(decodePath(enc), scope == "staged")
+			a.refresh()
+		}
+
+		return nil
+	}
+
+	if path, ok := pathAction(box.Action, "stage-file:"); ok {
+		a.queueMutation(job{kind: jobStage, path: path})
+		a.refresh()
+
+		return nil
+	}
+
+	if path, ok := pathAction(box.Action, "unstage-file:"); ok {
+		a.queueMutation(job{kind: jobUnstage, path: path})
+		a.refresh()
+
+		return nil
+	}
+
+	if path, ok := pathAction(box.Action, "discard-file:"); ok {
+		a.askDiscardFile(path)
+		a.refresh()
+
+		return nil
+	}
+
+	if path, idx, ok := hunkAction(box.Action, "stage-hunk:"); ok {
+		a.queueHunk(jobStageHunk, path, idx)
+		a.refresh()
+
+		return nil
+	}
+
+	if path, idx, ok := hunkAction(box.Action, "unstage-hunk:"); ok {
+		a.queueHunk(jobUnstageHunk, path, idx)
+		a.refresh()
+
+		return nil
+	}
+
+	if path, idx, ok := hunkAction(box.Action, "discard-hunk:"); ok {
+		a.askDiscardHunk(path, idx)
+		a.refresh()
+
+		return nil
+	}
+
 	switch box.Action {
 	case "theme":
 		a.toggleTheme()
@@ -36,6 +90,20 @@ func (a *App) onClick(_ context.Context, box ownframe.Box) error {
 		a.startLoad(jobFetch)
 	case "detail-back":
 		a.closeDiff()
+	case "stage-all":
+		a.queueMutation(job{kind: jobStageAll})
+	case "unstage-all":
+		a.queueMutation(job{kind: jobUnstageAll})
+	case "confirm-discard":
+		a.confirmDiscard()
+	case "cancel-discard":
+		a.confirm = nil
+	case "wt-close":
+		a.closeWorking()
+	case "commit-submit":
+		a.submitCommit()
+	case "amend-toggle":
+		a.amend = !a.amend
 	default:
 		return nil
 	}
@@ -45,6 +113,147 @@ func (a *App) onClick(_ context.Context, box ownframe.Box) error {
 	return nil
 }
 
+// pathAction reads one path argument from a data-action token.
+func pathAction(action, prefix string) (string, bool) {
+	rest, ok := strings.CutPrefix(action, prefix)
+	if !ok {
+		return "", false
+	}
+
+	return decodePath(rest), true
+}
+
+// hunkAction reads a path and hunk index from a data-action token.
+func hunkAction(action, prefix string) (string, int, bool) {
+	rest, ok := strings.CutPrefix(action, prefix)
+	if !ok {
+		return "", 0, false
+	}
+
+	cut := strings.LastIndexByte(rest, ':')
+	if cut < 0 {
+		return "", 0, false
+	}
+
+	idx, err := strconv.Atoi(rest[cut+1:])
+	if err != nil || idx < 0 {
+		return "", 0, false
+	}
+
+	return decodePath(rest[:cut]), idx, true
+}
+
+// queueMutation sends one write job to the worker and marks a reload pending.
+func (a *App) queueMutation(j job) {
+	j.gen = a.loadGen
+	a.statusErr = ""
+	a.loading = true
+	a.work.post(j)
+}
+
+// queueHunk stages or unstages one hunk of the open working diff.
+func (a *App) queueHunk(kind jobKind, path string, idx int) {
+	if a.wtPath != path {
+		return
+	}
+
+	patch, ok := a.workingPatch(idx)
+	if !ok {
+		return
+	}
+
+	a.queueMutation(job{kind: kind, patch: patch})
+}
+
+// askDiscardFile shows the confirm prompt before discarding a file.
+func (a *App) askDiscardFile(path string) {
+	untracked := false
+	if f, ok := a.fileInScope(path, false); ok {
+		untracked = f.Untracked()
+	}
+
+	a.confirm = &discardReq{file: true, path: path, untracked: untracked}
+	a.detailScroll = 0
+}
+
+// askDiscardHunk shows the confirm prompt before discarding a hunk.
+func (a *App) askDiscardHunk(path string, idx int) {
+	patch, ok := a.workingPatch(idx)
+	if !ok {
+		return
+	}
+
+	untracked := false
+	if f, ok := a.fileInScope(path, false); ok {
+		untracked = f.Untracked()
+	}
+
+	a.confirm = &discardReq{path: path, untracked: untracked, hunk: idx, patch: patch}
+	a.detailScroll = 0
+}
+
+// confirmDiscard runs the pending discard after the confirm click.
+func (a *App) confirmDiscard() {
+	req := a.confirm
+	a.confirm = nil
+	if req == nil {
+		return
+	}
+
+	if req.file {
+		a.queueMutation(job{kind: jobDiscard, path: req.path, untracked: req.untracked})
+
+		return
+	}
+
+	a.queueMutation(job{kind: jobDiscardHunk, patch: req.patch})
+}
+
+// submitCommit reads the commit box and queues a commit.
+func (a *App) submitCommit() {
+	a.commitSubj = a.page.Form().FormValue("commit-subject")
+	a.commitBody = a.page.Form().FormValue("commit-body")
+
+	subject := strings.TrimSpace(a.commitSubj)
+	body := strings.TrimSpace(a.commitBody)
+	if subject == "" {
+		a.statusErr = "commit subject is empty"
+
+		return
+	}
+
+	msg := subject
+	if body != "" {
+		msg = subject + "\n\n" + body
+	}
+
+	a.queueMutation(job{kind: jobCommit, message: msg, amend: a.amend})
+}
+
+// onChange keeps the commit box state and subject hint in sync with edits.
+func (a *App) onChange(_ context.Context, box ownframe.Box) error {
+	switch box.ID {
+	case "commit-subject":
+		a.commitSubj = a.page.Form().FormValue("commit-subject")
+		a.view.CommitSubject = a.commitSubj
+		n := utf8.RuneCountInString(a.commitSubj)
+		a.view.SubjectHint = fmt.Sprintf("Subject %d/%d", n, commitSubjectLimit)
+		a.view.SubjectWarn = n > commitSubjectLimit
+	case "commit-body":
+		a.commitBody = a.page.Form().FormValue("commit-body")
+		a.view.CommitBody = a.commitBody
+	}
+
+	return nil
+}
+
+// onSubmit commits on Enter in the subject field or Ctrl+Enter in the body.
+func (a *App) onSubmit(ctx context.Context) error {
+	a.submitCommit()
+
+	return a.Redraw(ctx)
+}
+
 // startLoad queues a full repository load or fetch.
 func (a *App) startLoad(kind jobKind) {
 	a.loadGen++
@@ -52,6 +261,7 @@ func (a *App) startLoad(kind jobKind) {
 	a.loadingMore = false
 	a.noMore = false
 	a.statusErr = ""
+	a.lastPoll = time.Now()
 	a.work.post(job{kind: kind, gen: a.loadGen})
 }
 
@@ -62,6 +272,7 @@ func (a *App) openCommit(hash string) {
 		return
 	}
 
+	a.closeWorking()
 	a.selIdx = idx
 	if a.detailHash != hash {
 		a.resetDetail()
@@ -74,6 +285,12 @@ func (a *App) openCommit(hash string) {
 // openSelected asks the worker for the selected commit's full detail, or
 // returns to its changed-file list when the detail is already open.
 func (a *App) openSelected() {
+	if a.wtPath != "" {
+		a.closeWorking()
+
+		return
+	}
+
 	hash := a.selectedHash()
 	if hash == "" {
 		return
@@ -140,13 +357,18 @@ func (a *App) onKeyDown(ctx context.Context, key string) error {
 
 	switch key {
 	case "escape":
-		if a.detailFile >= 0 {
+		switch {
+		case a.confirm != nil:
+			a.confirm = nil
+		case a.wtPath != "":
+			a.closeWorking()
+		case a.detailFile >= 0:
 			a.closeDiff()
-
-			return a.Redraw(ctx)
+		default:
+			return nil
 		}
 
-		return nil
+		return a.Redraw(ctx)
 	case "j", "arrowdown":
 		return a.moveSelection(ctx, 1)
 	case "k", "arrowup":
@@ -190,6 +412,7 @@ func (a *App) moveSelection(ctx context.Context, delta int) error {
 	}
 
 	a.selIdx = next
+	a.closeWorking()
 	a.resetDetail()
 	a.ensureVisible()
 
@@ -245,7 +468,7 @@ func (a *App) onWheel(ctx context.Context, x, y, dx, dy float64) (bool, error) {
 	lay := layoutFor(w, h)
 	changed := false
 
-	if dx != 0 && pointIn(lay.Detail, x, y) && a.detailFile >= 0 {
+	if dx != 0 && pointIn(lay.Detail, x, y) && (a.detailFile >= 0 || a.wtPath != "") {
 		stepX := int(-dx * WheelStep)
 		if stepX == 0 {
 			if dx > 0 {
@@ -274,10 +497,10 @@ func (a *App) onWheel(ctx context.Context, x, y, dx, dy float64) (bool, error) {
 		}
 
 		switch {
-		case pointIn(lay.Sidebar, x, y):
-			contentH := (len(a.branches) + sideGroupCount) * SideRowH
+		case pointIn(lay.Sidebar, x, y) && !pointIn(lay.CommitBox, x, y):
+			contentH := len(sideEntries(a.branches, a.status)) * SideRowH
 			before := a.sideScroll
-			a.sideScroll = clampScroll(a.sideScroll+step, contentH, lay.Sidebar.H)
+			a.sideScroll = clampScroll(a.sideScroll+step, contentH, sidebarListH(lay))
 			changed = changed || a.sideScroll != before
 		case pointIn(lay.History, x, y):
 			contentH := len(a.commits) * CommitRowH
