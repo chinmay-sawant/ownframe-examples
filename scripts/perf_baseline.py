@@ -14,12 +14,10 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 GROUPS = (
-    ('./internal/page', 'BenchmarkRedrawStages|BenchmarkRedrawWarm|BenchmarkRedrawCold|BenchmarkRedrawHeavyWarm'),
     ('./platform/...', 'BenchmarkClickCount'),
     ('./perf-benchmarks', 'BenchmarkNormalRedraw|BenchmarkLargeRedraw|BenchmarkFlappyTick'),
     ('./perf-benchmarks', 'BenchmarkRetainedMutations|BenchmarkListPatchVsRebuild'),
     ('./perf-benchmarks', '^BenchmarkListWorkloads$/^PerfOff$'),
-    ('./test', 'BenchmarkFrame_(WarmRedraw|Dirty|Click)'),
 )
 
 
