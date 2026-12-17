@@ -31,6 +31,7 @@ type discardReq struct {
 	untracked bool
 	hunk      int
 	patch     string
+	all       bool
 }
 
 // Options configures a new screen.
@@ -92,6 +93,10 @@ type App struct {
 	commitBody   string
 	amend        bool
 	showInsights bool
+	scope        gitcli.ScopeStats
+	scopeKey     string
+	scopeLoading bool
+	scopeGen     uint64
 
 	listScroll   int
 	sideScroll   int
@@ -108,9 +113,18 @@ type App struct {
 	lastMs    int64
 	statusErr string
 
-	view      View
-	viewW     int
-	viewH     int
+	view  View
+	viewW int
+	viewH int
+	// sidebarW and detailW are dragged pane widths. Zero keeps the default.
+	sidebarW int
+	detailW  int
+
+	splitID     string
+	splitDX     float64
+	splitSide   int
+	splitDetail int
+
 	now       func() time.Time
 	pollEvery time.Duration
 	lastPoll  time.Time
@@ -143,14 +157,26 @@ func New(ctx context.Context, opts Options) (*App, error) {
 	}
 
 	prefsPath := themePath(opts.DataDir)
+	stored, hasPrefs := readPrefs(prefsPath)
 	dark := false
 
 	switch opts.Theme {
 	case themeDarkName:
 		dark = true
 	case "":
-		if stored, ok := readTheme(prefsPath); ok && stored == themeDarkName {
+		if hasPrefs && stored.Theme == themeDarkName {
 			dark = true
+		}
+	}
+
+	var sidebarW, detailW int
+	if hasPrefs {
+		if stored.SidebarW > 0 {
+			sidebarW = stored.SidebarW
+		}
+
+		if stored.DetailW > 0 {
+			detailW = stored.DetailW
 		}
 	}
 
@@ -189,6 +215,8 @@ func New(ctx context.Context, opts Options) (*App, error) {
 		cancel:     cancel,
 		prefsPath:  prefsPath,
 		dark:       dark,
+		sidebarW:   sidebarW,
+		detailW:    detailW,
 		selIdx:     -1,
 		detailFile: -1,
 		now:        time.Now,
@@ -221,6 +249,13 @@ func (a *App) View() View { return a.view }
 // refresh rebuilds the template data from the current state and frame size.
 func (a *App) refresh() {
 	a.view = a.buildView()
+}
+
+// layout is the current pane split, including widths the user has dragged.
+func (a *App) layout() paneLayout {
+	w, h := a.page.Size()
+
+	return layoutForWidths(w, h, a.sidebarW, a.detailW)
 }
 
 // Redraw rebuilds the view and draws the page.

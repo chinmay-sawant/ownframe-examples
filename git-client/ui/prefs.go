@@ -12,9 +12,12 @@ const (
 	prefsName     = "ui.json"
 )
 
-// prefsFile is the small settings file that keeps the theme between runs.
+// prefsFile is the small settings file that keeps the theme and pane widths
+// between runs. A zero width means that pane still uses its default.
 type prefsFile struct {
-	Theme string `json:"theme"`
+	Theme    string `json:"theme"`
+	SidebarW int    `json:"sidebar_w,omitempty"`
+	DetailW  int    `json:"detail_w,omitempty"`
 }
 
 // themePath returns the preference file path, or "" when no config directory
@@ -32,19 +35,29 @@ func themePath(dataDir string) string {
 	return filepath.Join(dataDir, prefsName)
 }
 
-// readTheme loads the stored theme. A missing or malformed file means default.
-func readTheme(path string) (string, bool) {
+// readPrefs loads the settings file. A missing or malformed file is not ok.
+func readPrefs(path string) (prefsFile, bool) {
 	if path == "" {
-		return "", false
+		return prefsFile{}, false
 	}
 
-	data, err := os.ReadFile(path) //nolint:gosec // reason: fixed ui.json path under the user config dir or a test temp dir
+	data, err := os.ReadFile(path) //nolint:gosec // reason: ui.json is under the user config dir or a test temp dir
 	if err != nil {
-		return "", false
+		return prefsFile{}, false
 	}
 
 	var p prefsFile
 	if err := json.Unmarshal(data, &p); err != nil {
+		return prefsFile{}, false
+	}
+
+	return p, true
+}
+
+// readTheme loads the stored theme. A missing or malformed file means default.
+func readTheme(path string) (string, bool) {
+	p, ok := readPrefs(path)
+	if !ok {
 		return "", false
 	}
 
@@ -55,8 +68,8 @@ func readTheme(path string) (string, bool) {
 	return p.Theme, true
 }
 
-// writeTheme stores the theme choice for the next launch.
-func writeTheme(path, theme string) error {
+// writePrefs replaces the settings file. An empty path is a no-op.
+func writePrefs(path string, p prefsFile) error {
 	if path == "" {
 		return nil
 	}
@@ -65,10 +78,27 @@ func writeTheme(path, theme string) error {
 		return err
 	}
 
-	data, err := json.Marshal(prefsFile{Theme: theme})
+	data, err := json.Marshal(p)
 	if err != nil {
 		return err
 	}
 
 	return os.WriteFile(path, data, prefsFilePerm)
+}
+
+// writeTheme stores the theme choice and keeps any saved pane widths.
+func writeTheme(path, theme string) error {
+	p, _ := readPrefs(path)
+	p.Theme = theme
+
+	return writePrefs(path, p)
+}
+
+// writeWidths stores the pane widths and keeps the saved theme.
+func writeWidths(path string, sidebarW, detailW int) error {
+	p, _ := readPrefs(path)
+	p.SidebarW = sidebarW
+	p.DetailW = detailW
+
+	return writePrefs(path, p)
 }

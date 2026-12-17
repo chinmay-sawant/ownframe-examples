@@ -3,6 +3,7 @@ package gitcli
 import (
 	"context"
 	"errors"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -368,6 +369,61 @@ func TestCommitAmendDiscard(t *testing.T) {
 	if len(st.Files) != 0 {
 		t.Fatalf("tree not clean: %+v", st.Files)
 	}
+}
+
+func TestDiscardAll(t *testing.T) {
+	ctx := context.Background()
+	r := newRepo(t)
+	write(t, r, "tracked.txt", "base\n")
+	write(t, r, "staged.txt", "base\n")
+	write(t, r, ".gitignore", "*.log\n")
+	commitAll(t, r, 1, "base")
+
+	write(t, r, "tracked.txt", "edited\n")
+	write(t, r, "staged.txt", "indexed\n")
+	g(t, r, "add", "staged.txt")
+	write(t, r, "loose.txt", "temp\n")
+	write(t, r, "keep.log", "ignored\n")
+
+	if err := r.DiscardAll(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	if got := readTestFile(t, r, "tracked.txt"); got != "base\n" {
+		t.Fatalf("tracked edit = %q", got)
+	}
+
+	if _, err := os.Stat(filepath.Join(r.Dir, "loose.txt")); !os.IsNotExist(err) {
+		t.Fatalf("untracked file still present: %v", err)
+	}
+
+	if got := readTestFile(t, r, "keep.log"); got != "ignored\n" {
+		t.Fatalf("ignored file = %q", got)
+	}
+
+	if got := readTestFile(t, r, "staged.txt"); got != "indexed\n" {
+		t.Fatalf("staged worktree = %q", got)
+	}
+
+	st, err := r.Status(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(st.Files) != 1 || st.Files[0].Path != "staged.txt" || !st.Files[0].Staged() || st.Files[0].Unstaged() {
+		t.Fatalf("status after discard all = %+v", st.Files)
+	}
+}
+
+func readTestFile(t *testing.T, r *Repo, name string) string {
+	t.Helper()
+
+	data, err := os.ReadFile(filepath.Join(r.Dir, name)) //nolint:gosec // reason: reads a file in the temp repo
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return string(data)
 }
 
 func TestErrorCarriesStderr(t *testing.T) {

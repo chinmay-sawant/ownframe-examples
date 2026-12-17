@@ -20,6 +20,8 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .sidebar{background-color:var(--panel);border-right:1px solid var(--line)}
 .history{background-color:var(--row)}
 .detail{background-color:var(--panel);border-left:1px solid var(--line)}
+.split{position:absolute;z-index:5;background-color:transparent;cursor:col-resize}
+.split:hover{background-color:var(--accent)}
 .status{background-color:var(--panel);border-top:1px solid var(--line);color:var(--muted);display:flex;align-items:center;padding:0 14px;font-size:11px}
 .status.err{color:var(--del-fg)}
 .statusline{white-space:nowrap;overflow:hidden}
@@ -76,6 +78,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .srow.group:hover{background-color:var(--hover)}
 .srow.current{color:var(--accent);font-weight:600}
 .srow.file{gap:8px;padding:0 14px;background-color:var(--panel);color:var(--fg)}
+.srow.action{color:var(--accent);font-weight:600}
 .srow .sname{flex:1 1 0;overflow:hidden;white-space:nowrap}
 .shint{flex-shrink:0;color:var(--accent);font-size:10px;font-weight:600;letter-spacing:0;text-transform:none}
 .commitbox{background-color:var(--panel);border-top:1px solid var(--line)}
@@ -94,9 +97,10 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .ibar{position:absolute;background-color:var(--accent);border-radius:3px}
 .icount{position:absolute;font-size:11px;color:var(--muted);line-height:16px;text-align:right;font-family:monospace}
 .imuted{position:absolute;font-size:11px;color:var(--muted)}
+.ifact{position:absolute;font-size:11px;color:var(--muted)}
 .dline{position:absolute;display:block;margin:0;padding:0 14px;border:0;line-height:20px;white-space:nowrap;overflow:hidden;background-color:var(--panel);color:var(--fg);font-family:sans-serif;font-size:12px;text-align:left}
 .dline:hover{background-color:var(--hover)}
-.dline.title{font-weight:700;font-size:14px}
+.dline.title{font-weight:700;font-size:13px;line-height:20px}
 .dline.muted{color:var(--muted)}
 .dline.muted:hover{background-color:var(--panel)}
 .dline.mono{font-family:monospace;font-size:11px;color:var(--muted)}
@@ -156,12 +160,14 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 </button>{{end}}{{range .Skeleton}}<div class="skelrow" aria-hidden="true" style="top:{{.Top}}px;width:{{$.History.W}}px;height:{{.H}}px"><span class="skeldot" style="animation-delay:-{{.DelayMs}}ms"></span><span class="skelbar" style="width:{{.Pct}}%;animation-delay:-{{.DelayMs}}ms"></span></div>{{end}}
 </div>
 <div id="detail" class="pane detail" style="left:{{.Detail.X}}px;top:{{.Detail.Y}}px;width:{{.Detail.W}}px;height:{{.Detail.H}}px">
-{{if .Insights}}<div class="ititle" style="left:12px;top:{{.Insights.HeatTitleY}}px">Activity (last 53 weeks)</div>
+{{if .Insights}}{{if .Insights.Title}}<div class="ititle" style="left:12px;top:{{.Insights.TitleY}}px">{{.Insights.Title}}</div>{{end}}{{if .Insights.Subtitle}}<div class="ifact" style="left:12px;top:{{.Insights.SubtitleY}}px;right:12px;overflow:hidden;white-space:nowrap">{{.Insights.Subtitle}}</div>{{end}}{{range .Insights.Facts}}<div class="ifact" style="left:12px;top:{{.Y}}px;right:12px;overflow:hidden;white-space:nowrap">{{.Text}}</div>{{end}}<div class="ititle" style="left:12px;top:{{.Insights.HeatTitleY}}px">Activity (last 53 weeks)</div>
 <svg class="heat" width="{{.Insights.HeatW}}" height="{{.Insights.HeatH}}" style="position:absolute;left:{{.Insights.HeatX}}px;top:{{.Insights.HeatY}}px">{{range .Insights.Cells}}<rect x="{{.X}}" y="{{.Y}}" width="{{.W}}" height="{{.H}}" rx="1" style="fill:var(--heat{{.Level}})"/>{{end}}</svg>
 <div class="ititle" style="left:12px;top:{{.Insights.ContribTitleY}}px">Contributors</div>
 {{range .Insights.Bars}}<div class="iname" style="left:{{.NameX}}px;top:{{.NameY}}px;width:{{.NameW}}px">{{.Name}}</div><div class="ibar" style="left:{{.BarX}}px;top:{{.BarY}}px;width:{{.BarW}}px;height:{{.BarH}}px"></div><div class="icount" style="left:{{.CountX}}px;top:{{.CountY}}px;width:{{.CountW}}px">{{.Count}}</div>{{end}}
 <div class="imuted" style="left:12px;top:{{.Insights.FooterY}}px">{{.Insights.Footer}}</div>{{else}}{{range .DetailLines}}{{if .Diff}}<div class="dline {{.Class}}" role="paragraph" aria-label="{{.Label}}" style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px"><span class="no no-old">{{.OldNo}}</span><span class="no no-new">{{.NewNo}}</span><span class="sign">{{.Sign}}</span><span class="dcode" style="left:{{.CodeX}}px">{{range .Parts}}{{if .Highlight}}<b class="w">{{.Text}}</b>{{else}}{{.Text}}{{end}}{{end}}</span></div>{{else}}{{if .Action}}<button{{if .ID}} id="{{.ID}}"{{end}} class="dline {{.Class}}" type="button" data-action="{{.Action}}" aria-label="{{if .Label}}{{.Label}}{{else}}{{.Text}}{{end}}" style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px">{{if .File}}<span class="st {{.StClass}}">{{.Status}}</span><span class="fname">{{.Text}}</span><span class="fstat"><span class="sadd" style="width:{{.AddW}}px"></span><span class="sdel" style="width:{{.DelW}}px"></span></span><span class="fnum">+{{.Added}} added, -{{.Removed}} removed</span>{{else}}{{.Text}}{{end}}</button>{{else}}<div{{if .ID}} id="{{.ID}}"{{end}} class="dline {{.Class}}"{{if .Label}} role="paragraph" aria-label="{{.Label}}"{{end}} style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px">{{if .File}}<span class="st {{.StClass}}">{{.Status}}</span><span class="fname">{{.Text}}</span><span class="fstat"><span class="sadd" style="width:{{.AddW}}px"></span><span class="sdel" style="width:{{.DelW}}px"></span></span><span class="fnum">+{{.Added}} added, -{{.Removed}} removed</span>{{else}}{{.Text}}{{end}}</div>{{end}}{{end}}{{end}}{{end}}
 </div>
+<div id="split-side" class="split" style="left:{{.SplitSide.X}}px;top:{{.SplitSide.Y}}px;width:{{.SplitSide.W}}px;height:{{.SplitSide.H}}px"></div>
+<div id="split-detail" class="split" style="left:{{.SplitDetail.X}}px;top:{{.SplitDetail.Y}}px;width:{{.SplitDetail.W}}px;height:{{.SplitDetail.H}}px"></div>
 <div id="statusbar" class="pane status{{if .StatusError}} err{{end}}" style="left:{{.Status.X}}px;top:{{.Status.Y}}px;width:{{.Status.W}}px;height:{{.Status.H}}px"><span class="statusline">{{.StatusText}}</span></div>
 </body>
 </html>

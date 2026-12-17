@@ -29,10 +29,12 @@ const (
 	jobStageAll
 	jobUnstageAll
 	jobDiscard
+	jobDiscardAll
 	jobStageHunk
 	jobUnstageHunk
 	jobDiscardHunk
 	jobCommit
+	jobScope
 )
 
 // job is one request for the git worker.
@@ -47,6 +49,10 @@ type job struct {
 	staged    bool
 	untracked bool
 	amend     bool
+	// base, merge, and upstream are jobScope. rev is that job's head.
+	base     string
+	merge    bool
+	upstream string
 }
 
 // result is one answer from the git worker.
@@ -63,6 +69,7 @@ type result struct {
 	diffs     []gitcli.FileDiff
 	staged    bool
 	committed bool
+	scope     gitcli.ScopeStats
 	err       error
 }
 
@@ -152,6 +159,16 @@ func (w *worker) post(j job) bool {
 		kept := make([]job, 0, len(w.queue)+1)
 		for _, q := range w.queue {
 			if q.kind != jobWTDetail {
+				kept = append(kept, q)
+			}
+		}
+
+		kept = append(kept, j)
+		w.queue = kept
+	case jobScope:
+		kept := make([]job, 0, len(w.queue)+1)
+		for _, q := range w.queue {
+			if q.kind != jobScope {
 				kept = append(kept, q)
 			}
 		}
@@ -292,7 +309,9 @@ func (w *worker) exec(ctx context.Context, j job) result {
 		return w.show(ctx, j)
 	case jobWTDetail:
 		return w.wtDetail(ctx, j)
-	case jobStage, jobUnstage, jobStageAll, jobUnstageAll, jobDiscard,
+	case jobScope:
+		return w.scope(ctx, j)
+	case jobStage, jobUnstage, jobStageAll, jobUnstageAll, jobDiscard, jobDiscardAll,
 		jobStageHunk, jobUnstageHunk, jobDiscardHunk, jobCommit:
 		return w.mutate(ctx, j)
 	default:
@@ -388,6 +407,9 @@ func (w *worker) mutate(ctx context.Context, j job) result {
 	case jobDiscard:
 		cmd = "git discard"
 		err = w.repo.Discard(ctx, j.path, j.untracked)
+	case jobDiscardAll:
+		cmd = "git restore"
+		err = w.repo.DiscardAll(ctx)
 	case jobStageHunk:
 		cmd = "git apply"
 		err = w.repo.ApplyPatch(ctx, j.patch, false)
@@ -487,4 +509,24 @@ func (w *worker) show(ctx context.Context, j job) result {
 
 func millisSince(start time.Time) int64 {
 	return time.Since(start).Milliseconds()
+}
+
+// scope reads one branch or merge comparison. It stays off the mutate path.
+func (w *worker) scope(ctx context.Context, j job) result {
+	start := time.Now()
+	stats, err := w.repo.Scope(ctx, gitcli.ScopeRequest{
+		Base:     j.base,
+		Head:     j.rev,
+		Merge:    j.merge,
+		Upstream: j.upstream,
+	})
+
+	return result{
+		kind:  jobScope,
+		gen:   j.gen,
+		cmd:   "git log",
+		ms:    millisSince(start),
+		scope: stats,
+		err:   err,
+	}
 }

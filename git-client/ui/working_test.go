@@ -77,6 +77,16 @@ func TestWorkingTreeListsCountsAndStageUnstage(t *testing.T) {
 		t.Fatalf("unstaged group = %+v", unstagedGroup)
 	}
 
+	unstageAll := sideItemByID(t, view, "unstage-all")
+	if unstageAll.Text != "Unstage all" || unstageAll.Class != "action" || string(unstageAll.Action) != "unstage-all" {
+		t.Fatalf("unstage all row = %+v", unstageAll)
+	}
+
+	discardAll := sideItemByID(t, view, "discard-all")
+	if discardAll.Text != "Discard all" || discardAll.Class != "action" || string(discardAll.Action) != "discard-all" {
+		t.Fatalf("discard all row = %+v", discardAll)
+	}
+
 	if !boxHasText(t, app, "group-staged", "Staged (1)") || !boxHasText(t, app, "group-unstaged", "Unstaged (4)") {
 		t.Fatal("counts missing from rendered sidebar")
 	}
@@ -270,6 +280,74 @@ func TestDiscardFileConfirmAndCancel(t *testing.T) {
 
 	if len(app.status.Unstaged()) != 0 || app.wtPath != "" {
 		t.Fatalf("after discard unstaged=%d wtPath=%q", len(app.status.Unstaged()), app.wtPath)
+	}
+}
+
+func TestDiscardAllConfirmAndCancel(t *testing.T) {
+	repo := newRepo(t)
+	base := testTime()
+	writeFile(t, repo, "keep.txt", "original\n")
+	g(t, repo, "add", "-A")
+	commitAt(t, repo, base, "base")
+	writeFile(t, repo, "keep.txt", "changed\n")
+
+	app := newTestApp(t, repo, "")
+	app.now = func() time.Time { return base.Add(time.Hour) }
+	flush(t, app)
+
+	view := app.View()
+	header := -1
+	rowAt := -1
+	for i, item := range view.SideItems {
+		if item.ID == "group-unstaged" {
+			header = i
+		}
+
+		if item.ID == "discard-all" {
+			rowAt = i
+		}
+	}
+
+	row := sideItemByID(t, view, "discard-all")
+	if header < 0 || rowAt != header+1 || row.Text != "Discard all" || string(row.Action) != "discard-all" {
+		t.Fatalf("discard all row = %+v header %d row %d", row, header, rowAt)
+	}
+
+	clickID(t, app, "discard-all")
+	if app.confirm == nil || !app.confirm.all || !boxHasText(t, app, "confirm-yes", "Confirm discard") {
+		t.Fatal("discard all did not ask for confirmation")
+	}
+
+	if !displayHasText(t, app, "Discard all unstaged changes? This cannot be undone.") {
+		t.Fatal("discard all prompt missing")
+	}
+
+	if got := readRepoFile(t, repo, "keep.txt"); got != "changed\n" {
+		t.Fatalf("prompt changed file to %q", got)
+	}
+
+	clickID(t, app, "confirm-no")
+	if app.confirm != nil {
+		t.Fatal("cancel did not clear discard all confirm")
+	}
+
+	if got := readRepoFile(t, repo, "keep.txt"); got != "changed\n" {
+		t.Fatalf("cancel changed file to %q", got)
+	}
+
+	clickID(t, app, "discard-all")
+	clickID(t, app, "confirm-yes")
+	flush(t, app)
+	if app.statusErr != "" {
+		t.Fatalf("discard all failed: %s", app.statusErr)
+	}
+
+	if got := readRepoFile(t, repo, "keep.txt"); got != "original\n" {
+		t.Fatalf("confirm did not discard all: %q", got)
+	}
+
+	if len(app.status.Unstaged()) != 0 {
+		t.Fatalf("after discard all unstaged=%d", len(app.status.Unstaged()))
 	}
 }
 

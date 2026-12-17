@@ -14,6 +14,8 @@ type View struct {
 	History     Rect
 	Detail      Rect
 	Status      Rect
+	SplitSide   Rect
+	SplitDetail Rect
 	RepoName    string
 	Branch      string
 	Buttons     []Button

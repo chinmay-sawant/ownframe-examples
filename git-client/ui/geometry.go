@@ -11,11 +11,16 @@ const (
 	StatusH  = 26
 	SidebarW = 280
 
+	MinSidebarW = 200
 	MinHistoryW = 240
 	MinDetailW  = 300
 	MaxDetailW  = 520
 	DetailPct   = 36
 	percentBase = 100
+
+	// splitW is the drag target thickness. splitInset centers it on the pane edge.
+	splitW     = 6
+	splitInset = 3
 
 	CommitRowH  = 28
 	SideRowH    = 26
@@ -77,6 +82,14 @@ func sidebarListH(lay paneLayout) int {
 
 // layoutFor splits a window of w by h CSS pixels into its five panes.
 func layoutFor(w, h int) paneLayout {
+	return layoutForWidths(w, h, 0, 0)
+}
+
+// layoutForWidths splits a window like layoutFor. A sidebar or detail width of
+// 0 keeps that pane's default. A set detail width may pass MaxDetailW. The
+// three panes stay at least MinSidebarW, MinHistoryW, and MinDetailW when the
+// window can hold those floors, and they never sum past w or go negative.
+func layoutForWidths(w, h, sidebarW, detailW int) paneLayout {
 	if w < 0 {
 		w = 0
 	}
@@ -85,11 +98,40 @@ func layoutFor(w, h int) paneLayout {
 		h = 0
 	}
 
-	mainH := h - ToolbarH - StatusH
-	if mainH < 0 {
-		mainH = 0
+	side, detail := paneWidths(w, sidebarW, detailW)
+
+	return placePanes(w, h, side, detail)
+}
+
+// paneWidths resolves one horizontal split. Both zeros take today's fixed
+// sidebar and the capped 36% detail pane. A positive width is a user choice.
+func paneWidths(w, sidebarW, detailW int) (side, detail int) {
+	if sidebarW <= 0 && detailW <= 0 {
+		return SidebarW, defaultDetailW(w)
 	}
 
+	side = SidebarW
+	if sidebarW > 0 {
+		side = sidebarW
+		if side < MinSidebarW {
+			side = MinSidebarW
+		}
+	}
+
+	detail = defaultDetailW(w)
+	if detailW > 0 {
+		detail = detailW
+		if detail < MinDetailW {
+			detail = MinDetailW
+		}
+	}
+
+	return fitCustom(w, side, detail)
+}
+
+// defaultDetailW is the untouched detail width: 36% of the window, clamped to
+// MinDetailW and MaxDetailW, then to the room beside the default sidebar.
+func defaultDetailW(w int) int {
 	detailW := w * DetailPct / percentBase
 	if detailW < MinDetailW {
 		detailW = MinDetailW
@@ -108,10 +150,154 @@ func layoutFor(w, h int) paneLayout {
 		detailW = 0
 	}
 
-	historyW := w - SidebarW - detailW
-	if historyW < 0 {
-		historyW = 0
+	return detailW
+}
+
+// fitCustom keeps a user width inside the window. History keeps MinHistoryW
+// when that still fits; otherwise the panes shrink so they sum to w.
+func fitCustom(w, side, detail int) (int, int) {
+	if side < 0 {
+		side = 0
 	}
+
+	if detail < 0 {
+		detail = 0
+	}
+
+	budget := w - MinHistoryW
+	if budget < 0 {
+		budget = 0
+	}
+
+	return limitPair(side, detail, budget)
+}
+
+// limitPair shrinks detail, then the sidebar, down to each minimum and then
+// to zero, until the two widths sum to limit.
+func limitPair(side, detail, limit int) (int, int) {
+	if limit < 0 {
+		limit = 0
+	}
+
+	extra := side + detail - limit
+	if extra <= 0 {
+		return side, detail
+	}
+
+	detail, extra = giveWidth(detail, min(detail, MinDetailW), extra)
+	if extra <= 0 {
+		return side, detail
+	}
+
+	side, extra = giveWidth(side, min(side, MinSidebarW), extra)
+	if extra <= 0 {
+		return side, detail
+	}
+
+	detail, extra = giveWidth(detail, 0, extra)
+	if extra <= 0 {
+		return side, detail
+	}
+
+	side, _ = giveWidth(side, 0, extra)
+
+	return side, detail
+}
+
+// giveWidth moves up to extra pixels out of size without passing floor.
+func giveWidth(size, floor, extra int) (int, int) {
+	room := size - floor
+	if room < 0 {
+		room = 0
+	}
+
+	if room > extra {
+		room = extra
+	}
+
+	return size - room, extra - room
+}
+
+// clampSplit applies one splitter move. moveSide changes the sidebar and
+// leaves detail; otherwise detail changes and the sidebar stays. History
+// absorbs the difference down to MinHistoryW.
+func clampSplit(w, side, detail int, moveSide bool) (int, int) {
+	if w < 0 {
+		w = 0
+	}
+
+	if side < 0 {
+		side = 0
+	}
+
+	if detail < 0 {
+		detail = 0
+	}
+
+	if moveSide {
+		if side < MinSidebarW {
+			side = MinSidebarW
+		}
+
+		maxSide := w - detail - MinHistoryW
+		if side > maxSide {
+			side = maxSide
+		}
+	} else {
+		if detail < MinDetailW {
+			detail = MinDetailW
+		}
+
+		maxDetail := w - side - MinHistoryW
+		if detail > maxDetail {
+			detail = maxDetail
+		}
+	}
+
+	if side < 0 {
+		side = 0
+	}
+
+	if detail < 0 {
+		detail = 0
+	}
+
+	if side > w {
+		side = w
+	}
+
+	if detail > w-side {
+		detail = w - side
+	}
+
+	return side, detail
+}
+
+// placePanes builds the five rectangles. Sidebar and detail are clipped so
+// the three widths sum to w and none is negative.
+func placePanes(w, h, side, detail int) paneLayout {
+	mainH := h - ToolbarH - StatusH
+	if mainH < 0 {
+		mainH = 0
+	}
+
+	if side < 0 {
+		side = 0
+	}
+
+	if detail < 0 {
+		detail = 0
+	}
+
+	if side > w {
+		side = w
+	}
+
+	if detail > w-side {
+		detail = w - side
+	}
+
+	historyW := w - side - detail
 
 	commitH := CommitBoxH
 	if commitH > mainH {
@@ -120,12 +306,30 @@ func layoutFor(w, h int) paneLayout {
 
 	return paneLayout{
 		Toolbar:   Rect{X: 0, Y: 0, W: w, H: ToolbarH},
-		Sidebar:   Rect{X: 0, Y: ToolbarH, W: SidebarW, H: mainH},
-		CommitBox: Rect{X: 0, Y: ToolbarH + mainH - commitH, W: SidebarW, H: commitH},
-		History:   Rect{X: SidebarW, Y: ToolbarH, W: historyW, H: mainH},
-		Detail:    Rect{X: SidebarW + historyW, Y: ToolbarH, W: detailW, H: mainH},
+		Sidebar:   Rect{X: 0, Y: ToolbarH, W: side, H: mainH},
+		CommitBox: Rect{X: 0, Y: ToolbarH + mainH - commitH, W: side, H: commitH},
+		History:   Rect{X: side, Y: ToolbarH, W: historyW, H: mainH},
+		Detail:    Rect{X: side + historyW, Y: ToolbarH, W: detail, H: mainH},
 		Status:    Rect{X: 0, Y: ToolbarH + mainH, W: w, H: StatusH},
 	}
+}
+
+// splitterRects is the two drag strips centered on the pane edges.
+func splitterRects(lay paneLayout) (side, detail Rect) {
+	side = Rect{
+		X: lay.Sidebar.X + lay.Sidebar.W - splitInset,
+		Y: lay.Sidebar.Y,
+		W: splitW,
+		H: lay.Sidebar.H,
+	}
+	detail = Rect{
+		X: lay.Detail.X - splitInset,
+		Y: lay.Sidebar.Y,
+		W: splitW,
+		H: lay.Sidebar.H,
+	}
+
+	return side, detail
 }
 
 // clampScroll keeps offset inside content taller than the viewport.

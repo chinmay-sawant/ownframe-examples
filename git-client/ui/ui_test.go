@@ -759,7 +759,7 @@ func TestDetailPaneWheelWindow(t *testing.T) {
 		t.Fatalf("detail wheel to bottom = %v, %v", took, err)
 	}
 
-	maxOffset := len(app.detailLines())*DetailRowH - lay.Detail.H
+	maxOffset := len(app.detailLines())*DetailRowH - detailUsableH(lay.Detail.H)
 	if maxOffset < 0 {
 		maxOffset = 0
 	}

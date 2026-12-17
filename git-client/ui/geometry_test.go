@@ -32,4 +32,49 @@ func TestLayoutPanesFitWindow(t *testing.T) {
 	if lay.Sidebar.W+lay.History.W+lay.Detail.W != 1000 {
 		t.Fatalf("horizontal split = %+v", lay)
 	}
+
+	if lay.Sidebar.W != SidebarW || lay.Detail.W != 360 || lay.History.W != 360 {
+		t.Fatalf("default widths = %+v", lay)
+	}
+
+	if got := layoutForWidths(1000, 700, 0, 0); got != lay {
+		t.Fatalf("zero widths = %+v, want default %+v", got, lay)
+	}
+}
+
+func TestLayoutCustomWidths(t *testing.T) {
+	lay := layoutForWidths(1400, 700, 360, 600)
+	if lay.Sidebar.W != 360 || lay.Detail.W != 600 {
+		t.Fatalf("custom widths = %+v", lay)
+	}
+
+	if lay.Sidebar.W+lay.History.W+lay.Detail.W != 1400 {
+		t.Fatalf("custom sum = %+v", lay)
+	}
+
+	if lay.Detail.W <= MaxDetailW {
+		t.Fatalf("detail = %d, want wider than MaxDetailW %d", lay.Detail.W, MaxDetailW)
+	}
+
+	clamped := layoutForWidths(1400, 700, 0, 100)
+	if clamped.Detail.W != MinDetailW {
+		t.Fatalf("detail = %d, want %d", clamped.Detail.W, MinDetailW)
+	}
+
+	if clamped.History.W < MinHistoryW {
+		t.Fatalf("history = %d, want >= %d", clamped.History.W, MinHistoryW)
+	}
+
+	if clamped.Sidebar.W+clamped.History.W+clamped.Detail.W != 1400 {
+		t.Fatalf("clamped sum = %+v", clamped)
+	}
+
+	narrow := layoutForWidths(1400, 700, 100, 600)
+	if narrow.Sidebar.W != MinSidebarW {
+		t.Fatalf("sidebar = %d, want %d", narrow.Sidebar.W, MinSidebarW)
+	}
+
+	if narrow.History.W < MinHistoryW || narrow.Sidebar.W+narrow.History.W+narrow.Detail.W != 1400 {
+		t.Fatalf("narrow sidebar = %+v", narrow)
+	}
 }

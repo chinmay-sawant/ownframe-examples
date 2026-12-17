@@ -10,10 +10,11 @@ import (
 )
 
 const (
-	statBarW     = 44
-	diffCharW    = 7
-	minStatTotal = 1
-	wordDiffLims = 40000
+	statBarW       = 44
+	diffCharW      = 7
+	minStatTotal   = 1
+	wordDiffLims   = 40000
+	detailTopInset = 8
 )
 
 // detailLines returns the cached detail pane rows for the open working file,
@@ -38,6 +39,12 @@ func (a *App) invalidateDetailLines() {
 }
 
 func (a *App) computeDetailLines() []DetailLine {
+	// Discard all starts from the sidebar, so the prompt shows even when
+	// no working-tree file is open.
+	if a.confirm != nil && a.confirm.all && a.wtPath == "" {
+		return confirmRows(a.confirm)
+	}
+
 	if a.wtPath != "" {
 		return a.workingTreeLines()
 	}
@@ -214,8 +221,17 @@ func statsText(diffs []gitcli.FileDiff) string {
 // numbers.
 func (a *App) diffLines(f gitcli.FileDiff) []DetailLine {
 	rows := []DetailLine{
-		{ID: "detail-back", Action: act("detail-back"), Label: "Back to changed files", Class: "link", Text: "<- Changed files"},
+		{Text: " ", Class: ""},
+		{
+			ID:     "detail-back",
+			Action: act("detail-back"),
+			Label:  "Back to changed files",
+			Class:  "link",
+			Text:   "<- Changed files",
+		},
+		{Text: " ", Class: ""},
 		{Text: f.Path(), Class: "title"},
+		{Text: " ", Class: ""},
 		{Text: fileSummary(f), Class: "muted"},
 		{Text: " ", Class: ""},
 	}
@@ -456,17 +472,29 @@ func isWordRune(r rune) bool {
 	return unicode.IsLetter(r) || unicode.IsDigit(r) || r == '_'
 }
 
+// detailUsableH is the detail pane height below the top inset.
+func detailUsableH(paneH int) int {
+	h := paneH - detailTopInset
+	if h < 0 {
+		return 0
+	}
+
+	return h
+}
+
 // buildDetailLines windows detail rows and shifts diff code sideways.
 func buildDetailLines(entries []DetailLine, lay paneLayout, offset, scrollX int) []DetailLine {
 	start, end := rowWindow(offset, lay.Detail.H, DetailRowH, len(entries), RowOverscan)
 	out := make([]DetailLine, 0, end-start)
 
 	for i := start; i < end; i++ {
-		top := i*DetailRowH - offset
+		top := i*DetailRowH - offset + detailTopInset
 		// Render only rows fully inside the pane. Partial rows let inner
 		// bars such as the file stat bar paint above the pane, over the
-		// toolbar.
-		if top < 0 || top+DetailRowH > lay.Detail.H {
+		// toolbar. The top inset is clipped like a negative top; the
+		// usable viewport is the pane height minus that inset.
+		usable := detailUsableH(lay.Detail.H)
+		if top < detailTopInset || top-detailTopInset+DetailRowH > usable {
 			continue
 		}
 

@@ -229,7 +229,10 @@ func (a *App) workingTreeLines() []DetailLine {
 // confirmRows builds the pending discard confirmation prompt.
 func confirmRows(req *discardReq) []DetailLine {
 	text := "Discard unstaged changes to " + req.path + "?"
-	if !req.file {
+	switch {
+	case req.all:
+		text = "Discard all unstaged changes? This cannot be undone."
+	case !req.file:
 		text = fmt.Sprintf("Discard hunk %d of %s?", req.hunk+1, req.path)
 	}
 

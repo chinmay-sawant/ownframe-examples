@@ -411,6 +411,67 @@ func TestCommitDetailShowsFilesStatsAndDiff(t *testing.T) {
 	}
 }
 
+func TestFileDiffHeaderHasInsetAndSpacer(t *testing.T) {
+	repo := newRepo(t)
+	base := testTime()
+	writeFile(t, repo, "keep.txt", "line 1\n")
+	g(t, repo, "add", "-A")
+	commitAt(t, repo, base, "base")
+
+	writeFile(t, repo, "keep.txt", "line 2\n")
+	g(t, repo, "add", "-A")
+	commitAt(t, repo, base.Add(time.Hour), "edit keep")
+
+	app := newTestApp(t, repo, "")
+	app.now = func() time.Time { return base.Add(2 * time.Hour) }
+	flush(t, app)
+	pressKey(t, app, "enter")
+	flush(t, app)
+
+	row := findFileRow(t, app.View(), "keep.txt")
+	clickID(t, app, row.ID)
+	if app.detailFile < 0 {
+		t.Fatal("file click did not open the diff")
+	}
+
+	view := app.View()
+	var back, path DetailLine
+	var haveBack, havePath bool
+	for _, line := range view.DetailLines {
+		if line.ID == "detail-back" {
+			back, haveBack = line, true
+		}
+
+		if line.Class == "title" && strings.Contains(line.Text, "keep.txt") {
+			path, havePath = line, true
+		}
+	}
+
+	if !haveBack || !havePath {
+		t.Fatalf("diff header missing back=%v path=%v\n%s", haveBack, havePath, detailText(view))
+	}
+
+	wantTop := detailTopInset + DetailRowH
+	if back.Top < wantTop {
+		t.Fatalf("back link top = %d, want at least %d", back.Top, wantTop)
+	}
+
+	var blankBetween bool
+	for _, line := range view.DetailLines {
+		if line.Diff || strings.TrimSpace(line.Text) != "" {
+			continue
+		}
+
+		if line.Top > back.Top && line.Top < path.Top {
+			blankBetween = true
+		}
+	}
+
+	if !blankBetween {
+		t.Fatalf("no blank row between back link and path: %+v", view.DetailLines)
+	}
+}
+
 func partsText(parts []DiffPart) string {
 	var b strings.Builder
 	for _, p := range parts {

@@ -1,0 +1,147 @@
+package gitcli
+
+import (
+	"context"
+	"strings"
+	"testing"
+)
+
+func TestParsePRSubject(t *testing.T) {
+	tests := []struct {
+		subject string
+		number  int
+		source  string
+		ok      bool
+	}{
+		{subject: "Merge pull request #15 from ada/feature", number: 15, source: "ada/feature", ok: true},
+		{subject: "merge pull request #3 from Ada/Fix", number: 3, source: "Ada/Fix", ok: true},
+		{subject: "Merge pull request #15", number: 15, ok: true},
+		{subject: "Merge branch 'feature'"},
+		{subject: "pull request #15 from ada/feature"},
+	}
+
+	for _, tt := range tests {
+		number, source, ok := ParsePRSubject(tt.subject)
+		if number != tt.number || source != tt.source || ok != tt.ok {
+			t.Fatalf("%q: got %d %q %v, want %d %q %v", tt.subject, number, source, ok, tt.number, tt.source, tt.ok)
+		}
+	}
+}
+
+func TestParseShortstat(t *testing.T) {
+	files, insertions, deletions := parseShortstat(" 2 files changed, 10 insertions(+), 3 deletions(-)\n")
+	if files != 2 || insertions != 10 || deletions != 3 {
+		t.Fatalf("full = %d %d %d", files, insertions, deletions)
+	}
+
+	files, insertions, deletions = parseShortstat(" 1 file changed, 1 insertion(+)\n")
+	if files != 1 || insertions != 1 || deletions != 0 {
+		t.Fatalf("insert only = %d %d %d", files, insertions, deletions)
+	}
+
+	files, insertions, deletions = parseShortstat(" 1 file changed, 4 deletions(-)\n")
+	if files != 1 || insertions != 0 || deletions != 4 {
+		t.Fatalf("delete only = %d %d %d", files, insertions, deletions)
+	}
+
+	files, insertions, deletions = parseShortstat("")
+	if files != 0 || insertions != 0 || deletions != 0 {
+		t.Fatalf("empty = %d %d %d", files, insertions, deletions)
+	}
+}
+
+func TestParseExtStat(t *testing.T) {
+	exts := parseExtStat("1\t2\tmain.go\n3\t0\tpage.html\n-\t-\tbin.dat\n4\t0\tREADME\n1\t0\tdir/util.go\n")
+	if len(exts) != 3 {
+		t.Fatalf("exts = %+v", exts)
+	}
+
+	if exts[0].Ext != "(none)" || exts[0].Lines != 4 {
+		t.Fatalf("top = %+v", exts[0])
+	}
+
+	if exts[1].Ext != ".go" || exts[1].Lines != 4 || exts[2].Ext != ".html" || exts[2].Lines != 3 {
+		t.Fatalf("order = %+v", exts)
+	}
+}
+
+func TestScopeMergeAndBranch(t *testing.T) {
+	ctx := context.Background()
+	r := newRepo(t)
+
+	blank, err := r.Scope(ctx, ScopeRequest{})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if blank.Base != "" || blank.Heat == nil || blank.Authors == nil || blank.Extensions == nil {
+		t.Fatalf("empty request = %+v", blank)
+	}
+
+	write(t, r, "a.go", "a\n")
+	commitAll(t, r, 1, "one")
+	write(t, r, "b.go", "b\n")
+	commitAll(t, r, 2, "two")
+	g(t, r, "switch", "-q", "-c", "feature")
+	write(t, r, "c.go", "c\n")
+	commitAll(t, r, 3, "three")
+	write(t, r, "d.html", "d\n")
+	commitAll(t, r, 4, "four")
+
+	branch, err := r.Scope(ctx, ScopeRequest{Head: "HEAD", Upstream: "origin/nope"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if branch.Base != "main" || branch.Ahead != 2 || branch.Behind != 0 || branch.Count != 2 {
+		t.Fatalf("branch range = %+v", branch)
+	}
+
+	if branch.Files != 2 || branch.Insertions != 2 || branch.Deletions != 0 || branch.Merges != 0 {
+		t.Fatalf("branch diff = %+v", branch)
+	}
+
+	if len(branch.Heat) != 2 || branch.Pace != "2 commits over 1 day" {
+		t.Fatalf("branch pace = %q heat %d", branch.Pace, len(branch.Heat))
+	}
+
+	g(t, r, "switch", "-q", "main")
+	g(t, r, "merge", "-q", "--no-ff", "-m", "Merge pull request #15 from ada/feature", "feature")
+
+	number, source, ok := ParsePRSubject("Merge pull request #15 from ada/feature")
+	if !ok || number != 15 || source != "ada/feature" {
+		t.Fatalf("parse = %d %q %v", number, source, ok)
+	}
+
+	head := strings.TrimSpace(g(t, r, "rev-parse", "HEAD"))
+	parent := strings.TrimSpace(g(t, r, "rev-parse", "HEAD^1"))
+	merged, err := r.Scope(ctx, ScopeRequest{Base: parent, Head: head, Merge: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if merged.Ahead != 3 || merged.Behind != 0 || merged.Count != 3 || merged.Merges != 1 {
+		t.Fatalf("merge counts = %+v", merged)
+	}
+
+	if merged.Files != 2 || merged.Insertions != 2 || merged.Deletions != 0 {
+		t.Fatalf("merge diff = %+v", merged)
+	}
+
+	if merged.AuthorCount != 1 || len(merged.Authors) != 1 ||
+		merged.Authors[0].Name != "Ada" || merged.Authors[0].Count != 3 {
+		t.Fatalf("authors = %+v", merged.Authors)
+	}
+
+	if len(merged.Heat) != 3 || !strings.Contains(merged.Largest, "Merge pull request #15") || merged.LargestAdd != 2 {
+		t.Fatalf("largest = %q +%d heat %d", merged.Largest, merged.LargestAdd, len(merged.Heat))
+	}
+
+	if merged.Pace != "3 commits over 1 day" {
+		t.Fatalf("pace = %q", merged.Pace)
+	}
+
+	if _, err := r.Scope(ctx, ScopeRequest{Base: "no-such-ref", Head: head}); err == nil {
+		t.Fatal("expected error for a missing base")
+	}
+}

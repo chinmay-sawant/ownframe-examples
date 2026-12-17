@@ -40,7 +40,8 @@ type sideEntry struct {
 func (a *App) buildView() View {
 	w, h := a.page.Size()
 	a.viewW, a.viewH = w, h
-	lay := layoutFor(w, h)
+	lay := layoutForWidths(w, h, a.sidebarW, a.detailW)
+	splitSide, splitDetail := splitterRects(lay)
 	entries := sideEntries(a.branches, a.status)
 	sideH := sidebarListH(lay)
 	var lines []DetailLine
@@ -49,7 +50,7 @@ func (a *App) buildView() View {
 		a.detailScrollX = 0
 	} else {
 		lines = a.detailLines()
-		a.detailScroll = clampScroll(a.detailScroll, len(lines)*DetailRowH, lay.Detail.H)
+		a.detailScroll = clampScroll(a.detailScroll, len(lines)*DetailRowH, detailUsableH(lay.Detail.H))
 	}
 
 	a.listScroll = clampScroll(a.listScroll, len(a.commits)*CommitRowH, lay.History.H)
@@ -84,6 +85,8 @@ func (a *App) buildView() View {
 		History:       lay.History,
 		Detail:        lay.Detail,
 		Status:        lay.Status,
+		SplitSide:     splitSide,
+		SplitDetail:   splitDetail,
 		RepoName:      repoName(a.repo),
 		Branch:        branchLabel(a.status),
 		Buttons:       a.buildButtons(),
@@ -176,7 +179,7 @@ func sideGroups() [branchGroupCount]sideGroup {
 func sideEntries(branches []gitcli.Branch, st gitcli.Status) []sideEntry {
 	staged := st.Staged()
 	unstaged := st.Unstaged()
-	entries := make([]sideEntry, 0, len(branches)+len(staged)+len(unstaged)+branchGroupCount+changeGroupCount)
+	entries := make([]sideEntry, 0, len(branches)+len(staged)+len(unstaged)+branchGroupCount+changeGroupCount+2)
 
 	stagedHint := ""
 	if len(staged) > 0 {
@@ -191,6 +194,16 @@ func sideEntries(branches []gitcli.Branch, st gitcli.Status) []sideEntry {
 		Text:   fmt.Sprintf("Staged (%d)", len(staged)),
 		Class:  "group",
 	})
+
+	if len(staged) > 0 {
+		entries = append(entries, sideEntry{
+			ID:     "unstage-all",
+			Action: act("unstage-all"),
+			Label:  "Unstage all staged changes",
+			Text:   "Unstage all",
+			Class:  "action",
+		})
+	}
 
 	for i, f := range staged {
 		letter := string(f.Index)
@@ -219,6 +232,16 @@ func sideEntries(branches []gitcli.Branch, st gitcli.Status) []sideEntry {
 		Text:   fmt.Sprintf("Unstaged (%d)", len(unstaged)),
 		Class:  "group",
 	})
+
+	if len(unstaged) > 0 {
+		entries = append(entries, sideEntry{
+			ID:     "discard-all",
+			Action: act("discard-all"),
+			Label:  "Discard all unstaged changes",
+			Text:   "Discard all",
+			Class:  "action",
+		})
+	}
 
 	for i, f := range unstaged {
 		letter := string(f.Work)

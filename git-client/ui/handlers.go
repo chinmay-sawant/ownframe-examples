@@ -3,12 +3,18 @@ package ui
 import (
 	"context"
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
 
 	"github.com/chinmay-sawant/ownframe"
+)
+
+const (
+	splitSideID   = "split-side"
+	splitDetailID = "split-detail"
 )
 
 // onClick runs the action of the clicked box and refreshes the template data
@@ -95,6 +101,8 @@ func (a *App) onClick(_ context.Context, box ownframe.Box) error {
 		a.queueMutation(job{kind: jobStageAll})
 	case "unstage-all":
 		a.queueMutation(job{kind: jobUnstageAll})
+	case "discard-all":
+		a.askDiscardAll()
 	case "confirm-discard":
 		a.confirmDiscard()
 	case "cancel-discard":
@@ -199,12 +207,26 @@ func (a *App) askDiscardHunk(path string, idx int) {
 	a.invalidateDetailLines()
 }
 
+// askDiscardAll shows the confirm prompt before discarding every unstaged change.
+func (a *App) askDiscardAll() {
+	a.showInsights = false
+	a.confirm = &discardReq{all: true}
+	a.detailScroll = 0
+	a.invalidateDetailLines()
+}
+
 // confirmDiscard runs the pending discard after the confirm click.
 func (a *App) confirmDiscard() {
 	req := a.confirm
 	a.confirm = nil
 	a.invalidateDetailLines()
 	if req == nil {
+		return
+	}
+
+	if req.all {
+		a.queueMutation(job{kind: jobDiscardAll})
+
 		return
 	}
 
@@ -471,6 +493,7 @@ func (a *App) keyInsights() {
 		a.closeWorking()
 		a.closeDiff()
 		a.confirm = nil
+		a.requestScope(true)
 	}
 
 	a.detailScroll = 0
@@ -536,6 +559,9 @@ func (a *App) moveSelection(ctx context.Context, delta int) error {
 	a.closeWorking()
 	a.resetDetail()
 	a.ensureVisible()
+	if a.showInsights {
+		a.requestScope(false)
+	}
 
 	return a.Redraw(ctx)
 }
@@ -543,8 +569,7 @@ func (a *App) moveSelection(ctx context.Context, delta int) error {
 // ensureVisible scrolls the commit list so the selected row is inside the
 // history pane.
 func (a *App) ensureVisible() {
-	w, h := a.page.Size()
-	lay := layoutFor(w, h)
+	lay := a.layout()
 	contentH := len(a.commits) * CommitRowH
 	a.listScroll = clampScroll(a.listScroll, contentH, lay.History.H)
 
@@ -585,8 +610,7 @@ func (a *App) onWheel(ctx context.Context, x, y, dx, dy float64) (bool, error) {
 		return false, nil
 	}
 
-	w, h := a.page.Size()
-	lay := layoutFor(w, h)
+	lay := a.layout()
 	changed := false
 
 	if dx != 0 && pointIn(lay.Detail, x, y) && (a.detailFile >= 0 || a.wtPath != "") {
@@ -632,7 +656,7 @@ func (a *App) onWheel(ctx context.Context, x, y, dx, dy float64) (bool, error) {
 		case pointIn(lay.Detail, x, y) && !a.showInsights:
 			contentH := len(a.detailLines()) * DetailRowH
 			before := a.detailScroll
-			a.detailScroll = clampScroll(a.detailScroll+step, contentH, lay.Detail.H)
+			a.detailScroll = clampScroll(a.detailScroll+step, contentH, detailUsableH(lay.Detail.H))
 			changed = changed || a.detailScroll != before
 		}
 	}
@@ -646,4 +670,79 @@ func (a *App) onWheel(ctx context.Context, x, y, dx, dy float64) (bool, error) {
 	}
 
 	return true, nil
+}
+
+// onDragStart claims a pane splitter. Other boxes keep the ordinary gesture.
+func (a *App) onDragStart(_ context.Context, box ownframe.Box) (bool, error) {
+	if box.ID != splitSideID && box.ID != splitDetailID {
+		return false, nil
+	}
+
+	lay := a.layout()
+	a.splitID = box.ID
+	a.splitDX = 0
+	a.splitSide = lay.Sidebar.W
+	a.splitDetail = lay.Detail.W
+
+	return true, nil
+}
+
+// onDragMove resizes the captured splitter. A positive dx grows the sidebar,
+// or shrinks the detail pane when the pointer moves right into it. DragMove
+// does not redraw on its own, so this paints the new widths.
+func (a *App) onDragMove(ctx context.Context, dx, _ float64) error {
+	if a.splitID == "" {
+		return nil
+	}
+
+	a.splitDX += dx
+	delta := int(math.Round(a.splitDX))
+	moveSide := a.splitID == splitSideID
+	side := a.splitSide
+	detail := a.splitDetail
+	if moveSide {
+		side += delta
+	} else {
+		detail -= delta
+	}
+
+	w, _ := a.page.Size()
+	side, detail = clampSplit(w, side, detail, moveSide)
+	if moveSide {
+		if side == a.view.Sidebar.W {
+			return nil
+		}
+
+		a.sidebarW = side
+	} else {
+		if detail == a.view.Detail.W {
+			return nil
+		}
+
+		a.detailW = detail
+	}
+
+	if err := a.Redraw(ctx); err != nil {
+		return err
+	}
+
+	if moveSide {
+		a.sidebarW = a.view.Sidebar.W
+	} else {
+		a.detailW = a.view.Detail.W
+	}
+
+	return nil
+}
+
+// onDragEnd releases the splitter and stores the widths next to the theme.
+func (a *App) onDragEnd(context.Context) error {
+	if a.splitID == "" {
+		return nil
+	}
+
+	a.splitID = ""
+	a.splitDX = 0
+
+	return writeWidths(a.prefsPath, a.sidebarW, a.detailW)
 }

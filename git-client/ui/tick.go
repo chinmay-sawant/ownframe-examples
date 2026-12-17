@@ -78,7 +78,7 @@ func (a *App) applyResult(r result) bool {
 	case jobPoll:
 		return a.applyPoll(r)
 	case jobLoad, jobFetch, jobStage, jobUnstage, jobStageAll, jobUnstageAll,
-		jobDiscard, jobStageHunk, jobUnstageHunk, jobDiscardHunk, jobCommit:
+		jobDiscard, jobDiscardAll, jobStageHunk, jobUnstageHunk, jobDiscardHunk, jobCommit:
 		return a.applyLoad(r)
 	case jobPage:
 		return a.applyPage(r)
@@ -86,6 +86,8 @@ func (a *App) applyResult(r result) bool {
 		return a.applyDetail(r)
 	case jobWTDetail:
 		return a.applyWTDetail(r)
+	case jobScope:
+		return a.applyScope(r)
 	default:
 		return false
 	}
@@ -208,6 +210,31 @@ func (a *App) applyLoad(r result) bool {
 	a.invalidateDetailLines()
 	a.ensureVisible()
 	a.syncWorkingView()
+	if a.showInsights {
+		a.requestScope(true)
+	}
+
+	return true
+}
+
+// applyScope stores one insights comparison and drops a stale answer.
+// A missing base or a git error falls back to the loaded-commit heatmap.
+func (a *App) applyScope(r result) bool {
+	if r.gen != a.scopeGen {
+		return false
+	}
+
+	a.scopeLoading = false
+	a.lastCmd, a.lastMs = r.cmd, r.ms
+	if r.err != nil || r.scope.Base == "" {
+		a.scope = gitcli.ScopeStats{}
+		a.scopeKey = ""
+
+		return true
+	}
+
+	a.scope = r.scope
+	a.scopeKey = a.scopeQuery().key()
 
 	return true
 }

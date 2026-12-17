@@ -100,6 +100,60 @@ func TestInsightsHeatmapAndContributors(t *testing.T) {
 	}
 }
 
+func TestInsightsPRScope(t *testing.T) {
+	repo := newRepo(t)
+	base := testTime()
+	writeFile(t, repo, "a.go", "a\n")
+	g(t, repo, "add", "-A")
+	commitAt(t, repo, base, "main one")
+	writeFile(t, repo, "b.go", "b\n")
+	g(t, repo, "add", "-A")
+	commitAt(t, repo, base.Add(time.Hour), "main two")
+
+	g(t, repo, "switch", "-q", "-c", "feature")
+	writeFile(t, repo, "c.go", "c\n")
+	g(t, repo, "add", "-A")
+	commitAt(t, repo, base.Add(2*time.Hour), "feature one")
+	writeFile(t, repo, "d.html", "d\n")
+	g(t, repo, "add", "-A")
+	commitAt(t, repo, base.Add(3*time.Hour), "feature two")
+
+	g(t, repo, "switch", "-q", "main")
+	g(t, repo, "merge", "-q", "--no-ff", "-m", "Merge pull request #15 from ada/feature", "feature")
+
+	app := newTestApp(t, repo, "")
+	app.now = func() time.Time { return base.Add(5 * 24 * time.Hour) }
+	flush(t, app)
+
+	mergeAt := -1
+	for i, commit := range app.commits {
+		if commit.Subject == "Merge pull request #15 from ada/feature" {
+			mergeAt = i
+		}
+	}
+
+	if mergeAt < 0 {
+		t.Fatal("merge commit was not loaded")
+	}
+
+	app.selIdx = mergeAt
+	clickAction(t, app, "insights")
+	flush(t, app)
+
+	view := app.View()
+	if view.Insights == nil || view.Insights.Title != "PR #15" {
+		t.Fatalf("insights = %+v", view.Insights)
+	}
+
+	if view.Insights.Subtitle != "from ada/feature" {
+		t.Fatalf("subtitle = %q", view.Insights.Subtitle)
+	}
+
+	if !boxHasText(t, app, "detail", "PR #15") {
+		t.Fatal("rendered insights missing PR #15")
+	}
+}
+
 func TestCommitGraphLanesBadgesAndStats(t *testing.T) {
 	repo := newRepo(t)
 	base := testTime()
