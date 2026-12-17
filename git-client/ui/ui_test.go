@@ -316,7 +316,7 @@ func TestCommitListWindowedAndWheelScrolls(t *testing.T) {
 	sideStart, sideEnd := rowWindow(0, sidebarListH(lay), SideRowH, sideCount, RowOverscan)
 	wantSide := 0
 	for i := sideStart; i < sideEnd; i++ {
-		if top := i * SideRowH; top+SideRowH > 0 && top < sidebarListH(lay) {
+		if top := i * SideRowH; top >= 0 && top+SideRowH <= sidebarListH(lay) {
 			wantSide++
 		}
 	}

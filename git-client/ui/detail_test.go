@@ -136,7 +136,7 @@ func TestCommitDetailShowsMergeStatsAgainstFirstParent(t *testing.T) {
 		t.Fatalf("b.txt merge stats = %+v", bRow)
 	}
 
-	if !boxHasText(t, app, bRow.ID, "+2 added, -0 removed") {
+	if !boxHasText(t, app, bRow.ID, "+2 -0") {
 		t.Fatal("merge file row missing explicit added/removed counts")
 	}
 }
@@ -368,31 +368,26 @@ func TestCommitDetailShowsFilesStatsAndDiff(t *testing.T) {
 		t.Fatal("added file click did not open diff")
 	}
 
-	var wrapped string
+	var longText string
 	var xRows int
-	var keptSign, continued bool
+	var longRow DetailLine
 	for _, row := range app.View().DetailLines {
 		if !row.Diff || !strings.Contains(partsText(row.Parts), "x") {
 			continue
 		}
 
-		if row.CodeX != DiffCodeLeft {
-			t.Fatalf("wrapped code x = %d, want %d", row.CodeX, DiffCodeLeft)
-		}
-
-		wrapped += partsText(row.Parts)
+		longText = partsText(row.Parts)
+		longRow = row
 		xRows++
-		if row.Sign == "+" {
-			keptSign = true
-		}
-
-		if row.Sign == "" {
-			continued = true
-		}
 	}
 
-	if wrapped != strings.Repeat("x", 160) || xRows < 2 || !keptSign || !continued {
-		t.Fatalf("wrapped long line = %q rows=%d sign=%v continued=%v", wrapped, xRows, keptSign, continued)
+	cols := diffWrapCols(app.View().Detail.W)
+	if xRows != 1 || longRow.Sign != "+" || longRow.NewNo == "" || longRow.CodeX != DiffCodeLeft {
+		t.Fatalf("long line rows=%d row=%+v", xRows, longRow)
+	}
+
+	if longText != strings.Repeat("x", cols) {
+		t.Fatalf("long line slice = %q, want %d columns", longText, cols)
 	}
 
 	clickID(t, app, "detail-back")

@@ -15,6 +15,31 @@ const (
 	minStatTotal   = 1
 	wordDiffLims   = 40000
 	detailTopInset = 8
+
+	// fileStatNumW matches .fnum. The other file-row widths match ui.html so
+	// the path can be shortened from the left to the room it actually has.
+	fileStatNumW   = 72
+	fileRowPad     = 24
+	fileRowGap     = 8
+	fileRowGaps    = 3
+	fileStatusW    = 18
+	fileNameCharW  = 7
+	fileNameChrome = fileRowPad + fileRowGaps*fileRowGap + fileStatusW + statBarW + fileStatNumW
+
+	detailTextPad = 28
+	titleCharW    = 8
+	bodyCharW     = 7
+	monoCharW     = 7
+	hunkCharW     = 7
+
+	sideRowPad     = 28
+	sideFileGap    = 8
+	sideStatusW    = 18
+	sideNameCharW  = 7
+	sideFileChrome = sideRowPad + sideFileGap + sideStatusW
+
+	minShownCols = 4
+	ellipsis     = "…"
 )
 
 // detailLines returns the cached detail pane rows for the open working file,
@@ -492,10 +517,9 @@ func diffWrapCols(paneW int) int {
 	return cols
 }
 
-// finishDiffLines resolves word highlights, then wraps long diff lines onto
-// extra fixed-height rows so they stay inside the pane.
-func finishDiffLines(entries []DetailLine, paneW int) []DetailLine {
-	cols := diffWrapCols(paneW)
+// finishDiffLines resolves word highlights. One source line stays one row so
+// its gutter scrolls with it; long code is sliced later by detailScrollX.
+func finishDiffLines(entries []DetailLine) []DetailLine {
 	out := make([]DetailLine, 0, len(entries))
 	for _, row := range entries {
 		if !row.Diff {
@@ -517,7 +541,7 @@ func finishDiffLines(entries []DetailLine, paneW int) []DetailLine {
 			row.pairText = ""
 		}
 
-		out = append(out, wrapDiffRow(row, cols)...)
+		out = append(out, row)
 	}
 
 	return out
@@ -532,34 +556,6 @@ func joinParts(parts []DiffPart) string {
 	return b.String()
 }
 
-func wrapDiffRow(row DetailLine, cols int) []DetailLine {
-	if cols <= 0 || runeCount(row.Parts) <= cols {
-		return []DetailLine{row}
-	}
-
-	chunks := splitParts(row.Parts, cols)
-	rows := make([]DetailLine, 0, len(chunks))
-	for i, parts := range chunks {
-		next := row
-		next.Parts = parts
-		if i == 0 {
-			rows = append(rows, next)
-
-			continue
-		}
-
-		next.OldNo = ""
-		next.NewNo = ""
-		next.Sign = ""
-		next.Label = "Continued line"
-		next.paired = false
-		next.pairText = ""
-		rows = append(rows, next)
-	}
-
-	return rows
-}
-
 func runeCount(parts []DiffPart) int {
 	n := 0
 	for _, part := range parts {
@@ -569,60 +565,223 @@ func runeCount(parts []DiffPart) int {
 	return n
 }
 
-// splitParts breaks highlighted runs onto rows of at most cols runes.
-func splitParts(parts []DiffPart, cols int) [][]DiffPart {
-	rows := make([][]DiffPart, 0, 2)
-	var cur []DiffPart
+// sliceParts returns the rune window [offset, offset+cols) of highlighted
+// runs. A cut through a highlighted word stays highlighted.
+func sliceParts(parts []DiffPart, offset, cols int) []DiffPart {
+	if cols <= 0 {
+		return []DiffPart{}
+	}
 
-	used := 0
+	if offset < 0 {
+		offset = 0
+	}
+
+	if offset == 0 && runeCount(parts) <= cols {
+		return parts
+	}
+
+	var out []DiffPart
+
+	skip := offset
+	remain := cols
 	for _, part := range parts {
+		if remain <= 0 {
+			break
+		}
+
 		runes := []rune(part.Text)
-		off := 0
-		for off < len(runes) {
-			room := cols - used
-			if room == 0 {
-				rows = append(rows, cur)
-				cur = nil
-				used = 0
-				room = cols
-			}
+		if skip >= len(runes) {
+			skip -= len(runes)
 
-			n := len(runes) - off
-			if n > room {
-				n = room
-			}
+			continue
+		}
 
-			cur = appendPart(cur, string(runes[off:off+n]), part.Highlight)
-			used += n
-			off += n
+		runes = runes[skip:]
+		skip = 0
+		if len(runes) > remain {
+			runes = runes[:remain]
+		}
+
+		out = appendPart(out, string(runes), part.Highlight)
+		remain -= len(runes)
+	}
+
+	if out == nil {
+		return []DiffPart{}
+	}
+
+	return out
+}
+
+// ellipsizeEnd shortens s with a trailing ellipsis so it is at most maxRunes.
+func ellipsizeEnd(s string, maxRunes int) string {
+	runes := []rune(s)
+	if maxRunes <= 0 {
+		return ""
+	}
+
+	if len(runes) <= maxRunes {
+		return s
+	}
+
+	if maxRunes == 1 {
+		return ellipsis
+	}
+
+	return string(runes[:maxRunes-1]) + ellipsis
+}
+
+// ellipsizePath shortens a path from the left, keeping the file name.
+// A separator inside the kept tail is preferred so the text reads "…/name".
+func ellipsizePath(path string, maxRunes int) string {
+	runes := []rune(path)
+	if maxRunes <= 0 {
+		return ""
+	}
+
+	if len(runes) <= maxRunes {
+		return path
+	}
+
+	if maxRunes == 1 {
+		return ellipsis
+	}
+
+	tail := runes[len(runes)-(maxRunes-1):]
+	cut := 0
+	found := false
+	for i, r := range tail {
+		if (r == '/' || r == '\\') && i < len(tail)-1 {
+			cut = i
+			found = true
 		}
 	}
 
-	if len(cur) > 0 {
-		rows = append(rows, cur)
+	if found {
+		return ellipsis + string(tail[cut:])
 	}
 
-	if len(rows) == 0 {
-		return [][]DiffPart{{}}
-	}
-
-	return rows
+	return ellipsis + string(tail)
 }
 
-// buildDetailLines windows detail rows. Diff code stays at the gutter; long
-// lines are already wrapped by finishDiffLines.
-func buildDetailLines(entries []DetailLine, lay paneLayout, offset int) []DetailLine {
+func colsIn(width, charW int) int {
+	if charW < 1 {
+		charW = 1
+	}
+
+	cols := width / charW
+	if cols < minShownCols {
+		return minShownCols
+	}
+
+	return cols
+}
+
+func fileNameCols(paneW int) int {
+	return colsIn(paneW-fileNameChrome, fileNameCharW)
+}
+
+func sideFileCols(sidebarW int) int {
+	return colsIn(sidebarW-sideFileChrome, sideNameCharW)
+}
+
+func textCols(paneW, charW int) int {
+	width := paneW - detailTextPad
+	if width < 1 {
+		width = 1
+	}
+
+	return colsIn(width, charW)
+}
+
+// detailClipCharW is the column width for rows that must stay inside the pane.
+// File rows and diff code are fitted separately.
+func detailClipCharW(row DetailLine) (int, bool) {
+	switch {
+	case row.Class == "title":
+		return titleCharW, true
+	case row.Class == "mono":
+		return monoCharW, true
+	case row.Class == "diff-hunk":
+		return hunkCharW, true
+	case strings.HasPrefix(row.Text, "author: "):
+		return bodyCharW, true
+	default:
+		return 0, false
+	}
+}
+
+// fitDetailLine truncates one non-diff row to the pane. The full string stays
+// in Label. Paths lose their prefix; titles, the author, the hash, and hunk
+// headers lose their suffix.
+func fitDetailLine(row DetailLine, paneW int) DetailLine {
+	if row.File {
+		full := row.Text
+		row.Text = ellipsizePath(full, fileNameCols(paneW))
+		if row.Label == "" {
+			row.Label = full
+		}
+
+		return row
+	}
+
+	charW, ok := detailClipCharW(row)
+	if !ok {
+		return row
+	}
+
+	full := row.Text
+	if row.Label == "" {
+		row.Label = full
+	}
+
+	row.Text = ellipsizeEnd(full, textCols(paneW, charW))
+
+	return row
+}
+
+func detailRowTop(index, offset int) int {
+	return index*DetailRowH - offset + detailTopInset
+}
+
+func detailRowShown(top, paneH int) bool {
+	usable := detailUsableH(paneH)
+
+	return top >= detailTopInset && top-detailTopInset+DetailRowH <= usable
+}
+
+// longestVisibleDiff is the rune length of the longest diff line fully inside
+// the pane. Sideways scroll stops at the end of that line.
+func longestVisibleDiff(lines []DetailLine, lay paneLayout, offset int) int {
+	longest := 0
+	for i := range lines {
+		top := detailRowTop(i, offset)
+		if !detailRowShown(top, lay.Detail.H) || !lines[i].Diff {
+			continue
+		}
+
+		if n := runeCount(lines[i].Parts); n > longest {
+			longest = n
+		}
+	}
+
+	return longest
+}
+
+// buildDetailLines windows detail rows. Diff code keeps its gutter and shows
+// the columns from scrollX; other rows are ellipsized to the pane width.
+func buildDetailLines(entries []DetailLine, lay paneLayout, offset, scrollX int) []DetailLine {
 	start, end := rowWindow(offset, lay.Detail.H, DetailRowH, len(entries), RowOverscan)
 	out := make([]DetailLine, 0, end-start)
+	codeCols := diffWrapCols(lay.Detail.W)
 
 	for i := start; i < end; i++ {
-		top := i*DetailRowH - offset + detailTopInset
+		top := detailRowTop(i, offset)
 		// Render only rows fully inside the pane. Partial rows let inner
 		// bars such as the file stat bar paint above the pane, over the
 		// toolbar. The top inset is clipped like a negative top; the
 		// usable viewport is the pane height minus that inset.
-		usable := detailUsableH(lay.Detail.H)
-		if top < detailTopInset || top-detailTopInset+DetailRowH > usable {
+		if !detailRowShown(top, lay.Detail.H) {
 			continue
 		}
 
@@ -631,6 +790,9 @@ func buildDetailLines(entries []DetailLine, lay paneLayout, offset int) []Detail
 		row.H = DetailRowH
 		if row.Diff {
 			row.CodeX = DiffCodeLeft
+			row.Parts = sliceParts(row.Parts, scrollX, codeCols)
+		} else {
+			row = fitDetailLine(row, lay.Detail.W)
 		}
 
 		out = append(out, row)

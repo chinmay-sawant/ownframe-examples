@@ -74,10 +74,11 @@ type App struct {
 	status    gitcli.Status
 	selIdx    int
 
-	detail        *gitcli.Detail
-	detailHash    string
-	detailDiffs   []gitcli.FileDiff
-	detailFile    int
+	detail      *gitcli.Detail
+	detailHash  string
+	detailDiffs []gitcli.FileDiff
+	detailFile  int
+	// detailScrollX is how many runes of diff code are scrolled off to the left.
 	detailScrollX int
 	detailLoading bool
 	detailPending string
@@ -109,6 +110,7 @@ type App struct {
 
 	dark      bool
 	ctrl      bool
+	shift     bool
 	lastCmd   string
 	lastMs    int64
 	statusErr string

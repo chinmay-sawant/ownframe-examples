@@ -256,7 +256,7 @@ func TestCommitGraphLanesBadgesAndStats(t *testing.T) {
 		t.Fatalf("stat bar row = %+v", fileRow)
 	}
 
-	if !boxHasText(t, app, fileRow.ID, "+1 added, -0 removed") {
+	if !boxHasText(t, app, fileRow.ID, "+1 -0") {
 		t.Fatal("stat counts missing from rendered file row")
 	}
 }

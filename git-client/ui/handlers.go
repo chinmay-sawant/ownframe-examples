@@ -413,7 +413,11 @@ func (a *App) onKeyDown(ctx context.Context, key string) error {
 		a.ctrl = true
 
 		return nil
-	case "shift", "shiftleft", "shiftright", "alt", "altleft", "altright":
+	case "shift", "shiftleft", "shiftright":
+		a.shift = true
+
+		return nil
+	case "alt", "altleft", "altright":
 		return nil
 	}
 
@@ -531,6 +535,8 @@ func (a *App) onKeyUp(_ context.Context, key string) error {
 	switch key {
 	case "control", "controlleft", "controlright", "meta", "metaleft", "metaright":
 		a.ctrl = false
+	case "shift", "shiftleft", "shiftright":
+		a.shift = false
 	}
 
 	return nil
@@ -603,29 +609,66 @@ func (a *App) maybeLoadMore(lay paneLayout) {
 	a.work.post(job{kind: jobPage, gen: a.loadGen, skip: len(a.commits)})
 }
 
+// wheelMinStep is the smallest pixel step when a wheel delta rounds to zero.
+const wheelMinStep = 1
+
+// wheelPixels converts one wheel delta into a pixel step. Positive delta
+// moves toward the start, matching the negated deltas ownframe forwards.
+func wheelPixels(delta float64) int {
+	step := int(-delta * float64(WheelStep))
+	if step != 0 || delta == 0 {
+		return step
+	}
+
+	if delta > 0 {
+		return -wheelMinStep
+	}
+
+	return wheelMinStep
+}
+
+// diffColumnStep converts one wheel delta into diff columns. A notch moves
+// about as far sideways as a vertical notch moves in pixels.
+func diffColumnStep(delta float64) int {
+	pixels := wheelPixels(delta)
+	if pixels == 0 {
+		return 0
+	}
+
+	step := pixels / diffCharW
+	if step != 0 {
+		return step
+	}
+
+	if pixels > 0 {
+		return wheelMinStep
+	}
+
+	return pixels
+}
+
 // onWheel scrolls the pane under the pointer. Positive dy rolls up toward the
-// start of the pane. Diff lines wrap, so a horizontal wheel does nothing.
+// start of the pane. Over the detail pane, Shift+wheel or a horizontal delta
+// scrolls diff code sideways by columns. A vertical wheel still scrolls vertically.
 func (a *App) onWheel(ctx context.Context, x, y, dx, dy float64) (bool, error) {
 	if dx == 0 && dy == 0 {
 		return false, nil
 	}
 
-	if dy == 0 {
-		return false, nil
-	}
-
 	lay := a.layout()
 	changed := false
-
-	if dy != 0 {
-		step := int(-dy * WheelStep)
-		if step == 0 {
-			if dy > 0 {
-				step = -1
-			} else {
-				step = 1
-			}
+	overDetail := pointIn(lay.Detail, x, y) && !a.showInsights
+	vert, horiz := dy, dx
+	if overDetail && a.shift {
+		if horiz == 0 {
+			horiz = dy
 		}
+
+		vert = 0
+	}
+
+	if vert != 0 {
+		step := wheelPixels(vert)
 
 		switch {
 		case pointIn(lay.Sidebar, x, y) && !pointIn(lay.CommitBox, x, y):
@@ -639,12 +682,22 @@ func (a *App) onWheel(ctx context.Context, x, y, dx, dy float64) (bool, error) {
 			a.listScroll = clampScroll(a.listScroll+step, contentH, lay.History.H)
 			changed = changed || a.listScroll != before
 			a.maybeLoadMore(lay)
-		case pointIn(lay.Detail, x, y) && !a.showInsights:
-			contentH := len(finishDiffLines(a.detailLines(), lay.Detail.W)) * DetailRowH
+		case overDetail:
+			// One source line is one row. Sideways scrolling does not add rows.
+			contentH := len(a.detailLines()) * DetailRowH
 			before := a.detailScroll
 			a.detailScroll = clampScroll(a.detailScroll+step, contentH, detailUsableH(lay.Detail.H))
 			changed = changed || a.detailScroll != before
 		}
+	}
+
+	if overDetail && horiz != 0 {
+		lines := a.detailLines()
+		longest := longestVisibleDiff(lines, lay, a.detailScroll)
+		before := a.detailScrollX
+		next := a.detailScrollX + diffColumnStep(horiz)
+		a.detailScrollX = clampScroll(next, longest, diffWrapCols(lay.Detail.W))
+		changed = changed || a.detailScrollX != before
 	}
 
 	if !changed {

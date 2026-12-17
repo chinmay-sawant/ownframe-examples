@@ -49,9 +49,10 @@ func (a *App) buildView() View {
 		a.detailScroll = 0
 		a.detailScrollX = 0
 	} else {
-		lines = finishDiffLines(a.detailLines(), lay.Detail.W)
+		lines = finishDiffLines(a.detailLines())
 		a.detailScroll = clampScroll(a.detailScroll, len(lines)*DetailRowH, detailUsableH(lay.Detail.H))
-		a.detailScrollX = 0
+		longest := longestVisibleDiff(lines, lay, a.detailScroll)
+		a.detailScrollX = clampScroll(a.detailScrollX, longest, diffWrapCols(lay.Detail.W))
 	}
 
 	a.listScroll = clampScroll(a.listScroll, len(a.commits)*CommitRowH, lay.History.H)
@@ -88,7 +89,7 @@ func (a *App) buildView() View {
 		Buttons:       a.buildButtons(),
 		SideItems:     buildSideItems(entries, lay, a.sideScroll),
 		Rows:          a.buildRows(lay),
-		DetailLines:   buildDetailLines(lines, lay, a.detailScroll),
+		DetailLines:   buildDetailLines(lines, lay, a.detailScroll, a.detailScrollX),
 		Insights:      insights,
 		Loading:       loading,
 		Skeleton:      buildSkeleton(lay, loading),
@@ -306,27 +307,30 @@ func optionalAction(action string, on bool) template.URL {
 	return act(action)
 }
 
-// buildSideItems windows the sidebar entries for the sidebar list above the
-// commit box.
+// buildSideItems windows the sidebar entries above the commit box. A row is
+// omitted unless it fits entirely, so the last file is not cut in half. File
+// paths are shortened from the left; other rows keep their text for a right ellipsis.
 func buildSideItems(entries []sideEntry, lay paneLayout, offset int) []SideItem {
 	listH := sidebarListH(lay)
 	start, end := rowWindow(offset, listH, SideRowH, len(entries), RowOverscan)
 	out := make([]SideItem, 0, end-start)
+	nameCols := sideFileCols(lay.Sidebar.W)
 
 	for i := start; i < end; i++ {
 		top := i*SideRowH - offset
-		if top+SideRowH <= 0 || top >= listH {
+		if top < 0 || top+SideRowH > listH {
 			continue
 		}
 
 		e := entries[i]
-		class := e.Class
-		if top < 0 || top+SideRowH > listH {
-			if class != "" {
-				class += " "
+		text := e.Text
+		label := e.Label
+		if e.File {
+			if label == "" {
+				label = e.Text
 			}
 
-			class += "partial"
+			text = ellipsizePath(text, nameCols)
 		}
 
 		out = append(out, SideItem{
@@ -334,10 +338,10 @@ func buildSideItems(entries []sideEntry, lay paneLayout, offset int) []SideItem 
 			H:       SideRowH,
 			ID:      e.ID,
 			Action:  e.Action,
-			Label:   e.Label,
+			Label:   label,
 			Hint:    e.Hint,
-			Class:   class,
-			Text:    e.Text,
+			Class:   e.Class,
+			Text:    text,
 			File:    e.File,
 			Status:  e.Status,
 			StClass: e.StClass,
@@ -345,6 +349,36 @@ func buildSideItems(entries []sideEntry, lay paneLayout, offset int) []SideItem 
 	}
 
 	return out
+}
+
+// commitLabel is the accessible name of one history row, including every ref.
+func commitLabel(c gitcli.Commit) string {
+	label := fmt.Sprintf(
+		"Commit %s %s by %s, +%d added, -%d removed",
+		c.Short(),
+		c.Subject,
+		c.Author,
+		c.Added,
+		c.Removed,
+	)
+	if len(c.Refs) == 0 {
+		return label
+	}
+
+	names := make([]string, 0, len(c.Refs))
+	for _, ref := range c.Refs {
+		if ref.Name == "" {
+			continue
+		}
+
+		names = append(names, ref.Name)
+	}
+
+	if len(names) == 0 {
+		return label
+	}
+
+	return label + ", " + strings.Join(names, ", ")
 }
 
 // buildSkeleton returns placeholder rows for the first load, sized to fill
@@ -465,7 +499,7 @@ func (a *App) buildRows(lay paneLayout) []RowView {
 			Hash:      c.Hash,
 			Class:     class,
 			Action:    act("commit:" + c.Hash),
-			Label:     fmt.Sprintf("Commit %s %s by %s, +%d added, -%d removed", c.Short(), c.Subject, c.Author, c.Added, c.Removed),
+			Label:     commitLabel(c),
 			Top:       top,
 			H:         CommitRowH,
 			GraphW:    graphW,

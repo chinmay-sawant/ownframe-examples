@@ -6,9 +6,8 @@
 html,body{margin:0;padding:0;background-color:var(--bg);color:var(--fg);font-family:sans-serif;font-size:13px}
 button{position:relative;margin:0;padding:0;border:0;background-color:transparent;color:inherit;font:inherit;text-align:left}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.row.partial:focus-visible,.srow.partial:focus-visible,.dline.partial:focus-visible{outline:none}
+.row.partial:focus-visible,.dline.partial:focus-visible{outline:none}
 .row.partial .badge{display:none}
-.srow.partial .st{display:none}
 .pane{position:absolute;overflow:hidden}
 .toolbar{background-color:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 14px}
 .repo{font-weight:700;font-size:14px;letter-spacing:-0.01em;white-space:nowrap;overflow:hidden}
@@ -56,12 +55,12 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .b5{border-color:var(--lane5)}
 .b6{border-color:var(--lane6)}
 .b7{border-color:var(--lane7)}
-.badge{flex-shrink:0;max-width:92px;height:18px;line-height:16px;padding:0 6px;border-radius:9px;border:1px solid var(--line);background-color:var(--btn);color:var(--muted);font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden}
+.badge{flex-shrink:0;max-width:92px;height:18px;line-height:16px;padding:0 6px;border-radius:9px;border:1px solid var(--line);background-color:var(--btn);color:var(--muted);font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .badge.head{color:var(--accent);border-color:var(--accent);background-color:var(--sel)}
 .badge.remote{color:var(--lane6)}
 .badge.tag{color:var(--lane3)}
 .subject{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap}
-.author{flex-shrink:0;width:76px;overflow:hidden;color:var(--muted);font-size:11px}
+.author{flex-shrink:0;width:120px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--muted);font-size:11px}
 .hash{flex-shrink:0;width:50px;font-family:monospace;color:var(--muted);font-size:10px}
 .chg{flex-shrink:0;width:92px;text-align:right;font-family:monospace;font-size:10px;white-space:nowrap}
 .chg .add{color:var(--add-fg)}
@@ -79,7 +78,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .srow.current{color:var(--accent);font-weight:600}
 .srow.file{gap:8px;padding:0 14px;background-color:var(--panel);color:var(--fg)}
 .srow.action{color:var(--accent);font-weight:600}
-.srow .sname{flex:1 1 0;overflow:hidden;white-space:nowrap}
+.srow .sname{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .shint{flex-shrink:0;color:var(--accent);font-size:10px;font-weight:600;letter-spacing:0;text-transform:none}
 .commitbox{background-color:var(--panel);border-top:1px solid var(--line)}
 .ctitle{position:absolute;left:10px;top:10px;height:14px;line-height:14px;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted)}
@@ -133,7 +132,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .fstat{display:flex;width:44px;height:6px;background-color:var(--line);border-radius:3px;flex-shrink:0;overflow:hidden;margin-left:2px}
 .fstat .sadd{display:inline-block;height:6px;background-color:var(--add-fg)}
 .fstat .sdel{display:inline-block;height:6px;background-color:var(--del-fg)}
-.fnum{flex-shrink:0;width:132px;text-align:right;color:var(--muted);font-family:monospace;font-size:10px}
+.fnum{flex-shrink:0;width:72px;text-align:right;color:var(--muted);font-family:monospace;font-size:10px;white-space:nowrap;overflow:hidden}
 </style>
 </head>
 <body>
@@ -156,13 +155,13 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 <div id="history" class="pane history" style="left:{{.History.X}}px;top:{{.History.Y}}px;width:{{.History.W}}px;height:{{.History.H}}px">
 {{range .Rows}}<button id="c-{{.Hash}}" class="row{{if .Class}} {{.Class}}{{end}}{{if .Compact}} compact{{end}}" type="button" data-action="{{.Action}}" aria-label="{{.Label}}" style="left:0;top:{{.Top}}px;width:{{$.History.W}}px;height:{{.H}}px">
 <div class="lane" style="width:{{.GraphW}}px" aria-hidden="true">{{range .Lines}}<div class="gl g{{.Color}}" style="left:{{.Left}}px;top:{{.Top}}px;width:{{.Width}}px;height:{{.Height}}px{{if .Rotate}};transform:rotate({{.Angle}}deg);transform-origin:0 0{{end}}"></div>{{end}}{{if .DotShown}}<div class="dot g{{.Color}}{{if .Merge}} ring b{{.Color}}{{end}}" style="left:{{if .Merge}}{{.RingLeft}}{{else}}{{.DotLeft}}{{end}}px;top:{{if .Merge}}{{.RingTop}}{{else}}{{.DotTop}}{{end}}px"></div>{{if .Merge}}<div class="dot inner g{{.Color}}" style="left:{{.InnerLeft}}px;top:{{.InnerTop}}px"></div>{{end}}{{end}}</div>
-{{range .Badges}}<span class="badge {{.Class}}">{{.Text}}</span>{{end}}<span class="subject">{{.Subject}}</span><span class="author">{{.Author}}</span><span class="hash">{{.Short}}</span><span class="chg"><span class="add">+{{.Added}}</span> <span class="del">-{{.Removed}}</span></span><span class="when">{{.When}}</span>
+{{range .Badges}}<span class="badge {{.Class}}" title="{{.Text}}">{{.Text}}</span>{{end}}<span class="subject">{{.Subject}}</span><span class="author">{{.Author}}</span><span class="hash">{{.Short}}</span><span class="chg"><span class="add">+{{.Added}}</span> <span class="del">-{{.Removed}}</span></span><span class="when">{{.When}}</span>
 </button>{{end}}{{range .Skeleton}}<div class="skelrow" aria-hidden="true" style="top:{{.Top}}px;width:{{$.History.W}}px;height:{{.H}}px"><span class="skeldot" style="animation-delay:-{{.DelayMs}}ms"></span><span class="skelbar" style="width:{{.Pct}}%;animation-delay:-{{.DelayMs}}ms"></span></div>{{end}}
 </div>
 <div id="detail" class="pane detail" style="left:{{.Detail.X}}px;top:{{.Detail.Y}}px;width:{{.Detail.W}}px;height:{{.Detail.H}}px">
 {{if .Insights}}{{if .Insights.Title}}<div class="ititle" style="left:12px;top:{{.Insights.TitleY}}px">{{.Insights.Title}}</div>{{end}}{{if .Insights.Subtitle}}<div class="ifact" style="left:12px;top:{{.Insights.SubtitleY}}px;right:12px;overflow:hidden;white-space:nowrap">{{.Insights.Subtitle}}</div>{{end}}{{range .Insights.Facts}}<div class="ifact" style="left:12px;top:{{.Y}}px;right:12px;overflow:hidden;white-space:nowrap">{{.Text}}</div>{{end}}{{if .Insights.Section}}<div class="ititle" style="left:12px;top:{{.Insights.SectionY}}px">{{.Insights.Section}}</div>{{end}}
 {{range .Insights.Bars}}<div class="iname" style="left:{{.NameX}}px;top:{{.NameY}}px;width:{{.NameW}}px">{{.Name}}</div><div class="ibar" style="left:{{.BarX}}px;top:{{.BarY}}px;width:{{.BarW}}px;height:{{.BarH}}px"></div><div class="icount" style="left:{{.CountX}}px;top:{{.CountY}}px;width:{{.CountW}}px">{{.Count}}</div>{{end}}
-<div class="imuted" style="left:12px;top:{{.Insights.FooterY}}px">{{.Insights.Footer}}</div>{{else}}{{range .DetailLines}}{{if .Diff}}<div class="dline {{.Class}}" role="paragraph" aria-label="{{.Label}}" style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px"><span class="no no-old">{{.OldNo}}</span><span class="no no-new">{{.NewNo}}</span><span class="sign">{{.Sign}}</span><span class="dcode" style="left:{{.CodeX}}px">{{range .Parts}}{{if .Highlight}}<b class="w">{{.Text}}</b>{{else}}{{.Text}}{{end}}{{end}}</span></div>{{else}}{{if .Action}}<button{{if .ID}} id="{{.ID}}"{{end}} class="dline {{.Class}}" type="button" data-action="{{.Action}}" aria-label="{{if .Label}}{{.Label}}{{else}}{{.Text}}{{end}}" style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px">{{if .File}}<span class="st {{.StClass}}">{{.Status}}</span><span class="fname">{{.Text}}</span><span class="fstat"><span class="sadd" style="width:{{.AddW}}px"></span><span class="sdel" style="width:{{.DelW}}px"></span></span><span class="fnum">+{{.Added}} added, -{{.Removed}} removed</span>{{else}}{{.Text}}{{end}}</button>{{else}}<div{{if .ID}} id="{{.ID}}"{{end}} class="dline {{.Class}}"{{if .Label}} role="paragraph" aria-label="{{.Label}}"{{end}} style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px">{{if .File}}<span class="st {{.StClass}}">{{.Status}}</span><span class="fname">{{.Text}}</span><span class="fstat"><span class="sadd" style="width:{{.AddW}}px"></span><span class="sdel" style="width:{{.DelW}}px"></span></span><span class="fnum">+{{.Added}} added, -{{.Removed}} removed</span>{{else}}{{.Text}}{{end}}</div>{{end}}{{end}}{{end}}{{end}}
+<div class="imuted" style="left:12px;top:{{.Insights.FooterY}}px">{{.Insights.Footer}}</div>{{else}}{{range .DetailLines}}{{if .Diff}}<div class="dline {{.Class}}" role="paragraph" aria-label="{{.Label}}" style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px"><span class="no no-old">{{.OldNo}}</span><span class="no no-new">{{.NewNo}}</span><span class="sign">{{.Sign}}</span><span class="dcode" style="left:{{.CodeX}}px">{{range .Parts}}{{if .Highlight}}<b class="w">{{.Text}}</b>{{else}}{{.Text}}{{end}}{{end}}</span></div>{{else}}{{if .Action}}<button{{if .ID}} id="{{.ID}}"{{end}} class="dline {{.Class}}" type="button" data-action="{{.Action}}" aria-label="{{if .Label}}{{.Label}}{{else}}{{.Text}}{{end}}" style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px">{{if .File}}<span class="st {{.StClass}}">{{.Status}}</span><span class="fname">{{.Text}}</span><span class="fstat"><span class="sadd" style="width:{{.AddW}}px"></span><span class="sdel" style="width:{{.DelW}}px"></span></span><span class="fnum">+{{.Added}} -{{.Removed}}</span>{{else}}{{.Text}}{{end}}</button>{{else}}<div{{if .ID}} id="{{.ID}}"{{end}} class="dline {{.Class}}"{{if .Label}} role="paragraph" aria-label="{{.Label}}"{{end}} style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px">{{if .File}}<span class="st {{.StClass}}">{{.Status}}</span><span class="fname">{{.Text}}</span><span class="fstat"><span class="sadd" style="width:{{.AddW}}px"></span><span class="sdel" style="width:{{.DelW}}px"></span></span><span class="fnum">+{{.Added}} -{{.Removed}}</span>{{else}}{{.Text}}{{end}}</div>{{end}}{{end}}{{end}}{{end}}
 </div>
 <div id="split-side" class="split" style="left:{{.SplitSide.X}}px;top:{{.SplitSide.Y}}px;width:{{.SplitSide.W}}px;height:{{.SplitSide.H}}px"></div>
 <div id="split-detail" class="split" style="left:{{.SplitDetail.X}}px;top:{{.SplitDetail.Y}}px;width:{{.SplitDetail.W}}px;height:{{.SplitDetail.H}}px"></div>
