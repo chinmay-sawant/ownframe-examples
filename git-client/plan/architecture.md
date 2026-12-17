@@ -17,7 +17,8 @@ takes plain commit data, so it is tested without git.
 - `Run(ctx, dir, args...)` starts `git` with `LC_ALL=C`, `GIT_PAGER=cat`,
   `GIT_TERMINAL_PROMPT=0` and a timeout. Output is returned whole.
 - Machine-readable formats only: `status --porcelain=v2 -z --branch`,
-  `log` with a `%x1f` and `%x1e` separated format, `diff` unified.
+  `log` with a `%x1f` and `%x1e` separated format plus `--numstat` and
+  `--diff-merges=first-parent` for per-commit line counts, `diff` unified.
 - Every call takes a context, so the UI can cancel a stale request.
 - A `Repo` value holds the directory and offers typed methods: `Status`,
   `Log`, `Branches`, `Diff`, `Stage`, `Unstage`, `Commit`, `Checkout`,
@@ -47,16 +48,22 @@ The algorithm keeps a list of open lanes, each waiting for a hash:
   page loop, because a `Page` is single-threaded.
 - The view model is a plain struct. The template is `html/template` with no
   logic beyond loops and conditions.
-- Rows have a fixed height, so `Config.CullWindow` skips layout for rows off
-  screen.
-- With `RetainState`, selecting a row, hover, and stage clicks use
-  `PatchElement` on the one element that changed.
+- Rows have a fixed height and are windowed to the visible pane plus overscan,
+  so off-screen commits never enter the display list.
+- `RetainState` stays off by default in the app because the UI redraws whole
+  views instead of calling `PatchElement`; keeping retained state on adds
+  memory without avoiding layouts.
 - The working tree lists sit in the sidebar above the commit box. The detail
-  pane shows working file diffs with per-hunk actions, and the tick polls git
-  for working tree changes.
-- The graph is inline SVG per row, so each row is one op group and a scroll
-  never rebuilds lanes. The Insights view draws the activity heatmap and
-  contributors bar chart in the detail pane.
+  pane shows working file diffs with per-hunk actions, and the tick polls
+  `git status` only. An unchanged status is a no-op; a changed status starts a
+  full reload.
+- Detail rows are cached until selection, file diff, working diff, or prompt
+  state changes, so scrolling does not rebuild or re-diff them. Word-level
+  highlights are computed only for visible diff rows.
+- The graph is drawn from CSS boxes and rotated line divs, so history rows
+  emit no per-row SVG image operations. Each row also shows the commit's
+  `+added -removed` counts beside its relative time. The Insights view still
+  draws its activity heatmap as one SVG and the contributor bars as CSS boxes.
 
 ## Testing
 
@@ -75,4 +82,4 @@ The algorithm keeps a list of open lanes, each waiting for a hash:
 - `-perf` records pipeline timing (`ownframe.WithPerf`)
 - `-debug-addr` loopback profiling, needs `-tags ownframe_debug`
 - `-no-animations` turns the CSS motion driver off
-- `-cull` and `-retain` switch the two optimizations, both on by default
+- `-cull` controls the cull window (default on); `-retain` keeps retained layout state for patches (default off)

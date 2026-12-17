@@ -20,7 +20,7 @@ func main() {
 	debugAddr := flag.String("debug-addr", "", "serve window profiling on this loopback address (needs -tags ownframe_debug)")
 	noAnimations := flag.Bool("no-animations", false, "turn the CSS motion and transition drivers off")
 	cull := flag.Bool("cull", true, "enable the vertical cull window on the commit list")
-	retain := flag.Bool("retain", true, "keep retained layout state for element patches")
+	retain := flag.Bool("retain", false, "keep retained layout state for element patches")
 	flag.Parse()
 
 	ctx := context.Background()

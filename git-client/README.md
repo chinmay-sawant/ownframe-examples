@@ -21,7 +21,7 @@ go run ./git-client -repo /path/to/repo
 - `-debug-addr host:port`: serve window profiling on a loopback address. Needs `-tags ownframe_debug`.
 - `-no-animations`: turn the CSS motion and transition drivers off.
 - `-cull`: enable the vertical cull window on the commit list. Default true, use `-cull=false` to turn off.
-- `-retain`: keep retained layout state for element patches. Default true, use `-retain=false` to turn off.
+- `-retain`: keep retained layout state for element patches. Default false; the app redraws whole views rather than patching elements, so keeping it off saves memory.
 
 The theme choice is stored in `ui.json` under `os.UserConfigDir()/ownframe/git-client/`.
 
@@ -43,9 +43,9 @@ Developer tools open at startup with `-dev=true` and `-perf=true`. `F12` or `Ctr
 
 ## Layout
 
-The sidebar lists staged and unstaged files with counts, then local branches, remote branches, and tags. The commit box sits at the bottom of the sidebar. Its subject hint warns past 72 columns, and Amend toggles amending. The history pane draws the commit graph as inline SVG with lanes and ref badges. The detail pane shows commit metadata, message, stats, changed files, and unified diffs with line numbers and word-level highlights. It also shows working tree file diffs with hunk actions and the Insights view with the 53-week activity heatmap and contributor bars.
+The sidebar lists staged and unstaged files with counts, then local branches, remote branches, and tags. The commit box sits at the bottom of the sidebar. Its subject hint warns past 72 columns, and Enter in the subject commits or amends. Amend toggles amending. The history pane draws the commit graph with CSS lanes and dots, not per-row images, plus ref badges and each commit's `+added -removed` line counts beside its time. The detail pane shows commit metadata, message, explicit added/removed totals, changed files, and unified diffs with line numbers and word-level highlights. Merge commits show their change totals against the first parent. It also shows working tree file diffs with hunk actions and the Insights view with the 53-week activity heatmap and contributor bars.
 
-Git calls run on a worker goroutine. The tick drains worker results, handles window resize, and polls the working tree every two seconds.
+Git calls run on a worker goroutine. The tick drains worker results, handles window resize, and polls `git status` every two seconds. A status-only poll that matches the loaded snapshot skips the history reload, layout, and redraw; only a real change reloads commits and branches. Detail rows are cached while scrolling, and large diffs compute word highlights only for visible rows.
 
 ## Test and lint
 

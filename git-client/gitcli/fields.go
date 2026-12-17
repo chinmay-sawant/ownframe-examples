@@ -11,5 +11,6 @@ const (
 	statusUnmerged  = 11 // "u XY sub m1 m2 m3 mW h1 h2 h3 path"
 	statusCodeWidth = 2  // the XY pair
 	hunkHeaderWords = 3  // "@@", "-a,b", "+c,d"
+	numstatFields   = 3  // "added<TAB>removed<TAB>path"
 	decimal         = 10
 )

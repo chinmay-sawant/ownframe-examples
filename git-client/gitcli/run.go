@@ -75,6 +75,7 @@ func (r *Repo) runOK(ctx context.Context, stdin string, ok []int, args ...string
 	defer cancel()
 
 	cmd := exec.CommandContext(ctx, "git", args...) //nolint:gosec // git is fixed; args come from this package, never a shell
+	configureCommand(cmd)
 	cmd.Dir = r.Dir
 	cmd.Env = append(os.Environ(), "LC_ALL=C", "GIT_PAGER=cat", "GIT_TERMINAL_PROMPT=0", "GIT_OPTIONAL_LOCKS=0")
 

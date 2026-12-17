@@ -58,23 +58,32 @@ type SideItem struct {
 
 // RowView is one visible commit row.
 type RowView struct {
-	Hash    string
-	Class   string
-	Action  template.URL
-	Label   string
-	Top     int
-	H       int
-	GraphW  int
-	DotX    int
-	DotY    int
-	Color   int
-	Merge   bool
-	Segs    []GraphSeg
-	Badges  []BadgeView
-	Subject string
-	Author  string
-	Short   string
-	When    string
+	Hash      string
+	Class     string
+	Action    template.URL
+	Label     string
+	Top       int
+	H         int
+	GraphW    int
+	DotX      int
+	DotY      int
+	DotLeft   int
+	DotTop    int
+	RingLeft  int
+	RingTop   int
+	InnerLeft int
+	InnerTop  int
+	Color     int
+	Merge     bool
+	Segs      []GraphSeg
+	Lines     []GraphLine
+	Badges    []BadgeView
+	Subject   string
+	Author    string
+	Short     string
+	Added     int
+	Removed   int
+	When      string
 }
 
 // GraphSeg is one graph line inside a row, in row-local pixels.
@@ -84,6 +93,18 @@ type GraphSeg struct {
 	X2    int
 	Y2    int
 	Color int
+}
+
+// GraphLine is one CSS-drawn graph segment inside a row, in row-local pixels.
+// Rotate marks a diagonal line whose Angle is in degrees.
+type GraphLine struct {
+	Left   float64
+	Top    float64
+	Width  float64
+	Height float64
+	Angle  float64
+	Rotate bool
+	Color  int
 }
 
 // BadgeView is one ref badge beside a commit subject.
@@ -116,6 +137,10 @@ type DetailLine struct {
 	Sign    string
 	Parts   []DiffPart
 	CodeX   int
+	// paired marks a changed line whose word highlight is computed only
+	// when the line enters the window. pairText is the opposite line.
+	paired   bool
+	pairText string
 }
 
 // DiffPart is one run of a diff line. Highlight marks a word-level change.

@@ -33,6 +33,7 @@ func (a *App) onClick(_ context.Context, box ownframe.Box) error {
 	if rest, ok := strings.CutPrefix(box.Action, "change:"); ok {
 		if scope, enc, ok := strings.Cut(rest, ":"); ok {
 			a.openWorking(decodePath(enc), scope == "staged")
+			a.invalidateDetailLines()
 			a.refresh()
 		}
 
@@ -98,8 +99,10 @@ func (a *App) onClick(_ context.Context, box ownframe.Box) error {
 		a.confirmDiscard()
 	case "cancel-discard":
 		a.confirm = nil
+		a.invalidateDetailLines()
 	case "wt-close":
 		a.closeWorking()
+		a.invalidateDetailLines()
 	case "commit-submit":
 		a.submitCommit()
 	case "amend-toggle":
@@ -176,6 +179,7 @@ func (a *App) askDiscardFile(path string) {
 
 	a.confirm = &discardReq{file: true, path: path, untracked: untracked}
 	a.detailScroll = 0
+	a.invalidateDetailLines()
 }
 
 // askDiscardHunk shows the confirm prompt before discarding a hunk.
@@ -192,12 +196,14 @@ func (a *App) askDiscardHunk(path string, idx int) {
 
 	a.confirm = &discardReq{path: path, untracked: untracked, hunk: idx, patch: patch}
 	a.detailScroll = 0
+	a.invalidateDetailLines()
 }
 
 // confirmDiscard runs the pending discard after the confirm click.
 func (a *App) confirmDiscard() {
 	req := a.confirm
 	a.confirm = nil
+	a.invalidateDetailLines()
 	if req == nil {
 		return
 	}
@@ -272,7 +278,9 @@ func (a *App) startLoad(kind jobKind) {
 	a.work.post(job{kind: kind, gen: a.loadGen})
 }
 
-// openCommit selects a commit and asks the worker for its full detail.
+// openCommit selects a commit and asks the worker for its full detail. It
+// reuses an already loaded detail and ignores a repeat while the same commit
+// is in flight.
 func (a *App) openCommit(hash string) {
 	idx := a.indexByHash(hash)
 	if idx < 0 {
@@ -282,10 +290,22 @@ func (a *App) openCommit(hash string) {
 	a.closeWorking()
 	a.showInsights = false
 	a.selIdx = idx
-	if a.detailHash != hash {
-		a.resetDetail()
+	a.invalidateDetailLines()
+	if a.detail != nil && a.detailHash == hash {
+		a.ensureVisible()
+
+		return
 	}
 
+	if a.detailLoading && a.detailPending == hash {
+		a.ensureVisible()
+
+		return
+	}
+
+	a.resetDetail()
+	a.detailPending = hash
+	a.detailLoading = true
 	a.ensureVisible()
 	a.work.post(job{kind: jobDetail, rev: hash})
 }
@@ -296,6 +316,7 @@ func (a *App) openSelected() {
 	a.showInsights = false
 	if a.wtPath != "" {
 		a.closeWorking()
+		a.invalidateDetailLines()
 
 		return
 	}
@@ -311,10 +332,21 @@ func (a *App) openSelected() {
 		return
 	}
 
+	if a.detailLoading && a.detailPending == hash {
+		return
+	}
+
+	if a.detailHash != hash {
+		a.resetDetail()
+	}
+
+	a.detailPending = hash
+	a.detailLoading = true
 	a.work.post(job{kind: jobDetail, rev: hash})
 }
 
-// resetDetail clears loaded commit detail, diffs, and scroll state.
+// resetDetail clears loaded commit detail, diffs, pending request, and scroll
+// state.
 func (a *App) resetDetail() {
 	a.detail = nil
 	a.detailHash = ""
@@ -322,6 +354,9 @@ func (a *App) resetDetail() {
 	a.detailFile = -1
 	a.detailScroll = 0
 	a.detailScrollX = 0
+	a.detailLoading = false
+	a.detailPending = ""
+	a.invalidateDetailLines()
 }
 
 // openFile opens one changed file's diff in the detail pane.
@@ -333,6 +368,7 @@ func (a *App) openFile(idx int) {
 	a.detailFile = idx
 	a.detailScroll = 0
 	a.detailScrollX = 0
+	a.invalidateDetailLines()
 }
 
 // closeDiff returns from a file diff to the commit's changed-file list.
@@ -344,6 +380,7 @@ func (a *App) closeDiff() {
 	a.detailFile = -1
 	a.detailScroll = 0
 	a.detailScrollX = 0
+	a.invalidateDetailLines()
 }
 
 // onKeyDown maps j/k to history movement, Enter to opening the selected commit,
@@ -373,8 +410,10 @@ func (a *App) onKeyDown(ctx context.Context, key string) error {
 		switch {
 		case a.confirm != nil:
 			a.confirm = nil
+			a.invalidateDetailLines()
 		case a.wtPath != "":
 			a.closeWorking()
+			a.invalidateDetailLines()
 		case a.detailFile >= 0:
 			a.closeDiff()
 		case a.showInsights:

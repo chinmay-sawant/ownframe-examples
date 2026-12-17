@@ -101,6 +101,95 @@ func TestTypingUsesRealKeySequence(t *testing.T) {
 	}
 }
 
+func TestEnterShowsLoadingAndDoesNotDuplicateDetailRequests(t *testing.T) {
+	repo := newRepo(t)
+	base := testTime()
+	commitAt(t, repo, base, "first", "first body")
+	top := commitAt(t, repo, base.Add(time.Hour), "second", "second body")
+
+	app := newTestApp(t, repo, "")
+	app.now = func() time.Time { return base.Add(2 * time.Hour) }
+	flush(t, app)
+	ctx := context.Background()
+
+	if err := app.page.Edit().KeyDown(ctx, "enter"); err != nil {
+		t.Fatal(err)
+	}
+
+	if !app.detailLoading || app.detailPending != top {
+		t.Fatalf("after Enter loading=%v pending=%q, want true/%q", app.detailLoading, app.detailPending, top)
+	}
+
+	if !displayHasText(t, app, "Loading commit...") {
+		t.Fatal("Enter did not show the loading hint immediately")
+	}
+
+	if err := app.page.Edit().KeyDown(ctx, "enter"); err != nil {
+		t.Fatal(err)
+	}
+
+	if !app.detailLoading || app.detailPending != top {
+		t.Fatalf("repeat Enter changed loading=%v pending=%q", app.detailLoading, app.detailPending)
+	}
+
+	flush(t, app)
+	if app.detailLoading || app.detailPending != "" || app.detailHash != top {
+		t.Fatalf("after load loading=%v pending=%q hash=%q", app.detailLoading, app.detailPending, app.detailHash)
+	}
+
+	if !displayHasText(t, app, "second body") {
+		t.Fatal("Enter did not open the selected commit detail")
+	}
+}
+
+func TestEnterInSubjectSubmitsCommit(t *testing.T) {
+	repo := newRepo(t)
+	base := testTime()
+	writeFile(t, repo, "a.txt", "a\n")
+	g(t, repo, "add", "-A")
+	commitAt(t, repo, base, "base")
+	writeFile(t, repo, "a.txt", "b\n")
+	g(t, repo, "add", "a.txt")
+
+	app := newTestApp(t, repo, "")
+	app.now = func() time.Time { return base.Add(time.Hour) }
+	flush(t, app)
+	ctx := context.Background()
+
+	clickBox(t, app, boxByID(t, app, "commit-subject"))
+	if err := app.page.Edit().Type(ctx, "enter subject"); err != nil {
+		t.Fatal(err)
+	}
+
+	// A single-line input does not consume Enter as a newline; the host
+	// follows the key with Submit, which invokes the page submit handler.
+	if err := app.page.Edit().KeyDown(ctx, "enter"); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := app.page.Edit().Submit(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	flush(t, app)
+	if app.statusErr != "" {
+		t.Fatalf("Enter submit failed: %s", app.statusErr)
+	}
+
+	detail, err := repo.Show(ctx, "HEAD")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if detail.Subject != "enter subject" {
+		t.Fatalf("HEAD subject = %q, want enter subject", detail.Subject)
+	}
+
+	if app.commitSubj != "" {
+		t.Fatalf("commit subject not cleared: %q", app.commitSubj)
+	}
+}
+
 func TestTypingSurvivesRedrawAndPolling(t *testing.T) {
 	repo := newRepo(t)
 	base := testTime()

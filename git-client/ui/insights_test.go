@@ -109,6 +109,7 @@ func TestCommitGraphLanesBadgesAndStats(t *testing.T) {
 
 	g(t, repo, "switch", "-q", "-c", "feature")
 	writeFile(t, repo, "b.txt", "b\n")
+	writeFile(t, repo, "a.txt", "changed\n")
 	g(t, repo, "add", "-A")
 	commitAt(t, repo, base.Add(time.Hour), "feature work")
 
@@ -140,6 +141,18 @@ func TestCommitGraphLanesBadgesAndStats(t *testing.T) {
 
 	if mergeRow.GraphW <= LanePitch || len(mergeRow.Segs) == 0 {
 		t.Fatalf("merge graph width=%d segs=%+v", mergeRow.GraphW, mergeRow.Segs)
+	}
+
+	if mergeRow.Added != 2 || mergeRow.Removed != 1 {
+		t.Fatalf("merge row counts = +%d -%d, want +2 -1", mergeRow.Added, mergeRow.Removed)
+	}
+
+	if !boxHasText(t, app, "c-"+mergeHash, "+2") || !boxHasText(t, app, "c-"+mergeHash, "-1") {
+		t.Fatal("merge added/removed counts missing beside the time in the history row")
+	}
+
+	if !strings.Contains(mergeRow.Label, "+2 added, -1 removed") {
+		t.Fatalf("merge row label = %q", mergeRow.Label)
 	}
 
 	for _, seg := range mergeRow.Segs {
@@ -192,7 +205,7 @@ func TestCommitGraphLanesBadgesAndStats(t *testing.T) {
 		t.Fatalf("stat bar row = %+v", fileRow)
 	}
 
-	if !boxHasText(t, app, fileRow.ID, "+1 -0") {
+	if !boxHasText(t, app, fileRow.ID, "+1 added, -0 removed") {
 		t.Fatal("stat counts missing from rendered file row")
 	}
 }

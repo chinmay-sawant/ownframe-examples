@@ -49,6 +49,7 @@ func (a *App) openWorking(path string, staged bool) {
 	a.confirm = nil
 	a.detailScroll = 0
 	a.detailScrollX = 0
+	a.invalidateDetailLines()
 	a.requestWTDetail()
 }
 
@@ -66,6 +67,7 @@ func (a *App) requestWTDetail() {
 	}
 
 	a.wtLoaded = false
+	a.invalidateDetailLines()
 	a.work.post(job{
 		kind:      jobWTDetail,
 		path:      a.wtPath,
@@ -83,6 +85,7 @@ func (a *App) closeWorking() {
 	a.confirm = nil
 	a.detailScroll = 0
 	a.detailScrollX = 0
+	a.invalidateDetailLines()
 }
 
 // syncWorkingView refreshes or closes the open working tree view after a

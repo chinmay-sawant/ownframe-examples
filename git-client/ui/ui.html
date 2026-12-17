@@ -24,7 +24,27 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .row.alt{background-color:var(--row-alt)}
 .row:hover{background-color:var(--hover)}
 .row.sel{background-color:var(--sel)}
-.lane{flex-shrink:0;height:28px}
+.lane{position:relative;flex-shrink:0;height:28px}
+.gl{position:absolute;height:2px;border-radius:1px}
+.dot{position:absolute;width:8px;height:8px;border-radius:4px}
+.dot.ring{width:12px;height:12px;border-radius:6px;border-width:2px;border-style:solid;background-color:transparent}
+.dot.inner{width:4px;height:4px;border-radius:2px}
+.g0{background-color:var(--lane0)}
+.g1{background-color:var(--lane1)}
+.g2{background-color:var(--lane2)}
+.g3{background-color:var(--lane3)}
+.g4{background-color:var(--lane4)}
+.g5{background-color:var(--lane5)}
+.g6{background-color:var(--lane6)}
+.g7{background-color:var(--lane7)}
+.b0{border-color:var(--lane0)}
+.b1{border-color:var(--lane1)}
+.b2{border-color:var(--lane2)}
+.b3{border-color:var(--lane3)}
+.b4{border-color:var(--lane4)}
+.b5{border-color:var(--lane5)}
+.b6{border-color:var(--lane6)}
+.b7{border-color:var(--lane7)}
 .badge{flex-shrink:0;max-width:92px;height:18px;line-height:16px;padding:0 6px;border-radius:9px;border:1px solid var(--line);background-color:var(--btn);color:var(--muted);font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden}
 .badge.head{color:var(--accent);border-color:var(--accent);background-color:var(--sel)}
 .badge.remote{color:var(--lane6)}
@@ -32,6 +52,9 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .subject{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap}
 .author{flex-shrink:0;width:76px;overflow:hidden;color:var(--muted);font-size:11px}
 .hash{flex-shrink:0;width:50px;font-family:monospace;color:var(--muted);font-size:10px}
+.chg{flex-shrink:0;width:92px;text-align:right;font-family:monospace;font-size:10px;white-space:nowrap}
+.chg .add{color:var(--add-fg)}
+.chg .del{color:var(--del-fg)}
 .when{flex-shrink:0;width:34px;text-align:right;color:var(--muted);font-size:10px}
 .srow{position:absolute;display:flex;align-items:center;gap:8px;margin:0;padding:0 14px;border:0;background-color:var(--panel);color:var(--fg);font-size:12px;text-align:left;white-space:nowrap;overflow:hidden}
 .srow:hover{background-color:var(--hover)}
@@ -48,7 +71,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .cinput,.cbody{position:absolute;background-color:var(--row);color:var(--fg);border:1px solid var(--btn-line);border-radius:6px;font-family:sans-serif;font-size:12px;padding:6px 8px}
 .cinput:focus,.cbody:focus{border-color:var(--accent);outline:2px solid var(--sel);outline-offset:0}
 .cbody{white-space:pre-wrap}
-.cbtn{position:absolute;margin:0;background-color:var(--btn);border:1px solid var(--btn-line);border-radius:6px;color:var(--fg);font-size:12px;font-weight:600;line-height:26px;text-align:center;white-space:nowrap;overflow:hidden}
+.cbtn{position:absolute;margin:0;background-color:var(--btn);border:1px solid var(--btn-line);border-radius:10px;color:var(--fg);font-size:12px;font-weight:600;line-height:26px;text-align:center;white-space:nowrap;overflow:hidden}
 .cbtn:hover{background-color:var(--hover)}
 .cbtn.primary{background-color:var(--accent);border-color:var(--accent);color:var(--bg)}
 .cbtn.on{border-color:var(--accent);color:var(--accent);background-color:var(--sel)}
@@ -92,7 +115,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .fstat{display:flex;width:44px;height:6px;background-color:var(--line);border-radius:3px;flex-shrink:0;overflow:hidden;margin-left:2px}
 .fstat .sadd{display:inline-block;height:6px;background-color:var(--add-fg)}
 .fstat .sdel{display:inline-block;height:6px;background-color:var(--del-fg)}
-.fnum{flex-shrink:0;width:68px;text-align:right;color:var(--muted);font-family:monospace;font-size:10px}
+.fnum{flex-shrink:0;width:132px;text-align:right;color:var(--muted);font-family:monospace;font-size:10px}
 </style>
 </head>
 <body>
@@ -114,8 +137,8 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 </div>
 <div id="history" class="pane history" style="left:{{.History.X}}px;top:{{.History.Y}}px;width:{{.History.W}}px;height:{{.History.H}}px">
 {{range .Rows}}<button id="c-{{.Hash}}" class="row{{if .Class}} {{.Class}}{{end}}" type="button" data-action="{{.Action}}" aria-label="{{.Label}}" style="left:0;top:{{.Top}}px;width:{{$.History.W}}px;height:{{.H}}px">
-<svg class="lane" width="{{.GraphW}}" height="28" aria-hidden="true">{{range .Segs}}<line x1="{{.X1}}" y1="{{.Y1}}" x2="{{.X2}}" y2="{{.Y2}}" style="stroke:var(--lane{{.Color}})" stroke-width="2"/>{{end}}{{if .Merge}}<circle cx="{{.DotX}}" cy="{{.DotY}}" r="5" fill="none" style="stroke:var(--lane{{.Color}})" stroke-width="2"/><circle cx="{{.DotX}}" cy="{{.DotY}}" r="2" style="fill:var(--lane{{.Color}})"/>{{else}}<circle cx="{{.DotX}}" cy="{{.DotY}}" r="4" style="fill:var(--lane{{.Color}})"/>{{end}}</svg>
-{{range .Badges}}<span class="badge {{.Class}}">{{.Text}}</span>{{end}}<span class="subject">{{.Subject}}</span><span class="author">{{.Author}}</span><span class="hash">{{.Short}}</span><span class="when">{{.When}}</span>
+<div class="lane" style="width:{{.GraphW}}px" aria-hidden="true">{{range .Lines}}<div class="gl g{{.Color}}" style="left:{{.Left}}px;top:{{.Top}}px;width:{{.Width}}px;height:{{.Height}}px{{if .Rotate}};transform:rotate({{.Angle}}deg);transform-origin:0 0{{end}}"></div>{{end}}<div class="dot g{{.Color}}{{if .Merge}} ring b{{.Color}}{{end}}" style="left:{{if .Merge}}{{.RingLeft}}{{else}}{{.DotLeft}}{{end}}px;top:{{if .Merge}}{{.RingTop}}{{else}}{{.DotTop}}{{end}}px"></div>{{if .Merge}}<div class="dot inner g{{.Color}}" style="left:{{.InnerLeft}}px;top:{{.InnerTop}}px"></div>{{end}}</div>
+{{range .Badges}}<span class="badge {{.Class}}">{{.Text}}</span>{{end}}<span class="subject">{{.Subject}}</span><span class="author">{{.Author}}</span><span class="hash">{{.Short}}</span><span class="chg"><span class="add">+{{.Added}}</span> <span class="del">-{{.Removed}}</span></span><span class="when">{{.When}}</span>
 </button>{{end}}
 </div>
 <div id="detail" class="pane detail" style="left:{{.Detail.X}}px;top:{{.Detail.Y}}px;width:{{.Detail.W}}px;height:{{.Detail.H}}px">
@@ -123,7 +146,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 <svg class="heat" width="{{.Insights.HeatW}}" height="{{.Insights.HeatH}}" style="position:absolute;left:{{.Insights.HeatX}}px;top:{{.Insights.HeatY}}px">{{range .Insights.Cells}}<rect x="{{.X}}" y="{{.Y}}" width="{{.W}}" height="{{.H}}" rx="1" style="fill:var(--heat{{.Level}})"/>{{end}}</svg>
 <div class="ititle" style="left:12px;top:{{.Insights.ContribTitleY}}px">Contributors</div>
 {{range .Insights.Bars}}<div class="iname" style="left:{{.NameX}}px;top:{{.NameY}}px;width:{{.NameW}}px">{{.Name}}</div><div class="ibar" style="left:{{.BarX}}px;top:{{.BarY}}px;width:{{.BarW}}px;height:{{.BarH}}px"></div><div class="icount" style="left:{{.CountX}}px;top:{{.CountY}}px;width:{{.CountW}}px">{{.Count}}</div>{{end}}
-<div class="imuted" style="left:12px;top:{{.Insights.FooterY}}px">{{.Insights.Footer}}</div>{{else}}{{range .DetailLines}}{{if .Diff}}<div class="dline {{.Class}}" role="paragraph" aria-label="{{.Label}}" style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px"><span class="no no-old">{{.OldNo}}</span><span class="no no-new">{{.NewNo}}</span><span class="sign">{{.Sign}}</span><span class="dcode" style="left:{{.CodeX}}px">{{range .Parts}}{{if .Highlight}}<b class="w">{{.Text}}</b>{{else}}{{.Text}}{{end}}{{end}}</span></div>{{else}}{{if .Action}}<button{{if .ID}} id="{{.ID}}"{{end}} class="dline {{.Class}}" type="button" data-action="{{.Action}}" aria-label="{{if .Label}}{{.Label}}{{else}}{{.Text}}{{end}}" style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px">{{if .File}}<span class="st {{.StClass}}">{{.Status}}</span><span class="fname">{{.Text}}</span><span class="fstat"><span class="sadd" style="width:{{.AddW}}px"></span><span class="sdel" style="width:{{.DelW}}px"></span></span><span class="fnum">+{{.Added}} -{{.Removed}}</span>{{else}}{{.Text}}{{end}}</button>{{else}}<div{{if .ID}} id="{{.ID}}"{{end}} class="dline {{.Class}}"{{if .Label}} role="paragraph" aria-label="{{.Label}}"{{end}} style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px">{{if .File}}<span class="st {{.StClass}}">{{.Status}}</span><span class="fname">{{.Text}}</span><span class="fstat"><span class="sadd" style="width:{{.AddW}}px"></span><span class="sdel" style="width:{{.DelW}}px"></span></span><span class="fnum">+{{.Added}} -{{.Removed}}</span>{{else}}{{.Text}}{{end}}</div>{{end}}{{end}}{{end}}{{end}}
+<div class="imuted" style="left:12px;top:{{.Insights.FooterY}}px">{{.Insights.Footer}}</div>{{else}}{{range .DetailLines}}{{if .Diff}}<div class="dline {{.Class}}" role="paragraph" aria-label="{{.Label}}" style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px"><span class="no no-old">{{.OldNo}}</span><span class="no no-new">{{.NewNo}}</span><span class="sign">{{.Sign}}</span><span class="dcode" style="left:{{.CodeX}}px">{{range .Parts}}{{if .Highlight}}<b class="w">{{.Text}}</b>{{else}}{{.Text}}{{end}}{{end}}</span></div>{{else}}{{if .Action}}<button{{if .ID}} id="{{.ID}}"{{end}} class="dline {{.Class}}" type="button" data-action="{{.Action}}" aria-label="{{if .Label}}{{.Label}}{{else}}{{.Text}}{{end}}" style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px">{{if .File}}<span class="st {{.StClass}}">{{.Status}}</span><span class="fname">{{.Text}}</span><span class="fstat"><span class="sadd" style="width:{{.AddW}}px"></span><span class="sdel" style="width:{{.DelW}}px"></span></span><span class="fnum">+{{.Added}} added, -{{.Removed}} removed</span>{{else}}{{.Text}}{{end}}</button>{{else}}<div{{if .ID}} id="{{.ID}}"{{end}} class="dline {{.Class}}"{{if .Label}} role="paragraph" aria-label="{{.Label}}"{{end}} style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px">{{if .File}}<span class="st {{.StClass}}">{{.Status}}</span><span class="fname">{{.Text}}</span><span class="fstat"><span class="sadd" style="width:{{.AddW}}px"></span><span class="sdel" style="width:{{.DelW}}px"></span></span><span class="fnum">+{{.Added}} added, -{{.Removed}} removed</span>{{else}}{{.Text}}{{end}}</div>{{end}}{{end}}{{end}}{{end}}
 </div>
 <div id="statusbar" class="pane status{{if .StatusError}} err{{end}}" style="left:{{.Status.X}}px;top:{{.Status.Y}}px;width:{{.Status.W}}px;height:{{.Status.H}}px"><span class="statusline">{{.StatusText}}</span></div>
 </body>

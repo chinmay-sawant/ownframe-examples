@@ -387,6 +387,51 @@ func TestCommitBoxHintCommitAndAmend(t *testing.T) {
 	}
 }
 
+func TestAutoRefreshUnchangedStatusDoesNotRedraw(t *testing.T) {
+	repo := newRepo(t)
+	base := testTime()
+	writeFile(t, repo, "keep.txt", "original\n")
+	g(t, repo, "add", "-A")
+	commitAt(t, repo, base, "base")
+
+	app := newTestApp(t, repo, "")
+	app.now = func() time.Time { return base.Add(time.Hour) }
+	flush(t, app)
+	app.pollEvery = autoPollEvery
+	app.lastPoll = time.Now().Add(-2 * autoPollEvery)
+
+	redraws := app.page.Probe().Stats().Redraws
+	loads := app.page.Probe().Stats().FullLayouts
+	if err := app.page.Testing().Tick(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+
+	deadline := time.Now().Add(settleBudget)
+	for {
+		if err := app.page.Testing().Tick(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+
+		if app.work.idle() && len(app.work.out) == 0 {
+			break
+		}
+
+		if time.Now().After(deadline) {
+			t.Fatal("status poll did not settle")
+		}
+
+		time.Sleep(time.Millisecond)
+	}
+
+	if got := app.page.Probe().Stats().Redraws; got != redraws {
+		t.Fatalf("unchanged status poll redrew: %d -> %d", redraws, got)
+	}
+
+	if got := app.page.Probe().Stats().FullLayouts; got != loads {
+		t.Fatalf("unchanged status poll relaid out: %d -> %d", loads, got)
+	}
+}
+
 func TestAutoRefreshDetectsWorkingTreeChange(t *testing.T) {
 	repo := newRepo(t)
 	base := testTime()

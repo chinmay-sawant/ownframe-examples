@@ -78,6 +78,10 @@ type App struct {
 	detailDiffs   []gitcli.FileDiff
 	detailFile    int
 	detailScrollX int
+	detailLoading bool
+	detailPending string
+	detailCache   []DetailLine
+	detailCacheOK bool
 
 	wtPath       string
 	wtStaged     bool

@@ -16,9 +16,28 @@ const (
 	wordDiffLims = 40000
 )
 
-// detailLines builds the full detail pane rows for the open working file,
-// selected commit, or open commit file diff.
+// detailLines returns the cached detail pane rows for the open working file,
+// selected commit, or open commit file diff. Scrolling and unrelated redraws
+// reuse the cache instead of rebuilding diff rows and word highlights.
 func (a *App) detailLines() []DetailLine {
+	if a.detailCacheOK {
+		return a.detailCache
+	}
+
+	a.detailCache = a.computeDetailLines()
+	a.detailCacheOK = true
+
+	return a.detailCache
+}
+
+// invalidateDetailLines drops the cached detail rows after state that changes
+// their content.
+func (a *App) invalidateDetailLines() {
+	a.detailCache = nil
+	a.detailCacheOK = false
+}
+
+func (a *App) computeDetailLines() []DetailLine {
 	if a.wtPath != "" {
 		return a.workingTreeLines()
 	}
@@ -34,7 +53,8 @@ func (a *App) detailLines() []DetailLine {
 
 	c := a.commits[idx]
 	if a.detail == nil || a.detailHash != c.Hash {
-		return summaryDetail(c)
+		loading := a.detailLoading && a.detailPending == c.Hash
+		return summaryDetail(c, loading)
 	}
 
 	if a.detailFile >= 0 && a.detailFile < len(a.detailDiffs) {
@@ -45,14 +65,20 @@ func (a *App) detailLines() []DetailLine {
 }
 
 // summaryDetail is the compact preview shown before a commit is opened.
-func summaryDetail(c gitcli.Commit) []DetailLine {
+func summaryDetail(c gitcli.Commit, loading bool) []DetailLine {
+	hint := "Press Enter to open commit"
+	if loading {
+		hint = "Loading commit..."
+	}
+
 	return []DetailLine{
 		{Text: c.Subject, Class: "title"},
 		{Text: "author: " + c.Author, Class: "muted"},
 		{Text: "date: " + formatDate(c.When), Class: "muted"},
 		{Text: "hash: " + c.Hash, Class: "mono"},
+		{Text: fmt.Sprintf("+%d added, -%d removed", c.Added, c.Removed), Class: "muted"},
 		{Text: " ", Class: ""},
-		{Text: "Press Enter to open commit", Class: "muted"},
+		{Text: hint, Class: "muted"},
 	}
 }
 
@@ -64,9 +90,18 @@ func commitDetailLines(d *gitcli.Detail, diffs []gitcli.FileDiff) []DetailLine {
 		{Text: "committer: " + d.Committer, Class: "muted"},
 		{Text: "date: " + formatDate(d.Committed), Class: "muted"},
 		{Text: "hash: " + d.Hash, Class: "mono"},
-		{Text: statsText(diffs), Class: "muted"},
-		{Text: " ", Class: ""},
 	}
+	if len(d.Parents) > 1 {
+		rows = append(rows, DetailLine{
+			Text:  fmt.Sprintf("merge commit (%d parents) · changes vs first parent", len(d.Parents)),
+			Class: "muted",
+		})
+	}
+
+	rows = append(rows,
+		DetailLine{Text: statsText(diffs), Class: "muted"},
+		DetailLine{Text: " ", Class: ""},
+	)
 
 	lines := strings.Split(d.Message, "\n")
 	if len(lines) > 0 && lines[0] == d.Subject {
@@ -112,7 +147,7 @@ func commitDetailLines(d *gitcli.Detail, diffs []gitcli.FileDiff) []DetailLine {
 		rows = append(rows, DetailLine{
 			ID:      "file-" + strconv.Itoa(i),
 			Action:  act("file:" + strconv.Itoa(i)),
-			Label:   fmt.Sprintf("%s %s, +%d -%d", st, name, f.Added, f.Removed),
+			Label:   fmt.Sprintf("%s %s, +%d added, -%d removed", st, name, f.Added, f.Removed),
 			Class:   "file-row",
 			Text:    name,
 			File:    true,
@@ -165,7 +200,7 @@ func statsText(diffs []gitcli.FileDiff) string {
 		word = "file"
 	}
 
-	return fmt.Sprintf("%d %s changed, +%d -%d", files, word, added, removed)
+	return fmt.Sprintf("%d %s changed, +%d added, -%d removed", files, word, added, removed)
 }
 
 // diffLines renders one file's unified diff with hunk headers and line
@@ -201,10 +236,39 @@ func (a *App) diffLines(f gitcli.FileDiff) []DetailLine {
 	return rows
 }
 
-// hunkLineRows renders the lines of one hunk with word-level highlights.
+// hunkLineRows renders the lines of one hunk. Word-level highlights are
+// paired here but computed later in buildDetailLines only for visible rows,
+// so opening a huge diff does not diff every paired line up front.
 func hunkLineRows(h gitcli.Hunk) []DetailLine {
 	rows := make([]DetailLine, 0, len(h.Lines))
-	parts := hunkParts(h)
+	pairs := make([]int, len(h.Lines))
+	for i := range pairs {
+		pairs[i] = -1
+	}
+
+	for i := 0; i < len(h.Lines); {
+		if h.Lines[i].Kind != '-' {
+			i++
+
+			continue
+		}
+
+		delStart := i
+		for i < len(h.Lines) && h.Lines[i].Kind == '-' {
+			i++
+		}
+
+		addStart := i
+		for i < len(h.Lines) && h.Lines[i].Kind == '+' {
+			i++
+		}
+
+		matched := min(addStart-delStart, i-addStart)
+		for k := 0; k < matched; k++ {
+			pairs[delStart+k] = addStart + k
+			pairs[addStart+k] = delStart + k
+		}
+	}
 
 	for i, line := range h.Lines {
 		if line.Kind == '\\' {
@@ -218,20 +282,21 @@ func hunkLineRows(h gitcli.Hunk) []DetailLine {
 		}
 
 		class, sign := diffLineStyle(line.Kind)
-		p := parts[i]
-		if len(p) == 0 {
-			p = []DiffPart{{Text: line.Text}}
-		}
-
-		rows = append(rows, DetailLine{
+		row := DetailLine{
 			Label: diffLineLabel(line),
 			Class: class,
 			Diff:  true,
 			OldNo: lineNumber(line.Old),
 			NewNo: lineNumber(line.New),
 			Sign:  sign,
-			Parts: p,
-		})
+			Parts: []DiffPart{{Text: line.Text}},
+		}
+		if pair := pairs[i]; pair >= 0 {
+			row.paired = true
+			row.pairText = h.Lines[pair].Text
+		}
+
+		rows = append(rows, row)
 	}
 
 	return rows
@@ -265,7 +330,7 @@ func fileSummary(f gitcli.FileDiff) string {
 		return fmt.Sprintf("%c  binary", f.Status)
 	}
 
-	return fmt.Sprintf("%c  +%d -%d", f.Status, f.Added, f.Removed)
+	return fmt.Sprintf("%c  +%d added, -%d removed", f.Status, f.Added, f.Removed)
 }
 
 func diffLineStyle(kind byte) (string, string) {
@@ -285,38 +350,6 @@ func lineNumber(n int) string {
 	}
 
 	return strconv.Itoa(n)
-}
-
-// hunkParts computes word-level highlights for paired removed and added lines.
-func hunkParts(h gitcli.Hunk) [][]DiffPart {
-	parts := make([][]DiffPart, len(h.Lines))
-
-	for i := 0; i < len(h.Lines); {
-		if h.Lines[i].Kind != '-' {
-			i++
-
-			continue
-		}
-
-		delStart := i
-		for i < len(h.Lines) && h.Lines[i].Kind == '-' {
-			i++
-		}
-
-		addStart := i
-		for i < len(h.Lines) && h.Lines[i].Kind == '+' {
-			i++
-		}
-
-		pairs := min(addStart-delStart, i-addStart)
-		for k := 0; k < pairs; k++ {
-			oldParts, newParts := wordDiff(h.Lines[delStart+k].Text, h.Lines[addStart+k].Text)
-			parts[delStart+k] = oldParts
-			parts[addStart+k] = newParts
-		}
-	}
-
-	return parts
 }
 
 // wordDiff marks the tokens that differ between an old and a new line.
@@ -427,6 +460,19 @@ func buildDetailLines(entries []DetailLine, lay paneLayout, offset, scrollX int)
 		row.H = DetailRowH
 		if row.Diff {
 			row.CodeX = DiffCodeLeft - scrollX
+			if row.paired {
+				text := ""
+				if len(row.Parts) > 0 {
+					text = row.Parts[0].Text
+				}
+
+				switch row.Sign {
+				case "-":
+					row.Parts, _ = wordDiff(text, row.pairText)
+				case "+":
+					_, row.Parts = wordDiff(row.pairText, text)
+				}
+			}
 		}
 
 		out = append(out, row)

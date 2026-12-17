@@ -26,7 +26,9 @@ type Ref struct {
 	Head bool
 }
 
-// Commit is one history entry.
+// Commit is one history entry. Added and Removed are the line counts of the
+// change against the first parent. For a merge commit they are the lines the
+// merge brought in from its other parents, not the whole branch history.
 type Commit struct {
 	Hash    string
 	Parents []string
@@ -35,6 +37,8 @@ type Commit struct {
 	When    time.Time
 	Subject string
 	Refs    []Ref
+	Added   int
+	Removed int
 }
 
 // Short is the first seven characters of the hash.
@@ -75,7 +79,7 @@ func (r *Repo) Log(ctx context.Context, o LogOptions) ([]Commit, error) {
 		o.Max = defaultPage
 	}
 
-	args := []string{"log", "--topo-order", "--decorate=full", "--format=" + logFormat, "-n", strconv.Itoa(o.Max)}
+	args := []string{"log", "--topo-order", "--decorate=full", "--format=" + logFormat, "--numstat", "--diff-merges=first-parent", "-n", strconv.Itoa(o.Max)}
 	if o.Skip > 0 {
 		args = append(args, "--skip", strconv.Itoa(o.Skip))
 	}
@@ -121,37 +125,60 @@ func isEmptyRepo(err error) bool {
 		strings.Contains(e.Stderr, "bad default revision")
 }
 
-// ParseLog parses the output of Log's format.
+// ParseLog parses the output of Log's format. Git writes each formatted
+// header, its \x1e separator, then that commit's --numstat lines before the
+// next header, so the parser carries the current commit across separators.
+// Binary files report "-" counts and add no lines.
 func ParseLog(out string) []Commit {
 	recs := strings.Split(out, "\x1e")
 	commits := make([]Commit, 0, len(recs))
+	current := -1
 
 	for _, rec := range recs {
-		rec = strings.TrimLeft(rec, "\n")
-		if rec == "" {
-			continue
-		}
+		for _, line := range strings.Split(rec, "\n") {
+			if line == "" {
+				continue
+			}
 
-		f := strings.SplitN(rec, "\x1f", logFields)
-		if len(f) != logFields {
-			continue
-		}
+			if f := strings.SplitN(line, "\x1f", logFields); len(f) == logFields {
+				secs, _ := strconv.ParseInt(f[4], 10, 64)
+				c := Commit{
+					Hash:    f[0],
+					Author:  f[2],
+					Email:   f[3],
+					When:    time.Unix(secs, 0).UTC(),
+					Refs:    parseRefs(f[5]),
+					Subject: f[6],
+				}
 
-		secs, _ := strconv.ParseInt(f[4], 10, 64)
-		c := Commit{
-			Hash:    f[0],
-			Author:  f[2],
-			Email:   f[3],
-			When:    time.Unix(secs, 0).UTC(),
-			Refs:    parseRefs(f[5]),
-			Subject: f[6],
-		}
+				if f[1] != "" {
+					c.Parents = strings.Fields(f[1])
+				}
 
-		if f[1] != "" {
-			c.Parents = strings.Fields(f[1])
-		}
+				commits = append(commits, c)
+				current = len(commits) - 1
 
-		commits = append(commits, c)
+				continue
+			}
+
+			if current < 0 {
+				continue
+			}
+
+			parts := strings.SplitN(line, "\t", numstatFields)
+			if len(parts) != numstatFields {
+				continue
+			}
+
+			added, addedErr := strconv.Atoi(parts[0])
+			removed, removedErr := strconv.Atoi(parts[1])
+			if addedErr != nil || removedErr != nil {
+				continue
+			}
+
+			commits[current].Added += added
+			commits[current].Removed += removed
+		}
 	}
 
 	return commits

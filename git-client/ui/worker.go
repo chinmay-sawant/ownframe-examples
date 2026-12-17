@@ -20,6 +20,7 @@ type jobKind uint8
 const (
 	jobLoad jobKind = iota
 	jobFetch
+	jobPoll
 	jobPage
 	jobDetail
 	jobWTDetail
@@ -75,6 +76,7 @@ type worker struct {
 	busy         bool
 	closed       bool
 	cancelDetail context.CancelFunc
+	detailRev    string
 
 	wake chan struct{}
 	stop chan struct{}
@@ -108,12 +110,38 @@ func (w *worker) post(j job) bool {
 	switch j.kind {
 	case jobDetail:
 		if w.cancelDetail != nil {
+			if w.detailRev == j.rev {
+				w.mu.Unlock()
+
+				return true
+			}
+
 			w.cancelDetail()
 		}
 
+		sameQueued := false
 		kept := make([]job, 0, len(w.queue)+1)
 		for _, q := range w.queue {
 			if q.kind != jobDetail {
+				kept = append(kept, q)
+
+				continue
+			}
+
+			if q.rev == j.rev {
+				sameQueued = true
+			}
+		}
+
+		if !sameQueued {
+			kept = append(kept, j)
+		}
+
+		w.queue = kept
+	case jobPoll:
+		kept := make([]job, 0, len(w.queue)+1)
+		for _, q := range w.queue {
+			if q.kind != jobPoll {
 				kept = append(kept, q)
 			}
 		}
@@ -133,7 +161,7 @@ func (w *worker) post(j job) bool {
 	case jobLoad, jobFetch:
 		kept := make([]job, 0, len(w.queue)+1)
 		for _, q := range w.queue {
-			if q.kind != jobLoad && q.kind != jobFetch && q.kind != jobPage {
+			if q.kind != jobLoad && q.kind != jobFetch && q.kind != jobPoll && q.kind != jobPage {
 				kept = append(kept, q)
 			}
 		}
@@ -206,6 +234,7 @@ func (w *worker) run(ctx context.Context) {
 				jobCtx, cancel = context.WithCancel(ctx)
 				w.mu.Lock()
 				w.cancelDetail = cancel
+				w.detailRev = j.rev
 				w.mu.Unlock()
 			}
 
@@ -215,6 +244,7 @@ func (w *worker) run(ctx context.Context) {
 				cancel()
 				w.mu.Lock()
 				w.cancelDetail = nil
+				w.detailRev = ""
 				w.mu.Unlock()
 			}
 
@@ -254,6 +284,8 @@ func (w *worker) exec(ctx context.Context, j job) result {
 	switch j.kind {
 	case jobLoad, jobFetch:
 		return w.load(ctx, j)
+	case jobPoll:
+		return w.poll(ctx, j)
 	case jobPage:
 		return w.page(ctx, j)
 	case jobDetail:
@@ -265,6 +297,23 @@ func (w *worker) exec(ctx context.Context, j job) result {
 		return w.mutate(ctx, j)
 	default:
 		return result{kind: j.kind}
+	}
+}
+
+// poll reads only the working tree status. The UI compares it with the loaded
+// status and starts a full reload only when it changed.
+func (w *worker) poll(ctx context.Context, j job) result {
+	start := time.Now()
+
+	st, err := w.repo.Status(ctx)
+
+	return result{
+		kind:   jobPoll,
+		gen:    j.gen,
+		cmd:    "git status",
+		ms:     millisSince(start),
+		status: st,
+		err:    err,
 	}
 }
 

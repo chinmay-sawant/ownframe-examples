@@ -97,6 +97,7 @@ func TestLogMergeAndRefs(t *testing.T) {
 	commitAll(t, r, 1, "root")
 	g(t, r, "switch", "-q", "-c", "feature")
 	write(t, r, "b.txt", "b\n")
+	write(t, r, "a.txt", "one\n")
 	commitAll(t, r, 2, "feature work")
 	g(t, r, "switch", "-q", "main")
 	write(t, r, "c.txt", "c\n")
@@ -116,6 +117,27 @@ func TestLogMergeAndRefs(t *testing.T) {
 	top := log[0]
 	if top.Subject != "merge feature" || len(top.Parents) != 2 {
 		t.Fatalf("top = %+v", top)
+	}
+
+	if top.Added != 2 || top.Removed != 1 {
+		t.Fatalf("merge counts = +%d -%d, want +2 -1", top.Added, top.Removed)
+	}
+
+	bySubject := map[string]Commit{}
+	for _, c := range log {
+		bySubject[c.Subject] = c
+	}
+
+	if c := bySubject["feature work"]; c.Added != 2 || c.Removed != 1 {
+		t.Fatalf("feature counts = +%d -%d, want +2 -1", c.Added, c.Removed)
+	}
+
+	if c := bySubject["root"]; c.Added != 1 || c.Removed != 0 {
+		t.Fatalf("root counts = +%d -%d, want +1 -0", c.Added, c.Removed)
+	}
+
+	if c := bySubject["main work"]; c.Added != 1 || c.Removed != 0 {
+		t.Fatalf("main counts = +%d -%d, want +1 -0", c.Added, c.Removed)
 	}
 
 	var head, tag bool

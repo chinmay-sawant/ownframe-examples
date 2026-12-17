@@ -2,6 +2,7 @@ package ui
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -74,6 +75,157 @@ func detailText(view View) string {
 	return b.String()
 }
 
+func TestCommitDetailShowsMergeStatsAgainstFirstParent(t *testing.T) {
+	repo := newRepo(t)
+	base := testTime()
+	writeFile(t, repo, "base.txt", "base\n")
+	g(t, repo, "add", "-A")
+	commitAt(t, repo, base, "base")
+
+	g(t, repo, "switch", "-q", "-c", "feature")
+	writeFile(t, repo, "b.txt", "one\ntwo\n")
+	writeFile(t, repo, "d.txt", "new\n")
+	g(t, repo, "add", "-A")
+	commitAt(t, repo, base.Add(time.Hour), "feature work")
+
+	g(t, repo, "switch", "-q", "main")
+	writeFile(t, repo, "c.txt", "main\n")
+	g(t, repo, "add", "-A")
+	commitAt(t, repo, base.Add(2*time.Hour), "main work")
+
+	g(t, repo, "merge", "-q", "--no-ff", "-m", "merge feature", "feature")
+	merge := strings.TrimSpace(g(t, repo, "rev-parse", "HEAD"))
+
+	app := newTestApp(t, repo, "")
+	app.now = func() time.Time { return base.Add(3 * time.Hour) }
+	flush(t, app)
+
+	if app.selectedHash() != merge {
+		t.Fatalf("selected = %q, want merge %q", app.selectedHash(), merge)
+	}
+
+	pressKey(t, app, "enter")
+	flush(t, app)
+	if app.detailHash != merge {
+		t.Fatalf("merge detail hash = %q, want %q", app.detailHash, merge)
+	}
+
+	text := detailText(app.View())
+	for _, want := range []string{
+		"merge commit (2 parents) · changes vs first parent",
+		"2 files changed, +3 added, -0 removed",
+		"Changed files (2)",
+	} {
+		if !strings.Contains(text, want) {
+			t.Fatalf("merge detail missing %q:\n%s", want, text)
+		}
+	}
+
+	if !boxHasText(t, app, "detail", "merge commit (2 parents)") {
+		t.Fatal("merge info missing from rendered detail")
+	}
+
+	var bRow DetailLine
+	for _, row := range app.View().DetailLines {
+		if row.File && row.Text == "b.txt" {
+			bRow = row
+		}
+	}
+
+	if !bRow.File || bRow.Added != 2 || bRow.Removed != 0 {
+		t.Fatalf("b.txt merge stats = %+v", bRow)
+	}
+
+	if !boxHasText(t, app, bRow.ID, "+2 added, -0 removed") {
+		t.Fatal("merge file row missing explicit added/removed counts")
+	}
+}
+
+func TestDetailScrollingReusesCachedLinesAndLazyWordDiff(t *testing.T) {
+	repo := newRepo(t)
+	base := testTime()
+	writeFile(t, repo, "f.txt", "line one\n")
+	g(t, repo, "add", "-A")
+	commitAt(t, repo, base, "base")
+
+	var big strings.Builder
+	big.WriteString("line one\n")
+	for i := 0; i < 400; i++ {
+		fmt.Fprintf(&big, "filler %03d\n", i)
+	}
+
+	writeFile(t, repo, "f.txt", big.String())
+	g(t, repo, "add", "-A")
+	top := commitAt(t, repo, base.Add(time.Hour), "big diff")
+
+	app := newTestApp(t, repo, "")
+	app.now = func() time.Time { return base.Add(2 * time.Hour) }
+	flush(t, app)
+	pressKey(t, app, "enter")
+	flush(t, app)
+	if app.detailHash != top {
+		t.Fatalf("detail hash = %q, want %q", app.detailHash, top)
+	}
+
+	fileRow := findFileRow(t, app.View(), "f.txt")
+	clickID(t, app, fileRow.ID)
+	first := app.detailLines()
+	if len(first) == 0 {
+		t.Fatal("empty diff detail")
+	}
+
+	// Scrolling must not rebuild the detail line slice.
+	lay := layoutFor(testWidth, testHeight)
+	before := &first[0]
+	if _, err := app.onWheel(context.Background(),
+		float64(lay.Detail.X+10), float64(lay.Detail.Y+10), 0, -5); err != nil {
+		t.Fatal(err)
+	}
+
+	after := app.detailLines()
+	if len(after) != len(first) || &after[0] != before {
+		t.Fatal("detail wheel rebuilt cached detail lines")
+	}
+
+	// Visible paired diff rows still receive word highlights from the lazy path.
+	writeFile(t, repo, "f.txt", strings.Replace(big.String(), "line one\n", "line 1\n", 1))
+	g(t, repo, "add", "-A")
+	top2 := commitAt(t, repo, base.Add(3*time.Hour), "word change")
+	clickAction(t, app, "refresh")
+	flush(t, app)
+	if app.selectedHash() != top2 {
+		clickID(t, app, "c-"+top2)
+		flush(t, app)
+	}
+
+	if app.selectedHash() != top2 {
+		t.Fatalf("selected = %q, want %q", app.selectedHash(), top2)
+	}
+
+	pressKey(t, app, "enter")
+	flush(t, app)
+	row := findFileRow(t, app.View(), "f.txt")
+	clickID(t, app, row.ID)
+
+	var delHighlight, addHighlight bool
+	for _, line := range app.View().DetailLines {
+		if !line.Diff {
+			continue
+		}
+
+		switch line.Sign {
+		case "-":
+			delHighlight = delHighlight || hasAnyHighlight(line.Parts)
+		case "+":
+			addHighlight = addHighlight || hasAnyHighlight(line.Parts)
+		}
+	}
+
+	if !delHighlight || !addHighlight {
+		t.Fatalf("lazy word highlight missing: del=%v add=%v", delHighlight, addHighlight)
+	}
+}
+
 func TestCommitDetailShowsFilesStatsAndDiff(t *testing.T) {
 	repo := newRepo(t)
 	base := testTime()
@@ -111,7 +263,7 @@ func TestCommitDetailShowsFilesStatsAndDiff(t *testing.T) {
 		"author: Ada <ada@example.com>",
 		"committer: Ada",
 		"hash: " + top,
-		"5 files changed, +3 -2",
+		"5 files changed, +3 added, -2 removed",
 		"body line one",
 		"body line two",
 		"Changed files (5)",
