@@ -39,10 +39,10 @@ Read next: [features.md](features.md), [themes.md](themes.md),
 
 ### Phase 2: graph (`graph`)
 
-- [ ] Lane assignment from parent links, newest first
-- [ ] Stable colors per lane, merge and fork edges
-- [ ] Row output that the view turns into inline SVG
-- [ ] Tests: linear, fork, merge, octopus, many branches
+- [x] Lane assignment from parent links, newest first
+- [x] Stable colors per lane, merge and fork edges
+- [x] Row output that the view turns into inline SVG
+- [x] Tests: linear, fork, merge, octopus, many branches
 
 ### Phase 3: shell and themes (`ui`)
 
