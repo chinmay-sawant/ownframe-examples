@@ -9,9 +9,11 @@ import (
 )
 
 const (
-	logPageSize   = 200
-	pageLoadAhead = 3
-	uiQueueCap    = 32
+	// logPageSize is the first page and every page after it. The next page
+	// starts loading once the view passes pageLoadAtPercent of what is loaded.
+	logPageSize       = 100
+	pageLoadAtPercent = 50
+	uiQueueCap        = 32
 )
 
 // jobKind is one worker request.

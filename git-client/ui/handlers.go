@@ -611,6 +611,8 @@ func (a *App) ensureVisible() {
 	a.maybeLoadMore(lay)
 }
 
+const percentFull = 100
+
 // maybeLoadMore asks the worker for the next history page near the end.
 func (a *App) maybeLoadMore(lay paneLayout) {
 	if a.loading || a.loadingMore || a.noMore || len(a.commits) < logPageSize {
@@ -618,7 +620,7 @@ func (a *App) maybeLoadMore(lay paneLayout) {
 	}
 
 	contentH := len(a.commits) * CommitRowH
-	if a.listScroll+lay.History.H+pageLoadAhead*CommitRowH < contentH {
+	if (a.listScroll+lay.History.H)*percentFull < contentH*pageLoadAtPercent {
 		return
 	}
 
