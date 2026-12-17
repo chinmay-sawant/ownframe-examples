@@ -31,6 +31,7 @@ const (
 	CommitBoxH     = 186
 	CommitPad      = 10
 	commitBoxSides = 2
+	commitBtnGap   = 8
 
 	DiffCodeLeft = 72
 	DiffRightPad = 8
@@ -63,6 +64,24 @@ type paneLayout struct {
 	History   Rect
 	Detail    Rect
 	Status    Rect
+}
+
+// commitButtonWidths splits the commit field between Commit and Amend.
+// The two widths plus the gap equal fieldW, so both buttons track the box.
+func commitButtonWidths(fieldW int) (commitW, amendX, amendW int) {
+	if fieldW < commitBtnGap {
+		if fieldW < 0 {
+			fieldW = 0
+		}
+
+		return fieldW, CommitPad, 0
+	}
+
+	commitW = (fieldW - commitBtnGap) / 2
+	amendW = fieldW - commitBtnGap - commitW
+	amendX = CommitPad + commitW + commitBtnGap
+
+	return commitW, amendX, amendW
 }
 
 // sidebarListH is the height of the scrollable sidebar list above the commit

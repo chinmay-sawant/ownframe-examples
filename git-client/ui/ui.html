@@ -13,8 +13,8 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .toolbar{background-color:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 14px}
 .repo{font-weight:700;font-size:14px;letter-spacing:-0.01em;white-space:nowrap;overflow:hidden}
 .branch{flex-shrink:0;color:var(--accent);background-color:var(--btn);border:1px solid var(--btn-line);border-radius:10px;padding:2px 10px;font-size:11px;font-weight:700;line-height:16px;max-width:170px;white-space:nowrap;overflow:hidden}
-.tools{display:flex;align-items:center;gap:6px;margin-left:auto}
-.btn{height:28px;padding:0 12px;background-color:var(--btn);border:1px solid var(--btn-line);border-radius:6px;color:var(--fg);font-size:12px;font-weight:600;line-height:26px;text-align:center;white-space:nowrap;overflow:hidden}
+.tools{display:flex;align-items:center;gap:6px;margin-left:auto;flex-shrink:0}
+.btn{height:28px;padding:0 14px;flex-shrink:0;background-color:var(--btn);border:1px solid var(--btn-line);border-radius:14px;color:var(--fg);font-size:12px;font-weight:600;line-height:26px;text-align:center;white-space:nowrap}
 .btn:hover{background-color:var(--hover)}
 .btn.on{background-color:var(--sel);border-color:var(--accent);color:var(--accent)}
 .sidebar{background-color:var(--panel);border-right:1px solid var(--line)}
@@ -88,7 +88,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .cinput,.cbody{position:absolute;background-color:var(--row);color:var(--fg);border:1px solid var(--btn-line);border-radius:6px;font-family:sans-serif;font-size:12px;padding:6px 8px}
 .cinput:focus,.cbody:focus{border-color:var(--accent);outline:2px solid var(--sel);outline-offset:0}
 .cbody{white-space:pre-wrap}
-.cbtn{position:absolute;margin:0;background-color:var(--btn);border:1px solid var(--btn-line);border-radius:10px;color:var(--fg);font-size:12px;font-weight:600;line-height:26px;text-align:center;white-space:nowrap;overflow:hidden}
+.cbtn{position:absolute;margin:0;padding:0 8px;background-color:var(--btn);border:1px solid var(--btn-line);border-radius:14px;color:var(--fg);font-size:12px;font-weight:600;line-height:26px;text-align:center;white-space:nowrap}
 .cbtn:hover{background-color:var(--hover)}
 .cbtn.primary{background-color:var(--accent);border-color:var(--accent);color:var(--bg)}
 .cbtn.on{border-color:var(--accent);color:var(--accent);background-color:var(--sel)}
@@ -115,7 +115,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .diff-line .no-old{left:0}
 .diff-line .no-new{left:28px}
 .diff-line .sign{position:absolute;left:56px;top:0;width:14px;height:20px;line-height:20px;text-align:center;font-family:monospace}
-.diff-line .dcode{position:absolute;top:0;height:20px;line-height:20px;white-space:pre;font-family:monospace;font-size:12px}
+.diff-line .dcode{position:absolute;top:0;right:8px;height:20px;line-height:20px;white-space:pre;overflow:hidden;font-family:monospace;font-size:12px}
 .diff-line.add{background-color:var(--add-bg);color:var(--add-fg)}
 .diff-line.del{background-color:var(--del-bg);color:var(--del-fg)}
 .diff-line.ctx{background-color:var(--panel);color:var(--fg)}
@@ -150,8 +150,8 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 <input id="commit-subject" class="cinput" type="text" data-bind="CommitSubject" placeholder="Subject" aria-label="Commit subject" style="left:10px;top:30px;width:{{.CommitFieldW}}px;height:30px">
 <div id="commit-hint" class="chint{{if .SubjectWarn}} warn{{end}}" style="left:10px;top:64px;width:{{.CommitFieldW}}px;height:14px">{{.SubjectHint}}</div>
 <textarea id="commit-body" class="cbody" data-bind="CommitBody" placeholder="Description (optional)" aria-label="Commit body" style="left:10px;top:82px;width:{{.CommitFieldW}}px;height:58px"></textarea>
-<button id="commit-btn" class="cbtn primary" type="button" data-action="commit-submit" aria-label="Commit staged changes" style="left:10px;top:148px;width:118px;height:28px">Commit</button>
-<button id="amend-btn" class="cbtn{{if .Amend}} on{{end}}" type="button" data-action="amend-toggle" aria-label="Amend last commit" style="left:138px;top:148px;width:82px;height:28px">Amend</button>
+<button id="commit-btn" class="cbtn primary" type="button" data-action="commit-submit" aria-label="Commit staged changes" style="left:10px;top:148px;width:{{.CommitBtnW}}px;height:28px">Commit</button>
+<button id="amend-btn" class="cbtn{{if .Amend}} on{{end}}" type="button" data-action="amend-toggle" aria-label="Amend last commit" style="left:{{.AmendBtnX}}px;top:148px;width:{{.AmendBtnW}}px;height:28px">Amend</button>
 </div>
 <div id="history" class="pane history" style="left:{{.History.X}}px;top:{{.History.Y}}px;width:{{.History.W}}px;height:{{.History.H}}px">
 {{range .Rows}}<button id="c-{{.Hash}}" class="row{{if .Class}} {{.Class}}{{end}}{{if .Compact}} compact{{end}}" type="button" data-action="{{.Action}}" aria-label="{{.Label}}" style="left:0;top:{{.Top}}px;width:{{$.History.W}}px;height:{{.H}}px">
@@ -160,9 +160,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 </button>{{end}}{{range .Skeleton}}<div class="skelrow" aria-hidden="true" style="top:{{.Top}}px;width:{{$.History.W}}px;height:{{.H}}px"><span class="skeldot" style="animation-delay:-{{.DelayMs}}ms"></span><span class="skelbar" style="width:{{.Pct}}%;animation-delay:-{{.DelayMs}}ms"></span></div>{{end}}
 </div>
 <div id="detail" class="pane detail" style="left:{{.Detail.X}}px;top:{{.Detail.Y}}px;width:{{.Detail.W}}px;height:{{.Detail.H}}px">
-{{if .Insights}}{{if .Insights.Title}}<div class="ititle" style="left:12px;top:{{.Insights.TitleY}}px">{{.Insights.Title}}</div>{{end}}{{if .Insights.Subtitle}}<div class="ifact" style="left:12px;top:{{.Insights.SubtitleY}}px;right:12px;overflow:hidden;white-space:nowrap">{{.Insights.Subtitle}}</div>{{end}}{{range .Insights.Facts}}<div class="ifact" style="left:12px;top:{{.Y}}px;right:12px;overflow:hidden;white-space:nowrap">{{.Text}}</div>{{end}}<div class="ititle" style="left:12px;top:{{.Insights.HeatTitleY}}px">Activity (last 53 weeks)</div>
-<svg class="heat" width="{{.Insights.HeatW}}" height="{{.Insights.HeatH}}" style="position:absolute;left:{{.Insights.HeatX}}px;top:{{.Insights.HeatY}}px">{{range .Insights.Cells}}<rect x="{{.X}}" y="{{.Y}}" width="{{.W}}" height="{{.H}}" rx="1" style="fill:var(--heat{{.Level}})"/>{{end}}</svg>
-<div class="ititle" style="left:12px;top:{{.Insights.ContribTitleY}}px">Contributors</div>
+{{if .Insights}}{{if .Insights.Title}}<div class="ititle" style="left:12px;top:{{.Insights.TitleY}}px">{{.Insights.Title}}</div>{{end}}{{if .Insights.Subtitle}}<div class="ifact" style="left:12px;top:{{.Insights.SubtitleY}}px;right:12px;overflow:hidden;white-space:nowrap">{{.Insights.Subtitle}}</div>{{end}}{{range .Insights.Facts}}<div class="ifact" style="left:12px;top:{{.Y}}px;right:12px;overflow:hidden;white-space:nowrap">{{.Text}}</div>{{end}}{{if .Insights.Section}}<div class="ititle" style="left:12px;top:{{.Insights.SectionY}}px">{{.Insights.Section}}</div>{{end}}
 {{range .Insights.Bars}}<div class="iname" style="left:{{.NameX}}px;top:{{.NameY}}px;width:{{.NameW}}px">{{.Name}}</div><div class="ibar" style="left:{{.BarX}}px;top:{{.BarY}}px;width:{{.BarW}}px;height:{{.BarH}}px"></div><div class="icount" style="left:{{.CountX}}px;top:{{.CountY}}px;width:{{.CountW}}px">{{.Count}}</div>{{end}}
 <div class="imuted" style="left:12px;top:{{.Insights.FooterY}}px">{{.Insights.Footer}}</div>{{else}}{{range .DetailLines}}{{if .Diff}}<div class="dline {{.Class}}" role="paragraph" aria-label="{{.Label}}" style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px"><span class="no no-old">{{.OldNo}}</span><span class="no no-new">{{.NewNo}}</span><span class="sign">{{.Sign}}</span><span class="dcode" style="left:{{.CodeX}}px">{{range .Parts}}{{if .Highlight}}<b class="w">{{.Text}}</b>{{else}}{{.Text}}{{end}}{{end}}</span></div>{{else}}{{if .Action}}<button{{if .ID}} id="{{.ID}}"{{end}} class="dline {{.Class}}" type="button" data-action="{{.Action}}" aria-label="{{if .Label}}{{.Label}}{{else}}{{.Text}}{{end}}" style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px">{{if .File}}<span class="st {{.StClass}}">{{.Status}}</span><span class="fname">{{.Text}}</span><span class="fstat"><span class="sadd" style="width:{{.AddW}}px"></span><span class="sdel" style="width:{{.DelW}}px"></span></span><span class="fnum">+{{.Added}} added, -{{.Removed}} removed</span>{{else}}{{.Text}}{{end}}</button>{{else}}<div{{if .ID}} id="{{.ID}}"{{end}} class="dline {{.Class}}"{{if .Label}} role="paragraph" aria-label="{{.Label}}"{{end}} style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px">{{if .File}}<span class="st {{.StClass}}">{{.Status}}</span><span class="fname">{{.Text}}</span><span class="fstat"><span class="sadd" style="width:{{.AddW}}px"></span><span class="sdel" style="width:{{.DelW}}px"></span></span><span class="fnum">+{{.Added}} added, -{{.Removed}} removed</span>{{else}}{{.Text}}{{end}}</div>{{end}}{{end}}{{end}}{{end}}
 </div>

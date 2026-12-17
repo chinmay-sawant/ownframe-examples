@@ -368,33 +368,31 @@ func TestCommitDetailShowsFilesStatsAndDiff(t *testing.T) {
 		t.Fatal("added file click did not open diff")
 	}
 
-	var longLine bool
+	var wrapped string
+	var xRows int
+	var keptSign, continued bool
 	for _, row := range app.View().DetailLines {
-		if row.Diff && strings.Contains(partsText(row.Parts), strings.Repeat("x", 160)) {
-			longLine = true
+		if !row.Diff || !strings.Contains(partsText(row.Parts), "x") {
+			continue
+		}
+
+		if row.CodeX != DiffCodeLeft {
+			t.Fatalf("wrapped code x = %d, want %d", row.CodeX, DiffCodeLeft)
+		}
+
+		wrapped += partsText(row.Parts)
+		xRows++
+		if row.Sign == "+" {
+			keptSign = true
+		}
+
+		if row.Sign == "" {
+			continued = true
 		}
 	}
 
-	if !longLine {
-		t.Fatal("long added line missing from diff")
-	}
-
-	lay := layoutFor(testWidth, testHeight)
-	took, err := app.onWheel(context.Background(),
-		float64(lay.Detail.X+10), float64(lay.Detail.Y+10), -2, 0)
-	if err != nil || !took || app.detailScrollX <= 0 {
-		t.Fatalf("horizontal diff wheel = took %v scrollX %d err %v", took, app.detailScrollX, err)
-	}
-
-	var shifted bool
-	for _, row := range app.View().DetailLines {
-		if row.Diff && row.CodeX == DiffCodeLeft-app.detailScrollX {
-			shifted = true
-		}
-	}
-
-	if !shifted {
-		t.Fatalf("diff code did not shift with scrollX=%d", app.detailScrollX)
+	if wrapped != strings.Repeat("x", 160) || xRows < 2 || !keptSign || !continued {
+		t.Fatalf("wrapped long line = %q rows=%d sign=%v continued=%v", wrapped, xRows, keptSign, continued)
 	}
 
 	clickID(t, app, "detail-back")

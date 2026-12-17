@@ -144,4 +144,91 @@ func TestScopeMergeAndBranch(t *testing.T) {
 	if _, err := r.Scope(ctx, ScopeRequest{Base: "no-such-ref", Head: head}); err == nil {
 		t.Fatal("expected error for a missing base")
 	}
+
+	if len(merged.Sides) != 1 || merged.Sides[0].Name != "feature" || merged.Sides[0].Commits != 2 || merged.Sides[0].Files != 2 {
+		t.Fatalf("merge sides = %+v target %q", merged.Sides, merged.Target)
+	}
+
+	if merged.Target != "main" {
+		t.Fatalf("merge target = %q", merged.Target)
+	}
+}
+
+func TestScopeRecentOnMain(t *testing.T) {
+	ctx := context.Background()
+	r := newRepo(t)
+	write(t, r, "a.go", "a\n")
+	commitAll(t, r, 1, "one")
+	write(t, r, "pkg/b.go", "b\n")
+	commitAll(t, r, 2, "two")
+	write(t, r, "pkg/b_test.go", "t\n")
+	commitAll(t, r, 3, "tests")
+
+	recent, err := r.Scope(ctx, ScopeRequest{Head: "HEAD"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !recent.Recent || recent.Base != "main" || recent.Files != 3 || recent.Insertions != 3 {
+		t.Fatalf("recent = %+v", recent)
+	}
+
+	if recent.TestFiles != 1 || recent.CodeFiles != 2 {
+		t.Fatalf("tests = %d code = %d", recent.TestFiles, recent.CodeFiles)
+	}
+
+	if recent.HotDir != "pkg" || recent.HotShare < 40 {
+		t.Fatalf("hot dir = %q %d%% dirs %+v", recent.HotDir, recent.HotShare, recent.Dirs)
+	}
+}
+
+func TestScopeOctopusSides(t *testing.T) {
+	ctx := context.Background()
+	r := newRepo(t)
+	write(t, r, "a.go", "a\n")
+	commitAll(t, r, 1, "one")
+	g(t, r, "switch", "-q", "-c", "feature")
+	write(t, r, "c.go", "c\n")
+	commitAll(t, r, 2, "feature")
+	g(t, r, "switch", "-q", "main")
+	g(t, r, "switch", "-q", "-c", "other")
+	write(t, r, "d.go", "d\n")
+	commitAll(t, r, 3, "other")
+	g(t, r, "switch", "-q", "main")
+	g(t, r, "merge", "-q", "--no-ff", "-m", "merge both", "feature", "other")
+
+	head := strings.TrimSpace(g(t, r, "rev-parse", "HEAD"))
+	parent := strings.TrimSpace(g(t, r, "rev-parse", "HEAD^1"))
+	merged, err := r.Scope(ctx, ScopeRequest{Base: parent, Head: head, Merge: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(merged.Sides) != 2 || merged.Sides[0].Name != "feature" || merged.Sides[1].Name != "other" {
+		t.Fatalf("sides = %+v", merged.Sides)
+	}
+
+	if len(merged.Shared) != 0 {
+		t.Fatalf("shared = %+v", merged.Shared)
+	}
+}
+
+func TestSummarizeNumstatAndOverlap(t *testing.T) {
+	summary := summarizeNumstat("10\t0\tui/view.go\n2\t1\tui/view_test.go\n3\t0\ttest/a.txt\n4\t1\tdir/{old => new}/file.go\n")
+	if summary.testFiles != 2 || summary.codeFiles != 2 {
+		t.Fatalf("files = %+v test %d code %d", summary.paths, summary.testFiles, summary.codeFiles)
+	}
+
+	if cleanDiffPath("dir/{old => new}/file.go") != "dir/new/file.go" {
+		t.Fatalf("brace path = %q", cleanDiffPath("dir/{old => new}/file.go"))
+	}
+
+	if cleanDiffPath("old.go => ui/new.go") != "ui/new.go" {
+		t.Fatalf("rename path = %q", cleanDiffPath("old.go => ui/new.go"))
+	}
+
+	shared := overlapping([][]string{{"a.go", "b.go"}, {"b.go", "c.go"}, {"b.go"}})
+	if len(shared) != 1 || shared[0] != "b.go" {
+		t.Fatalf("shared = %+v", shared)
+	}
 }

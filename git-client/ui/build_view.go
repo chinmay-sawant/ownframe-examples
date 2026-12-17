@@ -49,19 +49,13 @@ func (a *App) buildView() View {
 		a.detailScroll = 0
 		a.detailScrollX = 0
 	} else {
-		lines = a.detailLines()
+		lines = finishDiffLines(a.detailLines(), lay.Detail.W)
 		a.detailScroll = clampScroll(a.detailScroll, len(lines)*DetailRowH, detailUsableH(lay.Detail.H))
+		a.detailScrollX = 0
 	}
 
 	a.listScroll = clampScroll(a.listScroll, len(a.commits)*CommitRowH, lay.History.H)
 	a.sideScroll = clampScroll(a.sideScroll, len(entries)*SideRowH, sideH)
-
-	if a.detailFile < 0 && a.wtPath == "" {
-		a.detailScrollX = 0
-	} else {
-		maxX := a.diffMaxX(lay.Detail.W)
-		a.detailScrollX = clampScroll(a.detailScrollX, maxX+lay.Detail.W, lay.Detail.W)
-	}
 
 	var insights *InsightsView
 	if a.showInsights {
@@ -72,6 +66,8 @@ func (a *App) buildView() View {
 	if fieldW < 0 {
 		fieldW = 0
 	}
+
+	commitBtnW, amendBtnX, amendBtnW := commitButtonWidths(fieldW)
 
 	loading := a.loading && len(a.commits) == 0 && !a.loaded
 	subjectLen := utf8.RuneCountInString(a.commitSubj)
@@ -92,13 +88,16 @@ func (a *App) buildView() View {
 		Buttons:       a.buildButtons(),
 		SideItems:     buildSideItems(entries, lay, a.sideScroll),
 		Rows:          a.buildRows(lay),
-		DetailLines:   buildDetailLines(lines, lay, a.detailScroll, a.detailScrollX),
+		DetailLines:   buildDetailLines(lines, lay, a.detailScroll),
 		Insights:      insights,
 		Loading:       loading,
 		Skeleton:      buildSkeleton(lay, loading),
 		StatusText:    a.statusText(),
 		StatusError:   a.statusErr != "",
 		CommitFieldW:  fieldW,
+		CommitBtnW:    commitBtnW,
+		AmendBtnX:     amendBtnX,
+		AmendBtnW:     amendBtnW,
 		CommitSubject: a.commitSubj,
 		CommitBody:    a.commitBody,
 		SubjectHint:   fmt.Sprintf("Subject %d/%d", subjectLen, commitSubjectLimit),
@@ -128,7 +127,7 @@ func (a *App) buildButtons() []Button {
 	return []Button{
 		{ID: "btn-fetch", Action: act("fetch"), Text: "Fetch", Label: "Fetch remote branches"},
 		{ID: "btn-refresh", Action: act("refresh"), Text: "Refresh", Label: "Refresh repository"},
-		{ID: "btn-insights", Action: act("insights"), Text: "Insights", Label: "Toggle activity and contributor charts", Active: a.showInsights},
+		{ID: "btn-insights", Action: act("insights"), Text: "Insights", Label: "Toggle code and merge insights", Active: a.showInsights},
 		{ID: "btn-theme", Action: act("theme"), Text: themeText, Label: "Toggle light and dark theme"},
 	}
 }

@@ -15,12 +15,17 @@ import (
 
 const (
 	scopeLogCap    = 500
+	scopeRecentCap = 40
 	scopeTopAuthor = 5
 	scopeTopExt    = 4
+	scopeTopDir    = 6
+	scopeTopFile   = 5
 	scopeDayHours  = 24
 	revMissing     = 1
 	shortstatWords = 2
 	scopeBaseTries = 4
+	hotDirPercent  = 100
+	shortRevLen    = 7
 )
 
 // ScopeRequest selects the range Scope reads.
@@ -45,8 +50,28 @@ type ScopeExt struct {
 	Lines int
 }
 
+// ScopePath is a directory or file ranked by lines touched.
+type ScopePath struct {
+	Path    string
+	Lines   int
+	Added   int
+	Removed int
+}
+
+// MergeSide is one branch a merge brings in, besides the first parent.
+type MergeSide struct {
+	Name    string
+	Hash    string
+	Commits int
+	Files   int
+	Added   int
+	Removed int
+}
+
 // ScopeStats is the local comparison of Head against Base.
 // Heat is the range log, newest first, capped at scopeLogCap.
+// Recent is set when Head has no commits against the default branch, so the
+// stats describe the latest commits on Head instead of an empty range.
 type ScopeStats struct {
 	Base        string
 	Head        string
@@ -67,6 +92,16 @@ type ScopeStats struct {
 	Authors     []ScopeAuthor
 	Extensions  []ScopeExt
 	Heat        []Commit
+	Recent      bool
+	Dirs        []ScopePath
+	HotFiles    []ScopePath
+	HotDir      string
+	HotShare    int
+	TestFiles   int
+	CodeFiles   int
+	Target      string
+	Sides       []MergeSide
+	Shared      []string
 }
 
 type counted struct {
@@ -145,7 +180,7 @@ func (r *Repo) Scope(ctx context.Context, req ScopeRequest) (ScopeStats, error) 
 		return emptyScope(), err
 	}
 
-	exts, err := r.scopeExts(ctx, diffSpec)
+	summary, err := r.scopeSummary(ctx, diffSpec)
 	if err != nil {
 		return emptyScope(), err
 	}
@@ -170,8 +205,8 @@ func (r *Repo) Scope(ctx context.Context, req ScopeRequest) (ScopeStats, error) 
 	stats.Deletions = deletions
 	stats.Merges = merges
 	stats.Authors = authors
-	stats.Extensions = exts
 	stats.Heat = commits
+	applySummary(&stats, summary)
 	if !first.IsZero() {
 		stats.First = first
 		stats.Last = last
@@ -184,6 +219,20 @@ func (r *Repo) Scope(ctx context.Context, req ScopeRequest) (ScopeStats, error) 
 		stats.LargestDel = largest.Removed
 	}
 
+	if req.Merge {
+		if err := r.attachMergeSides(ctx, &stats); err != nil {
+			return emptyScope(), err
+		}
+	}
+
+	// An in-sync branch, or the default branch itself, has an empty range.
+	// Describe the latest commits instead of reporting zeros.
+	if !req.Merge && stats.Count == 0 && stats.Files == 0 {
+		if err := r.fillRecent(ctx, req.Head, &stats); err != nil {
+			return emptyScope(), err
+		}
+	}
+
 	return stats, nil
 }
 
@@ -192,6 +241,10 @@ func emptyScope() ScopeStats {
 		Authors:    []ScopeAuthor{},
 		Extensions: []ScopeExt{},
 		Heat:       []Commit{},
+		Dirs:       []ScopePath{},
+		HotFiles:   []ScopePath{},
+		Sides:      []MergeSide{},
+		Shared:     []string{},
 	}
 }
 
@@ -269,13 +322,157 @@ func (r *Repo) scopeShortstat(ctx context.Context, spec string) (int, int, int, 
 	return files, insertions, deletions, nil
 }
 
-func (r *Repo) scopeExts(ctx context.Context, spec string) ([]ScopeExt, error) {
+func (r *Repo) scopeSummary(ctx context.Context, spec string) (pathSummary, error) {
 	out, err := r.run(ctx, "", "diff", "--no-color", "--numstat", spec)
 	if err != nil {
-		return nil, err
+		return pathSummary{}, err
 	}
 
-	return parseExtStat(out), nil
+	return summarizeNumstat(out), nil
+}
+
+// fillRecent replaces an empty range with the latest commits on head.
+func (r *Repo) fillRecent(ctx context.Context, head string, stats *ScopeStats) error {
+	out, err := r.logRange(ctx, head, scopeRecentCap)
+	if err != nil {
+		return err
+	}
+
+	commits := ParseLog(out)
+	if commits == nil {
+		commits = []Commit{}
+	}
+
+	summary := summarizeNumstat(out)
+	authors, authorCount, largest, haveLargest := summarizeCommits(commits)
+	first, last := spanTimes(commits)
+	stats.Recent = true
+	stats.Count = len(commits)
+	stats.AuthorCount = authorCount
+	stats.Authors = authors
+	stats.Heat = commits
+	stats.Files = summary.files
+	stats.Insertions = summary.insertions
+	stats.Deletions = summary.deletions
+	applySummary(stats, summary)
+	stats.Pace = ""
+	stats.First = time.Time{}
+	stats.Last = time.Time{}
+	if !first.IsZero() {
+		stats.First = first
+		stats.Last = last
+		stats.Pace = pacePhrase(len(commits), first, last)
+	}
+
+	stats.Largest = ""
+	stats.LargestAdd = 0
+	stats.LargestDel = 0
+	if haveLargest && largest.Added+largest.Removed > 0 {
+		stats.Largest = largest.Subject
+		stats.LargestAdd = largest.Added
+		stats.LargestDel = largest.Removed
+	}
+
+	return nil
+}
+
+func (r *Repo) logRange(ctx context.Context, spec string, n int) (string, error) {
+	return r.run(ctx, "", "log", "--topo-order", "--format="+logFormat, "--numstat",
+		"--diff-merges=first-parent", "-n", strconv.Itoa(n), spec)
+}
+
+// attachMergeSides names each parent after the first and the files they share.
+func (r *Repo) attachMergeSides(ctx context.Context, stats *ScopeStats) error {
+	out, err := r.run(ctx, "", "log", "-1", "--format=%P", stats.Head)
+	if err != nil {
+		return err
+	}
+
+	parents := strings.Fields(strings.TrimSpace(out))
+	if len(parents) < 2 {
+		return nil
+	}
+
+	stats.Target = r.refName(ctx, parents[0])
+	sides := make([]MergeSide, 0, len(parents)-1)
+	sets := make([][]string, 0, len(parents)-1)
+	for _, parent := range parents[1:] {
+		side, paths, err := r.oneSide(ctx, parents[0], parent)
+		if err != nil {
+			return err
+		}
+
+		sides = append(sides, side)
+		sets = append(sets, paths)
+	}
+
+	stats.Sides = sides
+	stats.Shared = overlapping(sets)
+
+	return nil
+}
+
+func (r *Repo) oneSide(ctx context.Context, target, parent string) (MergeSide, []string, error) {
+	commits, err := r.revCount(ctx, target+".."+parent)
+	if err != nil {
+		return MergeSide{}, nil, err
+	}
+
+	summary, err := r.scopeSummary(ctx, target+"..."+parent)
+	if err != nil {
+		return MergeSide{}, nil, err
+	}
+
+	side := MergeSide{
+		Name:    r.refName(ctx, parent),
+		Hash:    parent,
+		Commits: commits,
+		Files:   summary.files,
+		Added:   summary.insertions,
+		Removed: summary.deletions,
+	}
+
+	return side, summary.paths, nil
+}
+
+// refName is a branch name for rev, or a short hash when it has none.
+func (r *Repo) refName(ctx context.Context, rev string) string {
+	name, ok := r.nameRev(ctx, rev, "refs/heads/*")
+	if !ok {
+		name, ok = r.nameRev(ctx, rev, "refs/remotes/*")
+	}
+
+	if !ok || name == "" || name == "undefined" {
+		return shortRev(rev)
+	}
+
+	name = strings.TrimSuffix(name, "^0")
+	if i := strings.IndexAny(name, "~^"); i > 0 {
+		name = name[:i]
+	}
+
+	if name == "" {
+		return shortRev(rev)
+	}
+
+	return name
+}
+
+func (r *Repo) nameRev(ctx context.Context, rev, refs string) (string, bool) {
+	out, err := r.run(ctx, "", "name-rev", "--name-only", "--no-undefined", "--refs="+refs, rev)
+	if err != nil {
+		return "", false
+	}
+
+	return strings.TrimSpace(out), true
+}
+
+func shortRev(rev string) string {
+	if len(rev) < shortRevLen {
+		return rev
+	}
+
+	return rev[:shortRevLen]
 }
 
 func (r *Repo) oldestInRange(ctx context.Context, twoDot string) (time.Time, bool) {
@@ -392,43 +589,225 @@ func parseShortstat(out string) (int, int, int) {
 }
 
 func parseExtStat(out string) []ScopeExt {
-	counts := map[string]int{}
+	return summarizeNumstat(out).exts
+}
+
+// pathSummary is the code shape of one numstat, or of a log that includes it.
+type pathSummary struct {
+	files      int
+	insertions int
+	deletions  int
+	exts       []ScopeExt
+	dirs       []ScopePath
+	hotFiles   []ScopePath
+	paths      []string
+	hotDir     string
+	hotShare   int
+	testFiles  int
+	codeFiles  int
+}
+
+func applySummary(stats *ScopeStats, summary pathSummary) {
+	stats.Extensions = summary.exts
+	stats.Dirs = summary.dirs
+	stats.HotFiles = summary.hotFiles
+	stats.HotDir = summary.hotDir
+	stats.HotShare = summary.hotShare
+	stats.TestFiles = summary.testFiles
+	stats.CodeFiles = summary.codeFiles
+}
+
+func summarizeNumstat(out string) pathSummary {
+	extCounts := map[string]int{}
+	dirCounts := map[string]int{}
+	fileAdd := map[string]int{}
+	fileDel := map[string]int{}
+	seen := map[string]bool{}
+	summary := pathSummary{
+		exts:     []ScopeExt{},
+		dirs:     []ScopePath{},
+		hotFiles: []ScopePath{},
+		paths:    []string{},
+	}
+
 	for _, line := range strings.Split(out, "\n") {
-		if line == "" {
+		row, ok := parseNumstatLine(line)
+		if !ok {
 			continue
 		}
 
-		parts := strings.SplitN(line, "\t", numstatFields)
-		if len(parts) != numstatFields {
-			continue
-		}
-
-		added, addedErr := strconv.Atoi(parts[0])
-		removed, removedErr := strconv.Atoi(parts[1])
-		if addedErr != nil || removedErr != nil {
-			continue
-		}
-
-		touched := added + removed
+		touched := row.add + row.del
 		if touched == 0 {
 			continue
 		}
 
-		ext := filepath.Ext(strings.TrimSpace(parts[2]))
+		path := cleanDiffPath(row.path)
+		ext := filepath.Ext(path)
 		if ext == "" {
 			ext = "(none)"
 		}
 
-		counts[ext] += touched
+		extCounts[ext] += touched
+		dirCounts[pathDir(path)] += touched
+		fileAdd[path] += row.add
+		fileDel[path] += row.del
+		summary.insertions += row.add
+		summary.deletions += row.del
+		if seen[path] {
+			continue
+		}
+
+		seen[path] = true
+		summary.paths = append(summary.paths, path)
+		if isTestPath(path) {
+			summary.testFiles++
+		} else {
+			summary.codeFiles++
+		}
 	}
 
-	ranked := rankCounts(counts, scopeTopExt)
-	exts := make([]ScopeExt, 0, len(ranked))
-	for _, item := range ranked {
-		exts = append(exts, ScopeExt{Ext: item.name, Lines: item.count})
+	summary.files = len(seen)
+	for _, item := range rankCounts(extCounts, scopeTopExt) {
+		summary.exts = append(summary.exts, ScopeExt{Ext: item.name, Lines: item.count})
 	}
 
-	return exts
+	for _, item := range rankCounts(dirCounts, scopeTopDir) {
+		summary.dirs = append(summary.dirs, ScopePath{Path: item.name, Lines: item.count})
+	}
+
+	fileLines := map[string]int{}
+	for path, added := range fileAdd {
+		fileLines[path] = added + fileDel[path]
+	}
+
+	for _, item := range rankCounts(fileLines, scopeTopFile) {
+		summary.hotFiles = append(summary.hotFiles, ScopePath{
+			Path:    item.name,
+			Lines:   item.count,
+			Added:   fileAdd[item.name],
+			Removed: fileDel[item.name],
+		})
+	}
+
+	total := summary.insertions + summary.deletions
+	if len(summary.dirs) > 0 && total > 0 {
+		summary.hotDir = summary.dirs[0].Path
+		summary.hotShare = summary.dirs[0].Lines * hotDirPercent / total
+	}
+
+	return summary
+}
+
+type numstatLine struct {
+	add  int
+	del  int
+	path string
+}
+
+func parseNumstatLine(line string) (numstatLine, bool) {
+	if line == "" {
+		return numstatLine{}, false
+	}
+
+	parts := strings.SplitN(line, "\t", numstatFields)
+	if len(parts) != numstatFields {
+		return numstatLine{}, false
+	}
+
+	added, addedErr := strconv.Atoi(parts[0])
+	removed, removedErr := strconv.Atoi(parts[1])
+	if addedErr != nil || removedErr != nil {
+		return numstatLine{}, false
+	}
+
+	return numstatLine{add: added, del: removed, path: parts[2]}, true
+}
+
+// cleanDiffPath keeps the destination of a rename numstat path.
+func cleanDiffPath(p string) string {
+	p = strings.TrimSpace(p)
+	for strings.Contains(p, "=>") {
+		open := strings.Index(p, "{")
+		arrow := strings.Index(p, "=>")
+		close := strings.Index(p, "}")
+		if open >= 0 && arrow > open && close > arrow {
+			repl := strings.TrimSpace(p[arrow+2 : close])
+			p = p[:open] + repl + p[close+1:]
+
+			continue
+		}
+
+		if arrow >= 0 {
+			p = strings.TrimSpace(p[arrow+2:])
+
+			continue
+		}
+
+		break
+	}
+
+	return strings.TrimSpace(p)
+}
+
+// pathDir is the first two directory segments, the only directory, or "(root)".
+func pathDir(p string) string {
+	parts := strings.Split(filepath.ToSlash(p), "/")
+	switch {
+	case len(parts) >= 3:
+		return parts[0] + "/" + parts[1]
+	case len(parts) == 2:
+		return parts[0]
+	default:
+		return "(root)"
+	}
+}
+
+func isTestPath(p string) bool {
+	p = filepath.ToSlash(p)
+	base := p
+	if i := strings.LastIndex(p, "/"); i >= 0 {
+		base = p[i+1:]
+	}
+
+	if strings.Contains(base, "_test.") {
+		return true
+	}
+
+	if strings.HasPrefix(p, "test/") || strings.Contains(p, "/test/") || strings.Contains(p, "/testdata/") {
+		return true
+	}
+
+	return false
+}
+
+// overlapping returns paths that appear in at least two sets, in name order.
+func overlapping(sets [][]string) []string {
+	counts := map[string]int{}
+	for _, set := range sets {
+		seen := map[string]bool{}
+		for _, path := range set {
+			if seen[path] {
+				continue
+			}
+
+			seen[path] = true
+			counts[path]++
+		}
+	}
+
+	names := make([]string, 0, len(counts))
+	for name, n := range counts {
+		if n >= 2 {
+			names = append(names, name)
+		}
+	}
+
+	sort.Strings(names)
+	if len(names) > scopeTopFile {
+		names = names[:scopeTopFile]
+	}
+
+	return names
 }
 
 func rankCounts(counts map[string]int, limit int) []counted {

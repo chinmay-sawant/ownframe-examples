@@ -218,7 +218,7 @@ func (a *App) applyLoad(r result) bool {
 }
 
 // applyScope stores one insights comparison and drops a stale answer.
-// A missing base or a git error falls back to the loaded-commit heatmap.
+// A missing base or a git error clears the scope so the pane can load again.
 func (a *App) applyScope(r result) bool {
 	if r.gen != a.scopeGen {
 		return false

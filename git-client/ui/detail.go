@@ -482,8 +482,136 @@ func detailUsableH(paneH int) int {
 	return h
 }
 
-// buildDetailLines windows detail rows and shifts diff code sideways.
-func buildDetailLines(entries []DetailLine, lay paneLayout, offset, scrollX int) []DetailLine {
+// diffWrapCols is how many monospace columns fit in the diff code area.
+func diffWrapCols(paneW int) int {
+	cols := (paneW - DiffCodeLeft - DiffRightPad) / diffCharW
+	if cols < 8 {
+		cols = 8
+	}
+
+	return cols
+}
+
+// finishDiffLines resolves word highlights, then wraps long diff lines onto
+// extra fixed-height rows so they stay inside the pane.
+func finishDiffLines(entries []DetailLine, paneW int) []DetailLine {
+	cols := diffWrapCols(paneW)
+	out := make([]DetailLine, 0, len(entries))
+	for _, row := range entries {
+		if !row.Diff {
+			out = append(out, row)
+
+			continue
+		}
+
+		if row.paired {
+			text := joinParts(row.Parts)
+			switch row.Sign {
+			case "-":
+				row.Parts, _ = wordDiff(text, row.pairText)
+			case "+":
+				_, row.Parts = wordDiff(row.pairText, text)
+			}
+
+			row.paired = false
+			row.pairText = ""
+		}
+
+		out = append(out, wrapDiffRow(row, cols)...)
+	}
+
+	return out
+}
+
+func joinParts(parts []DiffPart) string {
+	var b strings.Builder
+	for _, part := range parts {
+		b.WriteString(part.Text)
+	}
+
+	return b.String()
+}
+
+func wrapDiffRow(row DetailLine, cols int) []DetailLine {
+	if cols <= 0 || runeCount(row.Parts) <= cols {
+		return []DetailLine{row}
+	}
+
+	chunks := splitParts(row.Parts, cols)
+	rows := make([]DetailLine, 0, len(chunks))
+	for i, parts := range chunks {
+		next := row
+		next.Parts = parts
+		if i == 0 {
+			rows = append(rows, next)
+
+			continue
+		}
+
+		next.OldNo = ""
+		next.NewNo = ""
+		next.Sign = ""
+		next.Label = "Continued line"
+		next.paired = false
+		next.pairText = ""
+		rows = append(rows, next)
+	}
+
+	return rows
+}
+
+func runeCount(parts []DiffPart) int {
+	n := 0
+	for _, part := range parts {
+		n += len([]rune(part.Text))
+	}
+
+	return n
+}
+
+// splitParts breaks highlighted runs onto rows of at most cols runes.
+func splitParts(parts []DiffPart, cols int) [][]DiffPart {
+	rows := make([][]DiffPart, 0, 2)
+	var cur []DiffPart
+
+	used := 0
+	for _, part := range parts {
+		runes := []rune(part.Text)
+		off := 0
+		for off < len(runes) {
+			room := cols - used
+			if room == 0 {
+				rows = append(rows, cur)
+				cur = nil
+				used = 0
+				room = cols
+			}
+
+			n := len(runes) - off
+			if n > room {
+				n = room
+			}
+
+			cur = appendPart(cur, string(runes[off:off+n]), part.Highlight)
+			used += n
+			off += n
+		}
+	}
+
+	if len(cur) > 0 {
+		rows = append(rows, cur)
+	}
+
+	if len(rows) == 0 {
+		return [][]DiffPart{{}}
+	}
+
+	return rows
+}
+
+// buildDetailLines windows detail rows. Diff code stays at the gutter; long
+// lines are already wrapped by finishDiffLines.
+func buildDetailLines(entries []DetailLine, lay paneLayout, offset int) []DetailLine {
 	start, end := rowWindow(offset, lay.Detail.H, DetailRowH, len(entries), RowOverscan)
 	out := make([]DetailLine, 0, end-start)
 
@@ -502,20 +630,7 @@ func buildDetailLines(entries []DetailLine, lay paneLayout, offset, scrollX int)
 		row.Top = top
 		row.H = DetailRowH
 		if row.Diff {
-			row.CodeX = DiffCodeLeft - scrollX
-			if row.paired {
-				text := ""
-				if len(row.Parts) > 0 {
-					text = row.Parts[0].Text
-				}
-
-				switch row.Sign {
-				case "-":
-					row.Parts, _ = wordDiff(text, row.pairText)
-				case "+":
-					_, row.Parts = wordDiff(row.pairText, text)
-				}
-			}
+			row.CodeX = DiffCodeLeft
 		}
 
 		out = append(out, row)
@@ -535,23 +650,4 @@ func (a *App) activeDiff() *gitcli.FileDiff {
 	}
 
 	return nil
-}
-
-// diffMaxX is the furthest the diff code can scroll sideways.
-func (a *App) diffMaxX(viewW int) int {
-	f := a.activeDiff()
-	if f == nil {
-		return 0
-	}
-
-	maxChars := 0
-	for _, h := range f.Hunks {
-		for _, l := range h.Lines {
-			maxChars = max(maxChars, len([]rune(l.Text)))
-		}
-	}
-
-	contentW := maxChars*diffCharW + DiffCodeLeft + DiffRightPad
-
-	return max(0, contentW-viewW)
 }

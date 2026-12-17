@@ -23,6 +23,22 @@ func TestRowWindowClamps(t *testing.T) {
 	}
 }
 
+func TestCommitButtonsTrackFieldWidth(t *testing.T) {
+	commitW, amendX, amendW := commitButtonWidths(260)
+	if commitW+commitBtnGap+amendW != 260 || amendX != CommitPad+commitW+commitBtnGap {
+		t.Fatalf("wide buttons = %d at %d and %d", commitW, amendX, amendW)
+	}
+
+	commitW, amendX, amendW = commitButtonWidths(180)
+	if commitW+commitBtnGap+amendW != 180 || amendX != CommitPad+commitW+commitBtnGap {
+		t.Fatalf("narrow buttons = %d at %d and %d", commitW, amendX, amendW)
+	}
+
+	if commitW < 1 || amendW < 1 {
+		t.Fatalf("collapsed buttons = %d %d", commitW, amendW)
+	}
+}
+
 func TestLayoutPanesFitWindow(t *testing.T) {
 	lay := layoutFor(1000, 700)
 	if lay.Toolbar.H+lay.History.H+lay.Status.H != 700 {

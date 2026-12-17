@@ -38,59 +38,52 @@ func TestInsightsHeatmapAndContributors(t *testing.T) {
 	flush(t, app)
 	clickAction(t, app, "insights")
 
+	loading := app.View()
+	if loading.Insights == nil {
+		t.Fatal("insights view missing while the comparison loads")
+	}
+
+	if loading.Insights.Title != "" || len(loading.Insights.Bars) != 0 {
+		t.Fatalf("insights loading painted content = %+v", loading.Insights)
+	}
+
+	if boxHasText(t, app, "detail", "Activity (last 53 weeks)") || boxHasText(t, app, "detail", "Ahead 0") {
+		t.Fatal("loading insights painted the old heatmap or zero counts")
+	}
+
+	flush(t, app)
 	view := app.View()
 	if view.Insights == nil {
-		t.Fatal("insights view missing after toolbar click")
+		t.Fatalf("insights after load = %+v", view.Insights)
 	}
 
 	ins := view.Insights
-	if len(ins.Cells) != heatWeeks*daysPerWeek {
-		t.Fatalf("heatmap cells = %d, want %d", len(ins.Cells), heatWeeks*daysPerWeek)
-	}
-
-	levels := [5]int{}
-	var heat2 *HeatCell
-
-	for i := range ins.Cells {
-		cell := ins.Cells[i]
-		levels[cell.Level]++
-		if cell.Level == 2 && heat2 == nil {
-			heat2 = &ins.Cells[i]
-		}
-	}
-
-	if levels[1] != 1 || levels[2] != 2 || levels[3] != 0 || levels[4] != 0 {
-		t.Fatalf("heat levels = %v", levels)
-	}
-
-	if heat2 == nil {
-		t.Fatal("no heat level 2 cell found")
-	}
-
-	x := view.Detail.X + ins.HeatX + heat2.X + 1 + heat2.W/2
-	y := view.Detail.Y + ins.HeatY + heat2.Y + heat2.H/2
-	if got := pixel(t, app, x, y); !near(got, [3]uint8{0x40, 0xc4, 0x63}) {
-		t.Fatalf("heat level 2 pixel = %v", got)
+	if ins.Title != "Recent work" || ins.Section != "Who wrote it" {
+		t.Fatalf("insights title = %q section = %q", ins.Title, ins.Section)
 	}
 
 	if len(ins.Bars) != 3 {
-		t.Fatalf("contributor bars = %+v", ins.Bars)
+		t.Fatalf("author bars = %+v", ins.Bars)
 	}
 
 	if ins.Bars[0].Name != "Ada" || ins.Bars[0].Count != 3 ||
 		ins.Bars[1].Name != "Bob" || ins.Bars[1].Count != 2 ||
 		ins.Bars[2].Name != "Cy" || ins.Bars[2].Count != 1 {
-		t.Fatalf("contributor order = %+v", ins.Bars)
+		t.Fatalf("author order = %+v", ins.Bars)
 	}
 
 	if ins.Bars[0].BarW <= ins.Bars[1].BarW || ins.Bars[1].BarW <= ins.Bars[2].BarW || ins.Bars[2].BarW <= 0 {
 		t.Fatalf("bar widths not descending: %+v", ins.Bars)
 	}
 
-	for _, want := range []string{"Activity (last 53 weeks)", "Contributors", "Ada", "Bob", "Cy", "Based on 6 loaded commits"} {
+	for _, want := range []string{"Recent work", "Who wrote it", "Ada", "Bob", "Cy", "No file changes in this range"} {
 		if !boxHasText(t, app, "detail", want) {
 			t.Fatalf("insights display missing %q", want)
 		}
+	}
+
+	if boxHasText(t, app, "detail", "Activity (last 53 weeks)") {
+		t.Fatal("heatmap title still rendered")
 	}
 
 	// Escape returns from the insights view.
@@ -149,8 +142,12 @@ func TestInsightsPRScope(t *testing.T) {
 		t.Fatalf("subtitle = %q", view.Insights.Subtitle)
 	}
 
-	if !boxHasText(t, app, "detail", "PR #15") {
-		t.Fatal("rendered insights missing PR #15")
+	if view.Insights.Section != "How this merges" {
+		t.Fatalf("section = %q", view.Insights.Section)
+	}
+
+	if !boxHasText(t, app, "detail", "PR #15") || !boxHasText(t, app, "detail", "feature lands on") {
+		t.Fatal("rendered insights missing the merge story")
 	}
 }
 

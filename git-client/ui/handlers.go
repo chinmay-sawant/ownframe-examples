@@ -604,32 +604,18 @@ func (a *App) maybeLoadMore(lay paneLayout) {
 }
 
 // onWheel scrolls the pane under the pointer. Positive dy rolls up toward the
-// start of the pane; dx scrolls an open diff sideways.
+// start of the pane. Diff lines wrap, so a horizontal wheel does nothing.
 func (a *App) onWheel(ctx context.Context, x, y, dx, dy float64) (bool, error) {
 	if dx == 0 && dy == 0 {
 		return false, nil
 	}
 
+	if dy == 0 {
+		return false, nil
+	}
+
 	lay := a.layout()
 	changed := false
-
-	if dx != 0 && pointIn(lay.Detail, x, y) && (a.detailFile >= 0 || a.wtPath != "") {
-		stepX := int(-dx * WheelStep)
-		if stepX == 0 {
-			if dx > 0 {
-				stepX = -1
-			} else {
-				stepX = 1
-			}
-		}
-
-		maxX := a.diffMaxX(lay.Detail.W)
-		before := a.detailScrollX
-		a.detailScrollX = clampScroll(a.detailScrollX+stepX, maxX+lay.Detail.W, lay.Detail.W)
-		if a.detailScrollX != before {
-			changed = true
-		}
-	}
 
 	if dy != 0 {
 		step := int(-dy * WheelStep)
@@ -654,7 +640,7 @@ func (a *App) onWheel(ctx context.Context, x, y, dx, dy float64) (bool, error) {
 			changed = changed || a.listScroll != before
 			a.maybeLoadMore(lay)
 		case pointIn(lay.Detail, x, y) && !a.showInsights:
-			contentH := len(a.detailLines()) * DetailRowH
+			contentH := len(finishDiffLines(a.detailLines(), lay.Detail.W)) * DetailRowH
 			before := a.detailScroll
 			a.detailScroll = clampScroll(a.detailScroll+step, contentH, detailUsableH(lay.Detail.H))
 			changed = changed || a.detailScroll != before

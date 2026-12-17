@@ -29,6 +29,9 @@ type View struct {
 	StatusError bool
 
 	CommitFieldW  int
+	CommitBtnW    int
+	AmendBtnX     int
+	AmendBtnW     int
 	CommitSubject string
 	CommitBody    string
 	SubjectHint   string
