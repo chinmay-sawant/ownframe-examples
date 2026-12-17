@@ -1,0 +1,63 @@
+# git-client
+
+A desktop Git client built as one ownframe page. It runs the real `git` binary in the repository you point it at, so it works on any repository.
+
+## Run
+
+Run from the ownframe-examples root:
+
+```sh
+go run ./git-client -repo /path/to/repo
+```
+
+`-repo` defaults to the current directory.
+
+## Flags
+
+- `-repo path`: repository to open. Default `.`.
+- `-theme light|dark`: override the stored theme choice.
+- `-perf`: record pipeline timing for devtools and `-debug-addr`.
+- `-debug-addr host:port`: serve window profiling on a loopback address. Needs `-tags ownframe_debug`.
+- `-no-animations`: turn the CSS motion and transition drivers off.
+- `-cull`: enable the vertical cull window on the commit list. Default true, use `-cull=false` to turn off.
+- `-retain`: keep retained layout state for element patches. Default true, use `-retain=false` to turn off.
+
+The theme choice is stored in `ui.json` under `os.UserConfigDir()/ownframe/git-client/`.
+
+## Keyboard
+
+- `j` / `k` or Arrow Down / Arrow Up move the commit selection.
+- `Enter` opens the selected commit, or returns to its changed-file list from a file diff.
+- `s` stages the open working file or all unstaged changes.
+- `u` unstages the open working file or all staged changes.
+- `d` asks to discard the open unstaged working file, then `Tab` to Confirm discard and `Enter`.
+- `r` refreshes the repository snapshot.
+- `f` fetches remote branches and tags.
+- `i` toggles the insights charts.
+- `Ctrl+T` switches the light and dark themes.
+- `Escape` closes a confirm prompt, working file view, commit file diff, or the insights view.
+- `Tab` and `Shift+Tab` move focus through toolbar, change, history, and detail buttons. `Space` or `Enter` activates the focused button. Form fields edit normally.
+
+## Layout
+
+The sidebar lists staged and unstaged files with counts, then local branches, remote branches, and tags. The commit box sits at the bottom of the sidebar. Its subject hint warns past 72 columns, and Amend toggles amending. The history pane draws the commit graph as inline SVG with lanes and ref badges. The detail pane shows commit metadata, message, stats, changed files, and unified diffs with line numbers and word-level highlights. It also shows working tree file diffs with hunk actions and the Insights view with the 53-week activity heatmap and contributor bars.
+
+Git calls run on a worker goroutine. The tick drains worker results, handles window resize, and polls the working tree every two seconds.
+
+## Test and lint
+
+```sh
+go test ./git-client/...
+go test -race ./git-client/...
+go vet ./git-client/...
+golangci-lint run ./git-client/...
+```
+
+Benchmarks:
+
+```sh
+go test ./git-client/gitcli -run '^$' -bench .
+go test ./git-client/graph -run '^$' -bench .
+```
+
+The plan and architecture notes are in [plan/README.md](plan/README.md).

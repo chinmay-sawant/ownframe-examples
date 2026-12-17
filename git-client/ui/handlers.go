@@ -105,15 +105,7 @@ func (a *App) onClick(_ context.Context, box ownframe.Box) error {
 	case "amend-toggle":
 		a.amend = !a.amend
 	case "insights":
-		a.showInsights = !a.showInsights
-		if a.showInsights {
-			a.closeWorking()
-			a.closeDiff()
-			a.confirm = nil
-		}
-
-		a.detailScroll = 0
-		a.detailScrollX = 0
+		a.keyInsights()
 	default:
 		return nil
 	}
@@ -259,6 +251,11 @@ func (a *App) onChange(_ context.Context, box ownframe.Box) error {
 
 // onSubmit commits on Enter in the subject field or Ctrl+Enter in the body.
 func (a *App) onSubmit(ctx context.Context) error {
+	field := a.page.Edit().FocusedField()
+	if field != "commit-subject" && field != "commit-body" {
+		return nil
+	}
+
 	a.submitCommit()
 
 	return a.Redraw(ctx)
@@ -367,6 +364,10 @@ func (a *App) onKeyDown(ctx context.Context, key string) error {
 		return a.Redraw(ctx)
 	}
 
+	if a.page.Edit().FocusedField() != "" {
+		return nil
+	}
+
 	switch key {
 	case "escape":
 		switch {
@@ -391,9 +392,76 @@ func (a *App) onKeyDown(ctx context.Context, key string) error {
 		a.openSelected()
 
 		return a.Redraw(ctx)
+	case "r":
+		a.startLoad(jobLoad)
+
+		return a.Redraw(ctx)
+	case "f":
+		a.startLoad(jobFetch)
+
+		return a.Redraw(ctx)
+	case "i":
+		a.keyInsights()
+
+		return a.Redraw(ctx)
+	case "s":
+		a.keyStage()
+
+		return a.Redraw(ctx)
+	case "u":
+		a.keyUnstage()
+
+		return a.Redraw(ctx)
+	case "d":
+		if a.wtPath != "" && !a.wtStaged {
+			a.askDiscardFile(a.wtPath)
+
+			return a.Redraw(ctx)
+		}
+
+		return nil
 	default:
 		return nil
 	}
+}
+
+// keyInsights toggles the insights view from the keyboard.
+func (a *App) keyInsights() {
+	a.showInsights = !a.showInsights
+	if a.showInsights {
+		a.closeWorking()
+		a.closeDiff()
+		a.confirm = nil
+	}
+
+	a.detailScroll = 0
+	a.detailScrollX = 0
+}
+
+// keyStage stages the open working file or all unstaged changes.
+func (a *App) keyStage() {
+	if a.wtPath != "" {
+		if !a.wtStaged {
+			a.queueMutation(job{kind: jobStage, path: a.wtPath})
+		}
+
+		return
+	}
+
+	a.queueMutation(job{kind: jobStageAll})
+}
+
+// keyUnstage unstages the open working file or all staged changes.
+func (a *App) keyUnstage() {
+	if a.wtPath != "" {
+		if a.wtStaged {
+			a.queueMutation(job{kind: jobUnstage, path: a.wtPath})
+		}
+
+		return
+	}
+
+	a.queueMutation(job{kind: jobUnstageAll})
 }
 
 // onKeyUp releases the modifier keys tracked by onKeyDown.

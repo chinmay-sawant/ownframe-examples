@@ -46,6 +46,7 @@ type SideItem struct {
 	H       int
 	ID      string
 	Action  template.URL
+	Label   string
 	Class   string
 	Text    string
 	File    bool
@@ -58,6 +59,7 @@ type RowView struct {
 	Hash    string
 	Class   string
 	Action  template.URL
+	Label   string
 	Top     int
 	H       int
 	GraphW  int
@@ -96,6 +98,7 @@ type DetailLine struct {
 	H       int
 	ID      string
 	Action  template.URL
+	Label   string
 	Class   string
 	Text    string
 	File    bool

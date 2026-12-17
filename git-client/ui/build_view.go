@@ -27,6 +27,7 @@ type sideGroup struct {
 type sideEntry struct {
 	ID      string
 	Action  template.URL
+	Label   string
 	Text    string
 	Class   string
 	File    bool
@@ -177,6 +178,7 @@ func sideEntries(branches []gitcli.Branch, st gitcli.Status) []sideEntry {
 	entries = append(entries, sideEntry{
 		ID:     "group-staged",
 		Action: optionalAction("unstage-all", len(staged) > 0),
+		Label:  "Unstage all staged changes",
 		Text:   stagedText,
 		Class:  "group",
 	})
@@ -186,6 +188,7 @@ func sideEntries(branches []gitcli.Branch, st gitcli.Status) []sideEntry {
 		entries = append(entries, sideEntry{
 			ID:      fmt.Sprintf("staged-%d", i),
 			Action:  act("change:staged:" + encodePath(f.Path)),
+			Label:   fmt.Sprintf("Staged %s %s", letter, f.Path),
 			Text:    f.Path,
 			Class:   "file",
 			File:    true,
@@ -202,6 +205,7 @@ func sideEntries(branches []gitcli.Branch, st gitcli.Status) []sideEntry {
 	entries = append(entries, sideEntry{
 		ID:     "group-unstaged",
 		Action: optionalAction("stage-all", len(unstaged) > 0),
+		Label:  "Stage all unstaged changes",
 		Text:   unstagedText,
 		Class:  "group",
 	})
@@ -215,6 +219,7 @@ func sideEntries(branches []gitcli.Branch, st gitcli.Status) []sideEntry {
 		entries = append(entries, sideEntry{
 			ID:      fmt.Sprintf("unstaged-%d", i),
 			Action:  act("change:unstaged:" + encodePath(f.Path)),
+			Label:   fmt.Sprintf("Unstaged %s %s", letter, f.Path),
 			Text:    f.Path,
 			Class:   "file",
 			File:    true,
@@ -282,6 +287,7 @@ func buildSideItems(entries []sideEntry, lay paneLayout, offset int) []SideItem 
 			H:       SideRowH,
 			ID:      e.ID,
 			Action:  e.Action,
+			Label:   e.Label,
 			Class:   e.Class,
 			Text:    e.Text,
 			File:    e.File,
@@ -362,6 +368,7 @@ func (a *App) buildRows(lay paneLayout) []RowView {
 			Hash:    c.Hash,
 			Class:   class,
 			Action:  act("commit:" + c.Hash),
+			Label:   fmt.Sprintf("Commit %s %s by %s", c.Short(), c.Subject, c.Author),
 			Top:     i*CommitRowH - a.listScroll,
 			H:       CommitRowH,
 			GraphW:  graphW,

@@ -15,6 +15,11 @@ import (
 func main() {
 	repoDir := flag.String("repo", ".", "path to the git repository")
 	theme := flag.String("theme", "", "light or dark (default the stored choice)")
+	perf := flag.Bool("perf", false, "record pipeline timing for devtools and -debug-addr")
+	debugAddr := flag.String("debug-addr", "", "serve window profiling on this loopback address (needs -tags ownframe_debug)")
+	noAnimations := flag.Bool("no-animations", false, "turn the CSS motion and transition drivers off")
+	cull := flag.Bool("cull", true, "enable the vertical cull window on the commit list")
+	retain := flag.Bool("retain", true, "keep retained layout state for element patches")
 	flag.Parse()
 
 	ctx := context.Background()
@@ -24,12 +29,22 @@ func main() {
 		log.Fatal(err)
 	}
 
-	app, err := ui.New(ctx, ui.Options{Repo: repo, Theme: *theme})
+	app, err := ui.New(ctx, ui.Options{
+		Repo:          repo,
+		Theme:         *theme,
+		Perf:          *perf,
+		NoAnimations:  *noAnimations,
+		DisableCull:   !*cull,
+		DisableRetain: !*retain,
+	})
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	err = ownframe.Run(ctx, app.Page())
+	err = ownframe.RunWithOptions(ctx, app.Page(), ownframe.WindowOptions{
+		Perf:      *perf,
+		DebugAddr: *debugAddr,
+	})
 	if cerr := app.Close(); cerr != nil && err == nil {
 		err = cerr
 	}

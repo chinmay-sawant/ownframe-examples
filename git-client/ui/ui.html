@@ -8,14 +8,14 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:sa
 .repo{font-weight:bold;white-space:nowrap;overflow:hidden}
 .branch{color:var(--accent);white-space:nowrap;overflow:hidden}
 .tools{display:flex;gap:6px;margin-left:auto}
-.btn{box-sizing:border-box;height:28px;padding:0 12px;background:var(--btn);border:1px solid var(--btn-line);border-radius:4px;color:var(--fg);font-family:sans-serif;font-size:12px;line-height:26px;white-space:nowrap;overflow:hidden}
+.btn{box-sizing:border-box;height:28px;margin:0;padding:0 12px;background:var(--btn);border:1px solid var(--btn-line);border-radius:4px;color:var(--fg);font-family:sans-serif;font-size:12px;line-height:26px;text-align:center;white-space:nowrap;overflow:hidden}
 .sidebar{background:var(--panel);border-right:1px solid var(--line)}
 .history{background:var(--row)}
 .detail{background:var(--panel);border-left:1px solid var(--line)}
 .status{background:var(--panel);border-top:1px solid var(--line);color:var(--muted);display:flex;align-items:center;padding:0 12px}
 .status.err{color:var(--del-fg)}
 .statusline{white-space:nowrap;overflow:hidden}
-.row{position:absolute;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 8px;background:var(--row);white-space:nowrap;overflow:hidden}
+.row{position:absolute;box-sizing:border-box;display:flex;align-items:center;gap:8px;margin:0;padding:0 8px;border:0;background:var(--row);color:var(--fg);font-family:sans-serif;font-size:13px;text-align:left;white-space:nowrap;overflow:hidden}
 .row.alt{background:var(--row-alt)}
 .row.sel{background:var(--sel)}
 .lane{flex-shrink:0;height:28px}
@@ -27,10 +27,11 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:sa
 .author{flex-shrink:0;width:110px;overflow:hidden;color:var(--muted)}
 .hash{flex-shrink:0;width:64px;font-family:monospace;color:var(--muted)}
 .when{flex-shrink:0;width:52px;text-align:right;color:var(--muted)}
-.srow{position:absolute;box-sizing:border-box;padding:0 12px;line-height:26px;white-space:nowrap;overflow:hidden;background:var(--panel);color:var(--fg)}
+.srow{position:absolute;box-sizing:border-box;margin:0;padding:0 12px;border:0;line-height:26px;white-space:nowrap;overflow:hidden;background:var(--panel);color:var(--fg);font-family:sans-serif;font-size:13px;text-align:left}
 .srow.group{color:var(--muted);font-size:11px;font-weight:bold}
 .srow.current{color:var(--accent)}
 .srow.file{display:flex;align-items:center;gap:6px;padding:0 12px;line-height:26px;white-space:nowrap;overflow:hidden;background:var(--panel);color:var(--fg)}
+.srow.group{font-size:11px;font-weight:bold}
 .srow .sname{flex:1 1 0;overflow:hidden;white-space:nowrap}
 .st.u{color:var(--muted)}
 .st.t{color:var(--muted)}
@@ -39,14 +40,14 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:sa
 .chint.warn{color:var(--del-fg)}
 .cinput,.cbody{position:absolute;box-sizing:border-box;background:var(--row);color:var(--fg);border:1px solid var(--btn-line);border-radius:4px;font-family:sans-serif;font-size:12px;padding:4px 6px}
 .cbody{white-space:pre-wrap}
-.cbtn{position:absolute;box-sizing:border-box;background:var(--btn);border:1px solid var(--btn-line);border-radius:4px;color:var(--fg);font-family:sans-serif;font-size:12px;line-height:24px;text-align:center;white-space:nowrap;overflow:hidden}
+.cbtn{position:absolute;box-sizing:border-box;margin:0;background:var(--btn);border:1px solid var(--btn-line);border-radius:4px;color:var(--fg);font-family:sans-serif;font-size:12px;line-height:24px;text-align:center;white-space:nowrap;overflow:hidden}
 .cbtn.on{border-color:var(--accent);color:var(--accent)}
 .ititle{position:absolute;font-weight:bold;font-size:12px;color:var(--muted)}
 .iname{position:absolute;font-size:12px;color:var(--fg);line-height:16px;white-space:nowrap;overflow:hidden}
 .ibar{position:absolute;background:var(--accent);border-radius:2px}
 .icount{position:absolute;font-size:11px;color:var(--muted);line-height:16px;text-align:right}
 .imuted{position:absolute;font-size:11px;color:var(--muted)}
-.dline{position:absolute;box-sizing:border-box;padding:0 12px;line-height:20px;white-space:nowrap;overflow:hidden;color:var(--fg)}
+.dline{position:absolute;box-sizing:border-box;margin:0;padding:0 12px;border:0;line-height:20px;white-space:nowrap;overflow:hidden;background:var(--panel);color:var(--fg);font-family:sans-serif;font-size:13px;text-align:left}
 .dline.title{font-weight:bold;font-size:14px}
 .dline.muted{color:var(--muted)}
 .dline.mono{font-family:monospace;color:var(--muted)}
@@ -86,7 +87,7 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:sa
   <div class="tools">{{range .Buttons}}<button id="{{.ID}}" class="btn" type="button" data-action="{{.Action}}" aria-label="{{.Label}}">{{.Text}}</button>{{end}}</div>
 </div>
 <div id="sidebar" class="pane sidebar" style="left:{{.Sidebar.X}}px;top:{{.Sidebar.Y}}px;width:{{.Sidebar.W}}px;height:{{.Sidebar.H}}px">
-{{range .SideItems}}<div{{if .ID}} id="{{.ID}}"{{end}} class="srow {{.Class}}"{{if .Action}} data-action="{{.Action}}"{{end}} style="left:0;top:{{.Top}}px;width:{{$.Sidebar.W}}px;height:{{.H}}px">{{if .File}}<span class="st {{.StClass}}">{{.Status}}</span><span class="sname">{{.Text}}</span>{{else}}{{.Text}}{{end}}</div>{{end}}
+{{range .SideItems}}{{if .Action}}<button id="{{.ID}}" class="srow {{.Class}}" type="button" data-action="{{.Action}}" aria-label="{{if .Label}}{{.Label}}{{else}}{{.Text}}{{end}}" style="left:0;top:{{.Top}}px;width:{{$.Sidebar.W}}px;height:{{.H}}px">{{if .File}}<span class="st {{.StClass}}">{{.Status}}</span><span class="sname">{{.Text}}</span>{{else}}{{.Text}}{{end}}</button>{{else}}<div class="srow {{.Class}}" style="left:0;top:{{.Top}}px;width:{{$.Sidebar.W}}px;height:{{.H}}px">{{if .File}}<span class="st {{.StClass}}">{{.Status}}</span><span class="sname">{{.Text}}</span>{{else}}{{.Text}}{{end}}</div>{{end}}{{end}}
 </div>
 <div id="commitbox" class="pane commitbox" style="left:{{.CommitBox.X}}px;top:{{.CommitBox.Y}}px;width:{{.CommitBox.W}}px;height:{{.CommitBox.H}}px">
 <input id="commit-subject" class="cinput" type="text" data-bind="CommitSubject" placeholder="Commit subject" aria-label="Commit subject" style="left:8px;top:8px;width:{{.CommitFieldW}}px;height:28px">
@@ -96,17 +97,17 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:sa
 <button id="amend-btn" class="cbtn{{if .Amend}} on{{end}}" type="button" data-action="amend-toggle" aria-label="Amend last commit" style="left:108px;top:116px;width:70px;height:26px">Amend</button>
 </div>
 <div id="history" class="pane history" style="left:{{.History.X}}px;top:{{.History.Y}}px;width:{{.History.W}}px;height:{{.History.H}}px">
-{{range .Rows}}<div id="c-{{.Hash}}" class="row{{if .Class}} {{.Class}}{{end}}" data-action="{{.Action}}" style="left:0;top:{{.Top}}px;width:{{$.History.W}}px;height:{{.H}}px">
+{{range .Rows}}<button id="c-{{.Hash}}" class="row{{if .Class}} {{.Class}}{{end}}" type="button" data-action="{{.Action}}" aria-label="{{.Label}}" style="left:0;top:{{.Top}}px;width:{{$.History.W}}px;height:{{.H}}px">
 <svg class="lane" width="{{.GraphW}}" height="28" aria-hidden="true">{{range .Segs}}<line x1="{{.X1}}" y1="{{.Y1}}" x2="{{.X2}}" y2="{{.Y2}}" style="stroke:var(--lane{{.Color}})" stroke-width="2"/>{{end}}{{if .Merge}}<circle cx="{{.DotX}}" cy="{{.DotY}}" r="5" fill="none" style="stroke:var(--lane{{.Color}})" stroke-width="2"/><circle cx="{{.DotX}}" cy="{{.DotY}}" r="2" style="fill:var(--lane{{.Color}})"/>{{else}}<circle cx="{{.DotX}}" cy="{{.DotY}}" r="4" style="fill:var(--lane{{.Color}})"/>{{end}}</svg>
 {{range .Badges}}<span class="badge {{.Class}}">{{.Text}}</span>{{end}}<span class="subject">{{.Subject}}</span><span class="author">{{.Author}}</span><span class="hash">{{.Short}}</span><span class="when">{{.When}}</span>
-</div>{{end}}
+</button>{{end}}
 </div>
 <div id="detail" class="pane detail" style="left:{{.Detail.X}}px;top:{{.Detail.Y}}px;width:{{.Detail.W}}px;height:{{.Detail.H}}px">
 {{if .Insights}}<div class="ititle" style="left:12px;top:{{.Insights.HeatTitleY}}px">Activity (last 53 weeks)</div>
 <svg class="heat" width="{{.Insights.HeatW}}" height="{{.Insights.HeatH}}" style="position:absolute;left:{{.Insights.HeatX}}px;top:{{.Insights.HeatY}}px">{{range .Insights.Cells}}<rect x="{{.X}}" y="{{.Y}}" width="{{.W}}" height="{{.H}}" rx="1" style="fill:var(--heat{{.Level}})"/>{{end}}</svg>
 <div class="ititle" style="left:12px;top:{{.Insights.ContribTitleY}}px">Contributors</div>
 {{range .Insights.Bars}}<div class="iname" style="left:{{.NameX}}px;top:{{.NameY}}px;width:{{.NameW}}px">{{.Name}}</div><div class="ibar" style="left:{{.BarX}}px;top:{{.BarY}}px;width:{{.BarW}}px;height:{{.BarH}}px"></div><div class="icount" style="left:{{.CountX}}px;top:{{.CountY}}px;width:{{.CountW}}px">{{.Count}}</div>{{end}}
-<div class="imuted" style="left:12px;top:{{.Insights.FooterY}}px">{{.Insights.Footer}}</div>{{else}}{{range .DetailLines}}{{if .Diff}}<div class="dline {{.Class}}" style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px"><span class="no no-old">{{.OldNo}}</span><span class="no no-new">{{.NewNo}}</span><span class="sign">{{.Sign}}</span><span class="dcode" style="left:{{.CodeX}}px">{{range .Parts}}{{if .Highlight}}<b class="w">{{.Text}}</b>{{else}}{{.Text}}{{end}}{{end}}</span></div>{{else}}<div{{if .ID}} id="{{.ID}}"{{end}} class="dline {{.Class}}"{{if .Action}} data-action="{{.Action}}"{{end}} style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px">{{if .File}}<span class="st {{.StClass}}">{{.Status}}</span><span class="fname">{{.Text}}</span><span class="fstat"><span class="sadd" style="width:{{.AddW}}px"></span><span class="sdel" style="width:{{.DelW}}px"></span></span><span class="fnum">+{{.Added}} -{{.Removed}}</span>{{else}}{{.Text}}{{end}}</div>{{end}}{{end}}{{end}}
+<div class="imuted" style="left:12px;top:{{.Insights.FooterY}}px">{{.Insights.Footer}}</div>{{else}}{{range .DetailLines}}{{if .Diff}}<div class="dline {{.Class}}" role="paragraph" aria-label="{{.Label}}" style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px"><span class="no no-old">{{.OldNo}}</span><span class="no no-new">{{.NewNo}}</span><span class="sign">{{.Sign}}</span><span class="dcode" style="left:{{.CodeX}}px">{{range .Parts}}{{if .Highlight}}<b class="w">{{.Text}}</b>{{else}}{{.Text}}{{end}}{{end}}</span></div>{{else}}{{if .Action}}<button{{if .ID}} id="{{.ID}}"{{end}} class="dline {{.Class}}" type="button" data-action="{{.Action}}" aria-label="{{if .Label}}{{.Label}}{{else}}{{.Text}}{{end}}" style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px">{{if .File}}<span class="st {{.StClass}}">{{.Status}}</span><span class="fname">{{.Text}}</span><span class="fstat"><span class="sadd" style="width:{{.AddW}}px"></span><span class="sdel" style="width:{{.DelW}}px"></span></span><span class="fnum">+{{.Added}} -{{.Removed}}</span>{{else}}{{.Text}}{{end}}</button>{{else}}<div{{if .ID}} id="{{.ID}}"{{end}} class="dline {{.Class}}"{{if .Label}} role="paragraph" aria-label="{{.Label}}"{{end}} style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px">{{if .File}}<span class="st {{.StClass}}">{{.Status}}</span><span class="fname">{{.Text}}</span><span class="fstat"><span class="sadd" style="width:{{.AddW}}px"></span><span class="sdel" style="width:{{.DelW}}px"></span></span><span class="fnum">+{{.Added}} -{{.Removed}}</span>{{else}}{{.Text}}{{end}}</div>{{end}}{{end}}{{end}}{{end}}
 </div>
 <div id="statusbar" class="pane status{{if .StatusError}} err{{end}}" style="left:{{.Status.X}}px;top:{{.Status.Y}}px;width:{{.Status.W}}px;height:{{.Status.H}}px"><span class="statusline">{{.StatusText}}</span></div>
 </body>

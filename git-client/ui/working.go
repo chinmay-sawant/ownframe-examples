@@ -128,7 +128,7 @@ func (a *App) workingTreeLines() []DetailLine {
 		rows = append(rows, confirmRows(a.confirm)...)
 	}
 
-	rows = append(rows, DetailLine{ID: "wt-back", Action: act("wt-close"), Class: "link", Text: "<- Back"})
+	rows = append(rows, DetailLine{ID: "wt-back", Action: act("wt-close"), Label: "Back", Class: "link", Text: "<- Back"})
 
 	if !a.wtLoaded {
 		return append(rows, DetailLine{Text: "Loading diff...", Class: "muted"})
@@ -152,6 +152,7 @@ func (a *App) workingTreeLines() []DetailLine {
 		rows = append(rows, DetailLine{
 			ID:     "wt-unstage-file",
 			Action: act("unstage-file:" + enc),
+			Label:  "Unstage file",
 			Class:  "link",
 			Text:   "Unstage file",
 		})
@@ -160,12 +161,14 @@ func (a *App) workingTreeLines() []DetailLine {
 			DetailLine{
 				ID:     "wt-stage-file",
 				Action: act("stage-file:" + enc),
+				Label:  "Stage file",
 				Class:  "link",
 				Text:   "Stage file",
 			},
 			DetailLine{
 				ID:     "wt-discard-file",
 				Action: act("discard-file:" + enc),
+				Label:  "Discard file",
 				Class:  "link",
 				Text:   "Discard file",
 			},
@@ -183,27 +186,33 @@ func (a *App) workingTreeLines() []DetailLine {
 	}
 
 	for i, h := range f.Hunks {
-		rows = append(rows, DetailLine{Text: h.Header, Class: "diff-hunk"})
+		rows = append(rows, DetailLine{Text: h.Header, Class: "diff-hunk", Label: "Hunk " + h.Header})
 		if a.wtStaged {
+			label := fmt.Sprintf("Unstage hunk %d", i+1)
 			rows = append(rows, DetailLine{
 				ID:     fmt.Sprintf("wt-hunk-%d-unstage", i),
 				Action: act(fmt.Sprintf("unstage-hunk:%s:%d", enc, i)),
+				Label:  label,
 				Class:  "link",
-				Text:   fmt.Sprintf("Unstage hunk %d", i+1),
+				Text:   label,
 			})
 		} else {
+			stage := fmt.Sprintf("Stage hunk %d", i+1)
+			discard := fmt.Sprintf("Discard hunk %d", i+1)
 			rows = append(rows,
 				DetailLine{
 					ID:     fmt.Sprintf("wt-hunk-%d-stage", i),
 					Action: act(fmt.Sprintf("stage-hunk:%s:%d", enc, i)),
+					Label:  stage,
 					Class:  "link",
-					Text:   fmt.Sprintf("Stage hunk %d", i+1),
+					Text:   stage,
 				},
 				DetailLine{
 					ID:     fmt.Sprintf("wt-hunk-%d-discard", i),
 					Action: act(fmt.Sprintf("discard-hunk:%s:%d", enc, i)),
+					Label:  discard,
 					Class:  "link",
-					Text:   fmt.Sprintf("Discard hunk %d", i+1),
+					Text:   discard,
 				},
 			)
 		}
@@ -223,8 +232,8 @@ func confirmRows(req *discardReq) []DetailLine {
 
 	return []DetailLine{
 		{Text: text, Class: "warn"},
-		{ID: "confirm-yes", Action: act("confirm-discard"), Class: "link", Text: "Confirm discard"},
-		{ID: "confirm-no", Action: act("cancel-discard"), Class: "link", Text: "Cancel"},
+		{ID: "confirm-yes", Action: act("confirm-discard"), Label: "Confirm discard", Class: "link", Text: "Confirm discard"},
+		{ID: "confirm-no", Action: act("cancel-discard"), Label: "Cancel", Class: "link", Text: "Cancel"},
 		{Text: " ", Class: ""},
 	}
 }

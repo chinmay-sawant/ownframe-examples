@@ -112,6 +112,7 @@ func commitDetailLines(d *gitcli.Detail, diffs []gitcli.FileDiff) []DetailLine {
 		rows = append(rows, DetailLine{
 			ID:      "file-" + strconv.Itoa(i),
 			Action:  act("file:" + strconv.Itoa(i)),
+			Label:   fmt.Sprintf("%s %s, +%d -%d", st, name, f.Added, f.Removed),
 			Class:   "file-row",
 			Text:    name,
 			File:    true,
@@ -171,7 +172,7 @@ func statsText(diffs []gitcli.FileDiff) string {
 // numbers.
 func (a *App) diffLines(f gitcli.FileDiff) []DetailLine {
 	rows := []DetailLine{
-		{ID: "detail-back", Action: act("detail-back"), Class: "link", Text: "<- Changed files"},
+		{ID: "detail-back", Action: act("detail-back"), Label: "Back to changed files", Class: "link", Text: "<- Changed files"},
 		{Text: f.Path(), Class: "title"},
 		{Text: fileSummary(f), Class: "muted"},
 		{Text: " ", Class: ""},
@@ -193,7 +194,7 @@ func (a *App) diffLines(f gitcli.FileDiff) []DetailLine {
 	}
 
 	for _, h := range f.Hunks {
-		rows = append(rows, DetailLine{Text: h.Header, Class: "diff-hunk"})
+		rows = append(rows, DetailLine{Text: h.Header, Class: "diff-hunk", Label: "Hunk " + h.Header})
 		rows = append(rows, hunkLineRows(h)...)
 	}
 
@@ -207,7 +208,11 @@ func hunkLineRows(h gitcli.Hunk) []DetailLine {
 
 	for i, line := range h.Lines {
 		if line.Kind == '\\' {
-			rows = append(rows, DetailLine{Text: "\\ " + line.Text, Class: "diff-meta"})
+			rows = append(rows, DetailLine{
+				Label: "No newline at end of file",
+				Text:  "\\ " + line.Text,
+				Class: "diff-meta",
+			})
 
 			continue
 		}
@@ -219,6 +224,7 @@ func hunkLineRows(h gitcli.Hunk) []DetailLine {
 		}
 
 		rows = append(rows, DetailLine{
+			Label: diffLineLabel(line),
 			Class: class,
 			Diff:  true,
 			OldNo: lineNumber(line.Old),
@@ -229,6 +235,28 @@ func hunkLineRows(h gitcli.Hunk) []DetailLine {
 	}
 
 	return rows
+}
+
+// diffLineLabel is the accessible name of one diff line.
+func diffLineLabel(line gitcli.Line) string {
+	text := line.Text
+	if text == "" {
+		text = "empty"
+	}
+
+	switch line.Kind {
+	case '+':
+		return fmt.Sprintf("Added line %s: %s", lineNumber(line.New), text)
+	case '-':
+		return fmt.Sprintf("Removed line %s: %s", lineNumber(line.Old), text)
+	default:
+		num := lineNumber(line.New)
+		if num == "" {
+			num = lineNumber(line.Old)
+		}
+
+		return fmt.Sprintf("Line %s: %s", num, text)
+	}
 }
 
 // fileSummary describes one file's status and stats in the diff header.

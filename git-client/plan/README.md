@@ -76,10 +76,10 @@ Read next: [features.md](features.md), [themes.md](themes.md),
 
 ### Phase 7: optimization, accessibility, release
 
-- [ ] `-perf`, `-debug-addr`, `-no-animations`, `-cull` and `-retain` flags wired
-- [ ] Keyboard-only use of every action
-- [ ] Accessibility names for rows, buttons and diff lines
-- [ ] Benchmarks for status, log parse and graph on a large history
-- [ ] README with run steps and flags
-- [ ] Listed in `maintenance.json` and the root `readme.md`
-- [ ] `go vet`, `golangci-lint` and tests green in CI
+- [x] `-perf`, `-debug-addr`, `-no-animations`, `-cull` and `-retain` flags wired
+- [x] Keyboard-only use of every action
+- [x] Accessibility names for rows, buttons and diff lines
+- [x] Benchmarks for status, log parse and graph on a large history
+- [x] README with run steps and flags
+- [x] Listed in `maintenance.json` and the root `readme.md`
+- [x] `go vet`, `golangci-lint` and tests green in CI

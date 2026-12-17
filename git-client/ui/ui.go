@@ -46,6 +46,14 @@ type Options struct {
 	Theme string
 	// DataDir holds the theme preference file. Empty uses the user config dir.
 	DataDir string
+	// Perf records pipeline timing for devtools and -debug-addr.
+	Perf bool
+	// NoAnimations turns the CSS motion and transition drivers off.
+	NoAnimations bool
+	// DisableCull turns the Config.CullWindow optimization off.
+	DisableCull bool
+	// DisableRetain turns the Config.RetainState optimization off.
+	DisableRetain bool
 }
 
 // App is one git client screen.
@@ -144,7 +152,7 @@ func New(ctx context.Context, opts Options) (*App, error) {
 		sheet = darkTheme
 	}
 
-	p, err := ownframe.New(ownframe.Config{
+	p, err := ownframe.NewWithOptions(ownframe.Config{
 		Title:       title,
 		HTML:        pageHTML,
 		Theme:       sheet,
@@ -153,11 +161,16 @@ func New(ctx context.Context, opts Options) (*App, error) {
 		MinWidth:    MinWidth,
 		MinHeight:   MinHeight,
 		Scrollbar:   ownframe.ScrollbarHidden,
-		CullWindow:  true,
-		RetainState: true,
-	})
+		CullWindow:  !opts.DisableCull,
+		RetainState: !opts.DisableRetain,
+	}, ownframe.WithPerf(opts.Perf))
 	if err != nil {
 		return nil, err
+	}
+
+	if opts.NoAnimations {
+		p.Window().SetAnimations(false)
+		p.Window().SetTransitions(false)
 	}
 
 	workCtx, cancel := context.WithCancel(ctx)
