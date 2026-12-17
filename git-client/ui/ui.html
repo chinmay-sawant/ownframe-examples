@@ -1,0 +1,59 @@
+<!doctype html>
+<html>
+<head>
+<style>
+html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:sans-serif;font-size:13px}
+.pane{position:absolute;box-sizing:border-box;overflow:hidden}
+.toolbar{background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 12px}
+.repo{font-weight:bold;white-space:nowrap;overflow:hidden}
+.branch{color:var(--accent);white-space:nowrap;overflow:hidden}
+.tools{display:flex;gap:6px;margin-left:auto}
+.btn{box-sizing:border-box;height:28px;padding:0 12px;background:var(--btn);border:1px solid var(--btn-line);border-radius:4px;color:var(--fg);font-family:sans-serif;font-size:12px;line-height:26px;white-space:nowrap;overflow:hidden}
+.sidebar{background:var(--panel);border-right:1px solid var(--line)}
+.history{background:var(--row)}
+.detail{background:var(--panel);border-left:1px solid var(--line)}
+.status{background:var(--panel);border-top:1px solid var(--line);color:var(--muted);display:flex;align-items:center;padding:0 12px}
+.status.err{color:var(--del-fg)}
+.statusline{white-space:nowrap;overflow:hidden}
+.row{position:absolute;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 8px;background:var(--row);white-space:nowrap;overflow:hidden}
+.row.alt{background:var(--row-alt)}
+.row.sel{background:var(--sel)}
+.lane{flex-shrink:0;height:28px}
+.badge{box-sizing:border-box;flex-shrink:0;height:18px;line-height:16px;padding:0 6px;border-radius:9px;border:1px solid var(--btn-line);background:var(--btn);color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden}
+.badge.head{color:var(--accent);border-color:var(--accent)}
+.badge.remote{color:var(--lane6)}
+.badge.tag{color:var(--lane3)}
+.subject{flex:1 1 0;overflow:hidden;white-space:nowrap}
+.author{flex-shrink:0;width:110px;overflow:hidden;color:var(--muted)}
+.hash{flex-shrink:0;width:64px;font-family:monospace;color:var(--muted)}
+.when{flex-shrink:0;width:52px;text-align:right;color:var(--muted)}
+.srow{position:absolute;box-sizing:border-box;padding:0 12px;line-height:26px;white-space:nowrap;overflow:hidden;background:var(--panel);color:var(--fg)}
+.srow.group{color:var(--muted);font-size:11px;font-weight:bold}
+.srow.current{color:var(--accent)}
+.dline{position:absolute;box-sizing:border-box;padding:0 12px;line-height:20px;white-space:nowrap;overflow:hidden;color:var(--fg)}
+.dline.title{font-weight:bold;font-size:14px}
+.dline.muted{color:var(--muted)}
+.dline.mono{font-family:monospace;color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="toolbar" class="pane toolbar" style="left:{{.Toolbar.X}}px;top:{{.Toolbar.Y}}px;width:{{.Toolbar.W}}px;height:{{.Toolbar.H}}px">
+  <span class="repo">{{.RepoName}}</span>
+  <span class="branch">{{.Branch}}</span>
+  <div class="tools">{{range .Buttons}}<button id="{{.ID}}" class="btn" type="button" data-action="{{.Action}}" aria-label="{{.Label}}">{{.Text}}</button>{{end}}</div>
+</div>
+<div id="sidebar" class="pane sidebar" style="left:{{.Sidebar.X}}px;top:{{.Sidebar.Y}}px;width:{{.Sidebar.W}}px;height:{{.Sidebar.H}}px">
+{{range .SideItems}}<div class="srow {{.Class}}" style="left:0;top:{{.Top}}px;width:{{$.Sidebar.W}}px;height:{{.H}}px">{{.Text}}</div>{{end}}
+</div>
+<div id="history" class="pane history" style="left:{{.History.X}}px;top:{{.History.Y}}px;width:{{.History.W}}px;height:{{.History.H}}px">
+{{range .Rows}}<div id="c-{{.Hash}}" class="row{{if .Class}} {{.Class}}{{end}}" data-action="{{.Action}}" style="left:0;top:{{.Top}}px;width:{{$.History.W}}px;height:{{.H}}px">
+<svg class="lane" width="{{.GraphW}}" height="28" aria-hidden="true">{{range .Segs}}<line x1="{{.X1}}" y1="{{.Y1}}" x2="{{.X2}}" y2="{{.Y2}}" stroke="var(--lane{{.Color}})" stroke-width="2"/>{{end}}{{if .Merge}}<circle cx="{{.DotX}}" cy="{{.DotY}}" r="5" fill="none" stroke="var(--lane{{.Color}})" stroke-width="2"/><circle cx="{{.DotX}}" cy="{{.DotY}}" r="2" fill="var(--lane{{.Color}})"/>{{else}}<circle cx="{{.DotX}}" cy="{{.DotY}}" r="4" fill="var(--lane{{.Color}})"/>{{end}}</svg>
+{{range .Badges}}<span class="badge {{.Class}}">{{.Text}}</span>{{end}}<span class="subject">{{.Subject}}</span><span class="author">{{.Author}}</span><span class="hash">{{.Short}}</span><span class="when">{{.When}}</span>
+</div>{{end}}
+</div>
+<div id="detail" class="pane detail" style="left:{{.Detail.X}}px;top:{{.Detail.Y}}px;width:{{.Detail.W}}px;height:{{.Detail.H}}px">
+{{range .DetailLines}}<div class="dline {{.Class}}" style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px">{{.Text}}</div>{{end}}
+</div>
+<div id="statusbar" class="pane status{{if .StatusError}} err{{end}}" style="left:{{.Status.X}}px;top:{{.Status.Y}}px;width:{{.Status.W}}px;height:{{.Status.H}}px"><span class="statusline">{{.StatusText}}</span></div>
+</body>
+</html>

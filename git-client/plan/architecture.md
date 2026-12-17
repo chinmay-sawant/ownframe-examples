@@ -21,7 +21,7 @@ takes plain commit data, so it is tested without git.
 - Every call takes a context, so the UI can cancel a stale request.
 - A `Repo` value holds the directory and offers typed methods: `Status`,
   `Log`, `Branches`, `Diff`, `Stage`, `Unstage`, `Commit`, `Checkout`,
-  `ApplyPatch`.
+  `ApplyPatch`, `Fetch`.
 - Parsers are pure functions on strings, so they are tested on fixtures and
   on real repositories created in a temp directory.
 

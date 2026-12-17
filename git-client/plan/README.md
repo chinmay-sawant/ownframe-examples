@@ -46,11 +46,11 @@ Read next: [features.md](features.md), [themes.md](themes.md),
 
 ### Phase 3: shell and themes (`ui`)
 
-- [ ] Page template with toolbar, sidebar, commit list, detail pane and status bar
-- [ ] Light and dark sheets through custom properties and `SetTheme`
-- [ ] Theme choice kept between runs
-- [ ] Commit list windowed to the viewport
-- [ ] Click and keyboard navigation (j, k, Enter, Ctrl+T for theme)
+- [x] Page template with toolbar, sidebar, commit list, detail pane and status bar
+- [x] Light and dark sheets through custom properties and `SetTheme`
+- [x] Theme choice kept between runs
+- [x] Commit list windowed to the viewport
+- [x] Click and keyboard navigation (j, k, Enter, Ctrl+T for theme)
 
 ### Phase 4: commit detail and diff
 

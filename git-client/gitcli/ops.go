@@ -11,6 +11,14 @@ import (
 // ErrEmptyMessage is returned by Commit when the message has no text.
 var ErrEmptyMessage = errors.New("gitcli: empty commit message")
 
+// Fetch downloads new commits and tags and prunes deleted remote-tracking
+// refs.
+func (r *Repo) Fetch(ctx context.Context) error {
+	_, err := r.run(ctx, "", "fetch", "--prune")
+
+	return err
+}
+
 // Stage adds paths to the index. Deleted paths are staged as deletions.
 func (r *Repo) Stage(ctx context.Context, paths ...string) error {
 	_, err := r.run(ctx, "", append([]string{"add", "-A", "--"}, paths...)...)

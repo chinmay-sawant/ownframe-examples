@@ -1,0 +1,87 @@
+package ui
+
+import "html/template"
+
+// View is the template data for one frame. Rows, sidebar items, and detail
+// lines are already windowed to the visible panes.
+type View struct {
+	Dark        bool
+	Width       int
+	Height      int
+	Toolbar     Rect
+	Sidebar     Rect
+	History     Rect
+	Detail      Rect
+	Status      Rect
+	RepoName    string
+	Branch      string
+	Buttons     []Button
+	SideItems   []SideItem
+	Rows        []RowView
+	DetailLines []DetailLine
+	StatusText  string
+	StatusError bool
+}
+
+// Button is one toolbar action.
+type Button struct {
+	ID     string
+	Action template.URL
+	Text   string
+	Label  string
+}
+
+// SideItem is one visible sidebar row.
+type SideItem struct {
+	Top   int
+	H     int
+	Class string
+	Text  string
+}
+
+// RowView is one visible commit row.
+type RowView struct {
+	Hash    string
+	Class   string
+	Action  template.URL
+	Top     int
+	H       int
+	GraphW  int
+	DotX    int
+	DotY    int
+	Color   int
+	Merge   bool
+	Segs    []GraphSeg
+	Badges  []BadgeView
+	Subject string
+	Author  string
+	Short   string
+	When    string
+}
+
+// GraphSeg is one graph line inside a row, in row-local pixels.
+type GraphSeg struct {
+	X1    int
+	Y1    int
+	X2    int
+	Y2    int
+	Color int
+}
+
+// BadgeView is one ref badge beside a commit subject.
+type BadgeView struct {
+	Class string
+	Text  string
+}
+
+// DetailLine is one visible line of the detail pane.
+type DetailLine struct {
+	Top   int
+	H     int
+	Class string
+	Text  string
+}
+
+// act builds a data-action token from a computed string. The inputs are
+// internal constants or git hashes, never user markup.
+func act(s string) template.URL { return template.URL(s) } //nolint:gosec // reason: action strings are internal constants or git hashes, never user HTML

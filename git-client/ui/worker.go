@@ -1,0 +1,315 @@
+package ui
+
+import (
+	"context"
+	"sync"
+	"time"
+
+	"github.com/chinmay-sawant/ownframe-examples/git-client/gitcli"
+)
+
+const (
+	logPageSize   = 200
+	pageLoadAhead = 3
+	uiQueueCap    = 32
+)
+
+// jobKind is one worker request.
+type jobKind uint8
+
+const (
+	jobLoad jobKind = iota
+	jobFetch
+	jobPage
+	jobDetail
+)
+
+// job is one request for the git worker.
+type job struct {
+	kind jobKind
+	gen  uint64
+	rev  string
+	skip int
+}
+
+// result is one answer from the git worker.
+type result struct {
+	kind     jobKind
+	gen      uint64
+	hash     string
+	cmd      string
+	ms       int64
+	status   gitcli.Status
+	commits  []gitcli.Commit
+	branches []gitcli.Branch
+	detail   gitcli.Detail
+	err      error
+}
+
+// worker runs git calls off the UI loop. One job runs at a time and answers
+// arrive on out for the page loop to apply.
+type worker struct {
+	repo *gitcli.Repo
+
+	mu           sync.Mutex
+	queue        []job
+	busy         bool
+	closed       bool
+	cancelDetail context.CancelFunc
+
+	wake chan struct{}
+	stop chan struct{}
+	done chan struct{}
+	out  chan result
+}
+
+func newWorker(ctx context.Context, repo *gitcli.Repo) *worker {
+	w := &worker{
+		repo: repo,
+		wake: make(chan struct{}, 1),
+		stop: make(chan struct{}),
+		done: make(chan struct{}),
+		out:  make(chan result, uiQueueCap),
+	}
+
+	go w.run(ctx)
+
+	return w
+}
+
+// post queues a job and drops superseded queued work. It never blocks.
+func (w *worker) post(j job) bool {
+	w.mu.Lock()
+	if w.closed {
+		w.mu.Unlock()
+
+		return false
+	}
+
+	switch j.kind {
+	case jobDetail:
+		if w.cancelDetail != nil {
+			w.cancelDetail()
+		}
+
+		kept := make([]job, 0, len(w.queue)+1)
+		for _, q := range w.queue {
+			if q.kind != jobDetail {
+				kept = append(kept, q)
+			}
+		}
+
+		kept = append(kept, j)
+		w.queue = kept
+	case jobLoad, jobFetch:
+		kept := make([]job, 0, len(w.queue)+1)
+		for _, q := range w.queue {
+			if q.kind != jobLoad && q.kind != jobFetch && q.kind != jobPage {
+				kept = append(kept, q)
+			}
+		}
+
+		kept = append(kept, j)
+		w.queue = kept
+	default:
+		w.queue = append(w.queue, j)
+	}
+
+	w.mu.Unlock()
+
+	select {
+	case w.wake <- struct{}{}:
+	default:
+	}
+
+	return true
+}
+
+// idle reports that no job is queued or running.
+func (w *worker) idle() bool {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+
+	return len(w.queue) == 0 && !w.busy
+}
+
+// close stops the worker and reports whether it joined within budget.
+func (w *worker) close(budget time.Duration) bool {
+	w.mu.Lock()
+	if w.closed {
+		w.mu.Unlock()
+
+		return true
+	}
+
+	w.closed = true
+	w.mu.Unlock()
+	close(w.stop)
+
+	select {
+	case <-w.done:
+		return true
+	case <-time.After(budget):
+		return false
+	}
+}
+
+// run executes queued jobs one at a time.
+func (w *worker) run(ctx context.Context) {
+	defer close(w.done)
+
+	for {
+		select {
+		case <-w.stop:
+			return
+		case <-w.wake:
+		}
+
+		for {
+			j, ok := w.pop()
+			if !ok {
+				break
+			}
+
+			jobCtx := ctx
+			var cancel context.CancelFunc
+			if j.kind == jobDetail {
+				jobCtx, cancel = context.WithCancel(ctx)
+				w.mu.Lock()
+				w.cancelDetail = cancel
+				w.mu.Unlock()
+			}
+
+			w.emit(w.exec(jobCtx, j))
+
+			if cancel != nil {
+				cancel()
+				w.mu.Lock()
+				w.cancelDetail = nil
+				w.mu.Unlock()
+			}
+
+			w.mu.Lock()
+			w.busy = false
+			w.mu.Unlock()
+		}
+	}
+}
+
+// pop takes the next job and marks the worker busy.
+func (w *worker) pop() (job, bool) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+
+	if len(w.queue) == 0 {
+		return job{}, false
+	}
+
+	j := w.queue[0]
+	w.queue = w.queue[1:]
+	w.busy = true
+
+	return j, true
+}
+
+// emit sends one answer unless the worker is stopping.
+func (w *worker) emit(r result) {
+	select {
+	case w.out <- r:
+	case <-w.stop:
+	}
+}
+
+// exec performs one worker request with ctx.
+func (w *worker) exec(ctx context.Context, j job) result {
+	switch j.kind {
+	case jobLoad, jobFetch:
+		return w.load(ctx, j)
+	case jobPage:
+		return w.page(ctx, j)
+	case jobDetail:
+		return w.show(ctx, j)
+	default:
+		return result{kind: j.kind}
+	}
+}
+
+// load reads status, the first history page, and branches.
+func (w *worker) load(ctx context.Context, j job) result {
+	start := time.Now()
+
+	if j.kind == jobFetch {
+		if err := w.repo.Fetch(ctx); err != nil {
+			return result{kind: j.kind, gen: j.gen, cmd: "git fetch", ms: millisSince(start), err: err}
+		}
+	}
+
+	st, err := w.repo.Status(ctx)
+	if err != nil {
+		return result{kind: j.kind, gen: j.gen, cmd: "git status", ms: millisSince(start), err: err}
+	}
+
+	commits, err := w.repo.Log(ctx, gitcli.LogOptions{Max: logPageSize})
+	if err != nil {
+		return result{kind: j.kind, gen: j.gen, cmd: "git log", ms: millisSince(start), err: err}
+	}
+
+	branches, err := w.repo.Branches(ctx)
+	if err != nil {
+		return result{kind: j.kind, gen: j.gen, cmd: "git for-each-ref", ms: millisSince(start), err: err}
+	}
+
+	cmd := "refresh"
+	if j.kind == jobFetch {
+		cmd = "git fetch"
+	}
+
+	return result{
+		kind:     j.kind,
+		gen:      j.gen,
+		cmd:      cmd,
+		ms:       millisSince(start),
+		status:   st,
+		commits:  commits,
+		branches: branches,
+	}
+}
+
+// page reads the next history page.
+func (w *worker) page(ctx context.Context, j job) result {
+	start := time.Now()
+
+	commits, err := w.repo.Log(ctx, gitcli.LogOptions{Max: logPageSize, Skip: j.skip})
+
+	return result{
+		kind:    j.kind,
+		gen:     j.gen,
+		cmd:     "git log",
+		ms:      millisSince(start),
+		commits: commits,
+		err:     err,
+	}
+}
+
+// show reads one commit's full detail.
+func (w *worker) show(ctx context.Context, j job) result {
+	start := time.Now()
+
+	detail, err := w.repo.Show(ctx, j.rev)
+	if err != nil && ctx.Err() != nil {
+		err = ctx.Err()
+	}
+
+	return result{
+		kind:   j.kind,
+		hash:   j.rev,
+		cmd:    "git show",
+		ms:     millisSince(start),
+		detail: detail,
+		err:    err,
+	}
+}
+
+func millisSince(start time.Time) int64 {
+	return time.Since(start).Milliseconds()
+}

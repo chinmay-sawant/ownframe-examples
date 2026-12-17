@@ -1,0 +1,211 @@
+// Package ui is the git client window. It renders one fixed, window-sized
+// page with toolbar, sidebar, windowed commit list, windowed detail pane, and
+// status bar. Git calls run on a worker goroutine; results are applied on the
+// page loop.
+package ui
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"time"
+
+	"github.com/chinmay-sawant/ownframe"
+	"github.com/chinmay-sawant/ownframe-examples/git-client/gitcli"
+	"github.com/chinmay-sawant/ownframe-examples/git-client/graph"
+)
+
+// shutdownBudget is how long Close waits for the worker to join.
+const shutdownBudget = 2 * time.Second
+
+// Options configures a new screen.
+type Options struct {
+	// Repo is the repository the window shows.
+	Repo *gitcli.Repo
+	// Title is the window title. Empty means "Git Client".
+	Title string
+	// Width and Height are the initial frame size in CSS pixels.
+	Width  int
+	Height int
+	// Theme is "light" or "dark". Empty reads the stored choice.
+	Theme string
+	// DataDir holds the theme preference file. Empty uses the user config dir.
+	DataDir string
+}
+
+// App is one git client screen.
+type App struct {
+	page      *ownframe.Page
+	repo      *gitcli.Repo
+	opts      Options
+	work      *worker
+	cancel    context.CancelFunc
+	prefsPath string
+
+	commits   []gitcli.Commit
+	graphRows []graph.Row
+	branches  []gitcli.Branch
+	status    gitcli.Status
+	selIdx    int
+
+	detail     *gitcli.Detail
+	detailHash string
+
+	listScroll   int
+	sideScroll   int
+	detailScroll int
+	loadGen      uint64
+	loading      bool
+	loadingMore  bool
+	noMore       bool
+
+	dark      bool
+	ctrl      bool
+	lastCmd   string
+	lastMs    int64
+	statusErr string
+
+	view   View
+	viewW  int
+	viewH  int
+	now    func() time.Time
+	closed bool
+}
+
+// New builds the screen, installs handlers and the tick, draws once, and
+// starts loading the repository on the worker.
+func New(ctx context.Context, opts Options) (*App, error) {
+	if opts.Repo == nil {
+		return nil, errors.New("ui: nil repository")
+	}
+
+	if opts.Theme != "" && opts.Theme != themeLightName && opts.Theme != themeDarkName {
+		return nil, fmt.Errorf("ui: unknown theme %q", opts.Theme)
+	}
+
+	title := opts.Title
+	if title == "" {
+		title = "Git Client"
+	}
+
+	width, height := opts.Width, opts.Height
+	if width <= 0 {
+		width = DefaultWidth
+	}
+
+	if height <= 0 {
+		height = DefaultHeight
+	}
+
+	prefsPath := themePath(opts.DataDir)
+	dark := false
+
+	switch opts.Theme {
+	case themeDarkName:
+		dark = true
+	case "":
+		if stored, ok := readTheme(prefsPath); ok && stored == themeDarkName {
+			dark = true
+		}
+	}
+
+	sheet := lightTheme
+	if dark {
+		sheet = darkTheme
+	}
+
+	p, err := ownframe.New(ownframe.Config{
+		Title:       title,
+		HTML:        pageHTML,
+		Theme:       sheet,
+		Width:       width,
+		Height:      height,
+		MinWidth:    MinWidth,
+		MinHeight:   MinHeight,
+		Scrollbar:   ownframe.ScrollbarHidden,
+		CullWindow:  true,
+		RetainState: true,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	workCtx, cancel := context.WithCancel(ctx)
+	a := &App{
+		page:      p,
+		repo:      opts.Repo,
+		opts:      opts,
+		cancel:    cancel,
+		prefsPath: prefsPath,
+		dark:      dark,
+		selIdx:    -1,
+		now:       time.Now,
+	}
+	a.work = newWorker(workCtx, opts.Repo)
+	p.Handle(a.handlers())
+	p.SetTick(a.tick)
+	p.Scroll().SetAllowScroll(false)
+
+	if err := a.Redraw(ctx); err != nil {
+		_ = a.Close()
+
+		return nil, err
+	}
+
+	a.startLoad(jobLoad)
+
+	return a, nil
+}
+
+// Page returns the ownframe page Run displays.
+func (a *App) Page() *ownframe.Page { return a.page }
+
+// View returns the last built template data.
+func (a *App) View() View { return a.view }
+
+// refresh rebuilds the template data from the current state and frame size.
+func (a *App) refresh() {
+	a.view = a.buildView()
+}
+
+// Redraw rebuilds the view and draws the page.
+func (a *App) Redraw(ctx context.Context) error {
+	a.refresh()
+	a.page.SetData(&a.view)
+
+	return a.page.Redraw(ctx)
+}
+
+// Close stops the worker and cancels in-flight git calls. It is safe to call
+// twice.
+func (a *App) Close() error {
+	if a.closed {
+		return nil
+	}
+
+	a.closed = true
+	a.cancel()
+	a.work.close(shutdownBudget)
+
+	return nil
+}
+
+// selectedHash returns the hash of the selected commit, or "".
+func (a *App) selectedHash() string {
+	if a.selIdx < 0 || a.selIdx >= len(a.commits) {
+		return ""
+	}
+
+	return a.commits[a.selIdx].Hash
+}
+
+// indexByHash finds a commit in the loaded history.
+func (a *App) indexByHash(hash string) int {
+	for i, c := range a.commits {
+		if c.Hash == hash {
+			return i
+		}
+	}
+
+	return -1
+}
