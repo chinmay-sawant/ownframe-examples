@@ -23,6 +23,9 @@ const (
 	RowOverscan = 2
 	WheelStep   = 48
 
+	DiffCodeLeft = 72
+	DiffRightPad = 8
+
 	LanePitch     = 16
 	MaxGraphLanes = 12
 	paletteSize   = 8

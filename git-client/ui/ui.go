@@ -48,8 +48,11 @@ type App struct {
 	status    gitcli.Status
 	selIdx    int
 
-	detail     *gitcli.Detail
-	detailHash string
+	detail        *gitcli.Detail
+	detailHash    string
+	detailDiffs   []gitcli.FileDiff
+	detailFile    int
+	detailScrollX int
 
 	listScroll   int
 	sideScroll   int
@@ -132,14 +135,15 @@ func New(ctx context.Context, opts Options) (*App, error) {
 
 	workCtx, cancel := context.WithCancel(ctx)
 	a := &App{
-		page:      p,
-		repo:      opts.Repo,
-		opts:      opts,
-		cancel:    cancel,
-		prefsPath: prefsPath,
-		dark:      dark,
-		selIdx:    -1,
-		now:       time.Now,
+		page:       p,
+		repo:       opts.Repo,
+		opts:       opts,
+		cancel:     cancel,
+		prefsPath:  prefsPath,
+		dark:       dark,
+		selIdx:     -1,
+		detailFile: -1,
+		now:        time.Now,
 	}
 	a.work = newWorker(workCtx, opts.Repo)
 	p.Handle(a.handlers())

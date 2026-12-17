@@ -3,7 +3,6 @@ package ui
 import (
 	"fmt"
 	"path/filepath"
-	"strings"
 
 	"github.com/chinmay-sawant/ownframe-examples/git-client/gitcli"
 	"github.com/chinmay-sawant/ownframe-examples/git-client/graph"
@@ -26,12 +25,6 @@ type sideEntry struct {
 	Class string
 }
 
-// detailEntry is one detail pane line before windowing.
-type detailEntry struct {
-	Text  string
-	Class string
-}
-
 // buildView fills a View from the app state and the current frame size.
 func (a *App) buildView() View {
 	w, h := a.page.Size()
@@ -43,6 +36,13 @@ func (a *App) buildView() View {
 	a.listScroll = clampScroll(a.listScroll, len(a.commits)*CommitRowH, lay.History.H)
 	a.sideScroll = clampScroll(a.sideScroll, len(entries)*SideRowH, lay.Sidebar.H)
 	a.detailScroll = clampScroll(a.detailScroll, len(lines)*DetailRowH, lay.Detail.H)
+
+	if a.detailFile < 0 {
+		a.detailScrollX = 0
+	} else {
+		maxX := a.diffMaxX(lay.Detail.W)
+		a.detailScrollX = clampScroll(a.detailScrollX, maxX+lay.Detail.W, lay.Detail.W)
+	}
 
 	v := View{
 		Dark:        a.dark,
@@ -58,7 +58,7 @@ func (a *App) buildView() View {
 		Buttons:     a.buildButtons(),
 		SideItems:   buildSideItems(entries, lay, a.sideScroll),
 		Rows:        a.buildRows(lay),
-		DetailLines: buildDetailLines(lines, lay, a.detailScroll),
+		DetailLines: buildDetailLines(lines, lay, a.detailScroll, a.detailScrollX),
 		StatusText:  a.statusText(),
 		StatusError: a.statusErr != "",
 	}
@@ -341,72 +341,6 @@ func refBadges(refs []gitcli.Ref) []BadgeView {
 		}
 
 		out = append(out, BadgeView{Class: class, Text: ref.Name})
-	}
-
-	return out
-}
-
-// detailLines returns the full detail pane text for the selected commit.
-func (a *App) detailLines() []detailEntry {
-	if len(a.commits) == 0 {
-		return []detailEntry{{Text: "No commits yet", Class: "muted"}}
-	}
-
-	idx := a.selIdx
-	if idx < 0 || idx >= len(a.commits) {
-		idx = 0
-	}
-
-	c := a.commits[idx]
-	if a.detail != nil && a.detailHash == c.Hash {
-		d := a.detail
-		entries := []detailEntry{
-			{Text: d.Subject, Class: "title"},
-			{Text: "author: " + d.Author + " <" + d.Email + ">", Class: "muted"},
-			{Text: "committer: " + d.Committer, Class: "muted"},
-			{Text: "date: " + formatDate(d.Committed), Class: "muted"},
-			{Text: "hash: " + d.Hash, Class: "mono"},
-			{Text: " ", Class: ""},
-		}
-
-		lines := strings.Split(d.Message, "\n")
-		if len(lines) > 0 && lines[0] == d.Subject {
-			lines = lines[1:]
-		}
-
-		for _, line := range lines {
-			if line == "" {
-				line = " "
-			}
-
-			entries = append(entries, detailEntry{Text: line})
-		}
-
-		return entries
-	}
-
-	return []detailEntry{
-		{Text: c.Subject, Class: "title"},
-		{Text: "author: " + c.Author, Class: "muted"},
-		{Text: "date: " + formatDate(c.When), Class: "muted"},
-		{Text: "hash: " + c.Hash, Class: "mono"},
-		{Text: " ", Class: ""},
-		{Text: "Press Enter to open commit", Class: "muted"},
-	}
-}
-
-// buildDetailLines windows the detail pane lines.
-func buildDetailLines(entries []detailEntry, lay paneLayout, offset int) []DetailLine {
-	start, end := rowWindow(offset, lay.Detail.H, DetailRowH, len(entries), RowOverscan)
-	out := make([]DetailLine, 0, end-start)
-
-	for i := start; i < end; i++ {
-		out = append(out, DetailLine{
-			Top:   i*DetailRowH - offset,
-			H:     DetailRowH,
-			Class: entries[i].Class,
-			Text:  entries[i].Text,
-		})
 	}
 
 	return out

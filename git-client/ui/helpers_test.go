@@ -6,6 +6,7 @@ import (
 	"image/png"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -52,6 +53,20 @@ func g(t *testing.T, r *gitcli.Repo, args ...string) string {
 	}
 
 	return string(out)
+}
+
+// writeFile creates or replaces a file inside the repository.
+func writeFile(t *testing.T, r *gitcli.Repo, name, content string) {
+	t.Helper()
+
+	path := filepath.Join(r.Dir, name)
+	if err := os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
 }
 
 // commitAt records an empty commit with a fixed author date.

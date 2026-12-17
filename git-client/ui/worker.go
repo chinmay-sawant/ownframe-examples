@@ -43,6 +43,7 @@ type result struct {
 	commits  []gitcli.Commit
 	branches []gitcli.Branch
 	detail   gitcli.Detail
+	diffs    []gitcli.FileDiff
 	err      error
 }
 
@@ -291,11 +292,20 @@ func (w *worker) page(ctx context.Context, j job) result {
 	}
 }
 
-// show reads one commit's full detail.
+// show reads one commit's full detail and changed files.
 func (w *worker) show(ctx context.Context, j job) result {
 	start := time.Now()
 
 	detail, err := w.repo.Show(ctx, j.rev)
+	if err != nil {
+		if ctx.Err() != nil {
+			err = ctx.Err()
+		}
+
+		return result{kind: j.kind, hash: j.rev, cmd: "git show", ms: millisSince(start), err: err}
+	}
+
+	diffs, err := w.repo.Diff(ctx, gitcli.DiffOptions{Commit: j.rev})
 	if err != nil && ctx.Err() != nil {
 		err = ctx.Err()
 	}
@@ -306,6 +316,7 @@ func (w *worker) show(ctx context.Context, j job) result {
 		cmd:    "git show",
 		ms:     millisSince(start),
 		detail: detail,
+		diffs:  diffs,
 		err:    err,
 	}
 }

@@ -72,6 +72,9 @@ func (a *App) applyLoad(r result) bool {
 	oldHash := a.selectedHash()
 	oldDetail := a.detail
 	oldDetailHash := a.detailHash
+	oldDiffs := a.detailDiffs
+	oldFile := a.detailFile
+	oldScrollX := a.detailScrollX
 
 	a.statusErr = ""
 	a.status = r.status
@@ -92,9 +95,15 @@ func (a *App) applyLoad(r result) bool {
 
 	a.detail = nil
 	a.detailHash = ""
+	a.detailDiffs = nil
+	a.detailFile = -1
+	a.detailScrollX = 0
 	if oldDetail != nil && oldDetailHash != "" && a.selectedHash() == oldDetailHash {
 		a.detail = oldDetail
 		a.detailHash = oldDetailHash
+		a.detailDiffs = oldDiffs
+		a.detailFile = oldFile
+		a.detailScrollX = oldScrollX
 	} else {
 		a.detailScroll = 0
 	}
@@ -147,7 +156,10 @@ func (a *App) applyDetail(r result) bool {
 
 	a.detail = &r.detail
 	a.detailHash = r.hash
+	a.detailDiffs = r.diffs
+	a.detailFile = -1
 	a.detailScroll = 0
+	a.detailScrollX = 0
 	a.statusErr = ""
 
 	return true

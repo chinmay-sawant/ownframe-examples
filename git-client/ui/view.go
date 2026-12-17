@@ -74,12 +74,35 @@ type BadgeView struct {
 	Text  string
 }
 
-// DetailLine is one visible line of the detail pane.
+// DetailLine is one visible row of the detail pane. Plain text rows use Text;
+// file rows use Status and the stat fields; diff rows use OldNo, NewNo, Sign,
+// Parts, and CodeX.
 type DetailLine struct {
-	Top   int
-	H     int
-	Class string
-	Text  string
+	Top     int
+	H       int
+	ID      string
+	Action  template.URL
+	Class   string
+	Text    string
+	File    bool
+	Status  string
+	StClass string
+	Added   int
+	Removed int
+	AddW    int
+	DelW    int
+	Diff    bool
+	OldNo   string
+	NewNo   string
+	Sign    string
+	Parts   []DiffPart
+	CodeX   int
+}
+
+// DiffPart is one run of a diff line. Highlight marks a word-level change.
+type DiffPart struct {
+	Text      string
+	Highlight bool
 }
 
 // act builds a data-action token from a computed string. The inputs are

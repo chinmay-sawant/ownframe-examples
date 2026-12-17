@@ -2,6 +2,7 @@ package ui
 
 import (
 	"context"
+	"strconv"
 	"strings"
 
 	"github.com/chinmay-sawant/ownframe"
@@ -17,6 +18,15 @@ func (a *App) onClick(_ context.Context, box ownframe.Box) error {
 		return nil
 	}
 
+	if rest, ok := strings.CutPrefix(box.Action, "file:"); ok {
+		if idx, err := strconv.Atoi(rest); err == nil {
+			a.openFile(idx)
+			a.refresh()
+		}
+
+		return nil
+	}
+
 	switch box.Action {
 	case "theme":
 		a.toggleTheme()
@@ -24,6 +34,8 @@ func (a *App) onClick(_ context.Context, box ownframe.Box) error {
 		a.startLoad(jobLoad)
 	case "fetch":
 		a.startLoad(jobFetch)
+	case "detail-back":
+		a.closeDiff()
 	default:
 		return nil
 	}
@@ -52,23 +64,60 @@ func (a *App) openCommit(hash string) {
 
 	a.selIdx = idx
 	if a.detailHash != hash {
-		a.detail = nil
-		a.detailHash = ""
-		a.detailScroll = 0
+		a.resetDetail()
 	}
 
 	a.ensureVisible()
 	a.work.post(job{kind: jobDetail, rev: hash})
 }
 
-// openSelected asks the worker for the selected commit's full detail.
+// openSelected asks the worker for the selected commit's full detail, or
+// returns to its changed-file list when the detail is already open.
 func (a *App) openSelected() {
 	hash := a.selectedHash()
 	if hash == "" {
 		return
 	}
 
+	if a.detail != nil && a.detailHash == hash {
+		a.closeDiff()
+
+		return
+	}
+
 	a.work.post(job{kind: jobDetail, rev: hash})
+}
+
+// resetDetail clears loaded commit detail, diffs, and scroll state.
+func (a *App) resetDetail() {
+	a.detail = nil
+	a.detailHash = ""
+	a.detailDiffs = nil
+	a.detailFile = -1
+	a.detailScroll = 0
+	a.detailScrollX = 0
+}
+
+// openFile opens one changed file's diff in the detail pane.
+func (a *App) openFile(idx int) {
+	if a.detail == nil || a.detailHash != a.selectedHash() || idx < 0 || idx >= len(a.detailDiffs) {
+		return
+	}
+
+	a.detailFile = idx
+	a.detailScroll = 0
+	a.detailScrollX = 0
+}
+
+// closeDiff returns from a file diff to the commit's changed-file list.
+func (a *App) closeDiff() {
+	if a.detailFile < 0 {
+		return
+	}
+
+	a.detailFile = -1
+	a.detailScroll = 0
+	a.detailScrollX = 0
 }
 
 // onKeyDown maps j/k to history movement, Enter to opening the selected commit,
@@ -90,6 +139,14 @@ func (a *App) onKeyDown(ctx context.Context, key string) error {
 	}
 
 	switch key {
+	case "escape":
+		if a.detailFile >= 0 {
+			a.closeDiff()
+
+			return a.Redraw(ctx)
+		}
+
+		return nil
 	case "j", "arrowdown":
 		return a.moveSelection(ctx, 1)
 	case "k", "arrowup":
@@ -133,9 +190,7 @@ func (a *App) moveSelection(ctx context.Context, delta int) error {
 	}
 
 	a.selIdx = next
-	a.detail = nil
-	a.detailHash = ""
-	a.detailScroll = 0
+	a.resetDetail()
 	a.ensureVisible()
 
 	return a.Redraw(ctx)
@@ -180,48 +235,65 @@ func (a *App) maybeLoadMore(lay paneLayout) {
 }
 
 // onWheel scrolls the pane under the pointer. Positive dy rolls up toward the
-// start of the pane.
-func (a *App) onWheel(ctx context.Context, x, y, _ float64, dy float64) (bool, error) {
-	if dy == 0 {
+// start of the pane; dx scrolls an open diff sideways.
+func (a *App) onWheel(ctx context.Context, x, y, dx, dy float64) (bool, error) {
+	if dx == 0 && dy == 0 {
 		return false, nil
 	}
 
 	w, h := a.page.Size()
 	lay := layoutFor(w, h)
-	step := int(-dy * WheelStep)
-	if step == 0 {
-		if dy > 0 {
-			step = -1
-		} else {
-			step = 1
+	changed := false
+
+	if dx != 0 && pointIn(lay.Detail, x, y) && a.detailFile >= 0 {
+		stepX := int(-dx * WheelStep)
+		if stepX == 0 {
+			if dx > 0 {
+				stepX = -1
+			} else {
+				stepX = 1
+			}
+		}
+
+		maxX := a.diffMaxX(lay.Detail.W)
+		before := a.detailScrollX
+		a.detailScrollX = clampScroll(a.detailScrollX+stepX, maxX+lay.Detail.W, lay.Detail.W)
+		if a.detailScrollX != before {
+			changed = true
 		}
 	}
 
-	switch {
-	case pointIn(lay.Sidebar, x, y):
-		before := a.sideScroll
-		contentH := (len(a.branches) + sideGroupCount) * SideRowH
-		a.sideScroll = clampScroll(a.sideScroll+step, contentH, lay.Sidebar.H)
-		if a.sideScroll == before {
-			return false, nil
-		}
-	case pointIn(lay.History, x, y):
-		before := a.listScroll
-		contentH := len(a.commits) * CommitRowH
-		a.listScroll = clampScroll(a.listScroll+step, contentH, lay.History.H)
-		if a.listScroll == before {
-			return false, nil
+	if dy != 0 {
+		step := int(-dy * WheelStep)
+		if step == 0 {
+			if dy > 0 {
+				step = -1
+			} else {
+				step = 1
+			}
 		}
 
-		a.maybeLoadMore(lay)
-	case pointIn(lay.Detail, x, y):
-		before := a.detailScroll
-		contentH := len(a.detailLines()) * DetailRowH
-		a.detailScroll = clampScroll(a.detailScroll+step, contentH, lay.Detail.H)
-		if a.detailScroll == before {
-			return false, nil
+		switch {
+		case pointIn(lay.Sidebar, x, y):
+			contentH := (len(a.branches) + sideGroupCount) * SideRowH
+			before := a.sideScroll
+			a.sideScroll = clampScroll(a.sideScroll+step, contentH, lay.Sidebar.H)
+			changed = changed || a.sideScroll != before
+		case pointIn(lay.History, x, y):
+			contentH := len(a.commits) * CommitRowH
+			before := a.listScroll
+			a.listScroll = clampScroll(a.listScroll+step, contentH, lay.History.H)
+			changed = changed || a.listScroll != before
+			a.maybeLoadMore(lay)
+		case pointIn(lay.Detail, x, y):
+			contentH := len(a.detailLines()) * DetailRowH
+			before := a.detailScroll
+			a.detailScroll = clampScroll(a.detailScroll+step, contentH, lay.Detail.H)
+			changed = changed || a.detailScroll != before
 		}
-	default:
+	}
+
+	if !changed {
 		return false, nil
 	}
 

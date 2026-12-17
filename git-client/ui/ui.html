@@ -34,6 +34,32 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:sa
 .dline.title{font-weight:bold;font-size:14px}
 .dline.muted{color:var(--muted)}
 .dline.mono{font-family:monospace;color:var(--muted)}
+.dline.section{font-weight:bold}
+.dline.link{color:var(--accent)}
+.dline.diff-hunk{background:var(--hunk-bg);color:var(--muted);font-family:monospace;font-size:12px}
+.dline.diff-meta{color:var(--muted);font-family:monospace;font-size:12px}
+.dline.diff-line{padding:0;white-space:pre}
+.diff-line .no{position:absolute;top:0;width:28px;height:20px;line-height:20px;text-align:right;color:var(--muted);font-family:monospace;font-size:11px}
+.diff-line .no-old{left:0}
+.diff-line .no-new{left:28px}
+.diff-line .sign{position:absolute;left:56px;top:0;width:14px;height:20px;line-height:20px;text-align:center;font-family:monospace}
+.diff-line .dcode{position:absolute;top:0;height:20px;line-height:20px;white-space:pre;font-family:monospace;font-size:12px}
+.diff-line.add{background:var(--add-bg);color:var(--add-fg)}
+.diff-line.del{background:var(--del-bg);color:var(--del-fg)}
+.diff-line.ctx{background:var(--panel);color:var(--fg)}
+.diff-line.add .w{background:var(--add-word)}
+.diff-line.del .w{background:var(--del-word)}
+.file-row{display:flex;align-items:center;gap:6px;padding:0 10px}
+.st{display:inline-block;width:14px;flex-shrink:0;text-align:center;font-weight:bold;font-family:monospace;color:var(--fg)}
+.st.a{color:var(--add-fg)}
+.st.d{color:var(--del-fg)}
+.st.m{color:var(--lane3)}
+.st.r{color:var(--lane4)}
+.fname{flex:1 1 0;overflow:hidden;white-space:nowrap}
+.fstat{display:flex;width:44px;height:6px;background:var(--line);flex-shrink:0;margin-left:2px}
+.fstat .sadd{display:inline-block;height:6px;background:var(--add-fg)}
+.fstat .sdel{display:inline-block;height:6px;background:var(--del-fg)}
+.fnum{flex-shrink:0;width:68px;text-align:right;color:var(--muted);font-family:monospace;font-size:11px}
 </style>
 </head>
 <body>
@@ -52,7 +78,7 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:sa
 </div>{{end}}
 </div>
 <div id="detail" class="pane detail" style="left:{{.Detail.X}}px;top:{{.Detail.Y}}px;width:{{.Detail.W}}px;height:{{.Detail.H}}px">
-{{range .DetailLines}}<div class="dline {{.Class}}" style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px">{{.Text}}</div>{{end}}
+{{range .DetailLines}}{{if .Diff}}<div class="dline {{.Class}}" style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px"><span class="no no-old">{{.OldNo}}</span><span class="no no-new">{{.NewNo}}</span><span class="sign">{{.Sign}}</span><span class="dcode" style="left:{{.CodeX}}px">{{range .Parts}}{{if .Highlight}}<b class="w">{{.Text}}</b>{{else}}{{.Text}}{{end}}{{end}}</span></div>{{else}}<div{{if .ID}} id="{{.ID}}"{{end}} class="dline {{.Class}}"{{if .Action}} data-action="{{.Action}}"{{end}} style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px">{{if .File}}<span class="st {{.StClass}}">{{.Status}}</span><span class="fname">{{.Text}}</span><span class="fstat"><span class="sadd" style="width:{{.AddW}}px"></span><span class="sdel" style="width:{{.DelW}}px"></span></span><span class="fnum">+{{.Added}} -{{.Removed}}</span>{{else}}{{.Text}}{{end}}</div>{{end}}{{end}}
 </div>
 <div id="statusbar" class="pane status{{if .StatusError}} err{{end}}" style="left:{{.Status.X}}px;top:{{.Status.Y}}px;width:{{.Status.W}}px;height:{{.Status.H}}px"><span class="statusline">{{.StatusText}}</span></div>
 </body>

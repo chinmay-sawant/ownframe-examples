@@ -54,10 +54,10 @@ Read next: [features.md](features.md), [themes.md](themes.md),
 
 ### Phase 4: commit detail and diff
 
-- [ ] Commit detail: message, author, stats, changed files
-- [ ] Diff view with line numbers, added and removed colors, hunk headers
-- [ ] Word-level highlight inside changed lines
-- [ ] File list with a status icon per file
+- [x] Commit detail: message, author, stats, changed files
+- [x] Diff view with line numbers, added and removed colors, hunk headers
+- [x] Word-level highlight inside changed lines
+- [x] File list with a status icon per file
 
 ### Phase 5: working tree and staging
 
