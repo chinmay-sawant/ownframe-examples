@@ -78,8 +78,17 @@ func (a *App) applyResult(r result) bool {
 	case jobPoll:
 		return a.applyPoll(r)
 	case jobLoad, jobFetch, jobStage, jobUnstage, jobStageAll, jobUnstageAll,
-		jobDiscard, jobDiscardAll, jobStageHunk, jobUnstageHunk, jobDiscardHunk, jobCommit:
-		return a.applyLoad(r)
+		jobDiscard, jobDiscardAll, jobStageHunk, jobUnstageHunk, jobDiscardHunk, jobCommit,
+		jobStashApply, jobStashPop, jobStashDrop, jobCherryPick, jobRevert, jobTagCreate, jobTagDelete:
+		return a.applyMutation(r)
+	case jobStashList:
+		return a.applyStashList(r)
+	case jobBlame:
+		return a.applyBlame(r)
+	case jobCompare:
+		return a.applyCompare(r)
+	case jobPatchCopy, jobPatchSave:
+		return a.applyPatch(r)
 	case jobPage:
 		return a.applyPage(r)
 	case jobDetail:

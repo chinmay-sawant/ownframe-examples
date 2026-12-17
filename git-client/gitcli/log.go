@@ -77,6 +77,9 @@ type LogOptions struct {
 	Grep string
 	// Path keeps commits that touch this path.
 	Path string
+	// Pickaxe keeps commits that add or remove this string (`git log -S`).
+	// It is not a message search; Grep is the message filter.
+	Pickaxe string
 }
 
 const (
@@ -101,6 +104,10 @@ func (r *Repo) Log(ctx context.Context, o LogOptions) ([]Commit, error) {
 
 	if o.Grep != "" {
 		args = append(args, "--grep="+o.Grep, "-i")
+	}
+
+	if o.Pickaxe != "" {
+		args = append(args, "-S"+o.Pickaxe)
 	}
 
 	if o.Rev == "" {

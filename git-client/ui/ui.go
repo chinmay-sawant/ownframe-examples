@@ -32,6 +32,8 @@ type discardReq struct {
 	hunk      int
 	patch     string
 	all       bool
+	stashRef  string
+	tag       string
 }
 
 // Options configures a new screen.
@@ -99,6 +101,31 @@ type App struct {
 	scopeLoading bool
 	reportNote   string
 	scopeGen     uint64
+
+	showStash   bool
+	stashes     []gitcli.Stash
+	stashLoaded bool
+
+	blameOn      bool
+	blameReady   bool
+	blameLoading bool
+	blameRev     string
+	blamePath    string
+	blame        []gitcli.BlameLine
+	splitDiff    bool
+
+	histPath     string
+	pickaxe      string
+	pickaxeDraft string
+
+	compareOn      bool
+	compareLoading bool
+	compareLeft    string
+	compareRight   string
+	compare        *gitcli.Compare
+	compareFile    int
+
+	tagName string
 
 	listScroll   int
 	sideScroll   int
@@ -212,20 +239,21 @@ func New(ctx context.Context, opts Options) (*App, error) {
 
 	workCtx, cancel := context.WithCancel(ctx)
 	a := &App{
-		page:       p,
-		repo:       opts.Repo,
-		opts:       opts,
-		cancel:     cancel,
-		prefsPath:  prefsPath,
-		dark:       dark,
-		sidebarW:   sidebarW,
-		detailW:    detailW,
-		selIdx:     -1,
-		detailFile: -1,
-		now:        time.Now,
-		pollEvery:  autoPollEvery,
-		lastPoll:   time.Now(),
-		loading:    true,
+		page:        p,
+		repo:        opts.Repo,
+		opts:        opts,
+		cancel:      cancel,
+		prefsPath:   prefsPath,
+		dark:        dark,
+		sidebarW:    sidebarW,
+		detailW:     detailW,
+		selIdx:      -1,
+		detailFile:  -1,
+		compareFile: -1,
+		now:         time.Now,
+		pollEvery:   autoPollEvery,
+		lastPoll:    time.Now(),
+		loading:     true,
 	}
 	a.work = newWorker(workCtx, opts.Repo)
 	p.Handle(a.handlers())

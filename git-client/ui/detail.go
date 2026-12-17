@@ -70,10 +70,26 @@ func (a *App) computeDetailLines() []DetailLine {
 		return confirmRows(a.confirm)
 	}
 
+	if a.confirm != nil && (a.confirm.stashRef != "" || a.confirm.tag != "") {
+		return confirmRows(a.confirm)
+	}
+
+	if a.showStash {
+		return a.stashLines()
+	}
+
+	if a.compareOn {
+		return a.compareLines()
+	}
+
 	if a.wtPath != "" {
 		return a.workingTreeLines()
 	}
 
+	return a.withFilters(a.commitPaneLines())
+}
+
+func (a *App) commitPaneLines() []DetailLine {
 	if len(a.commits) == 0 {
 		if a.loading && !a.loaded {
 			return []DetailLine{
@@ -100,7 +116,22 @@ func (a *App) computeDetailLines() []DetailLine {
 		return a.diffLines(a.detailDiffs[a.detailFile])
 	}
 
-	return commitDetailLines(a.detail, a.detailDiffs)
+	return withCommitActions(commitDetailLines(a.detail, a.detailDiffs), a.detail)
+}
+
+// withCommitActions puts the commit actions above the changed-files list.
+func withCommitActions(rows []DetailLine, d *gitcli.Detail) []DetailLine {
+	for i, r := range rows {
+		if r.Class == "section" && strings.HasPrefix(r.Text, "Changed files") {
+			out := append([]DetailLine{}, rows[:i]...)
+			out = append(out, commitActions(d)...)
+			out = append(out, DetailLine{Text: " "})
+
+			return append(out, rows[i:]...)
+		}
+	}
+
+	return rows
 }
 
 // summaryDetail is the compact preview shown before a commit is opened.
@@ -258,8 +289,9 @@ func (a *App) diffLines(f gitcli.FileDiff) []DetailLine {
 		{Text: f.Path(), Class: "title"},
 		{Text: " ", Class: ""},
 		{Text: fileSummary(f), Class: "muted"},
-		{Text: " ", Class: ""},
 	}
+	rows = append(rows, a.diffToggles(f.Path())...)
+	rows = append(rows, DetailLine{Text: " ", Class: ""})
 
 	if f.Binary {
 		rows = append(rows, DetailLine{Text: "Binary file changed (size differs)", Class: "muted"})
@@ -278,7 +310,7 @@ func (a *App) diffLines(f gitcli.FileDiff) []DetailLine {
 
 	for _, h := range f.Hunks {
 		rows = append(rows, DetailLine{Text: h.Header, Class: "diff-hunk", Label: "Hunk " + h.Header})
-		rows = append(rows, hunkLineRows(h)...)
+		rows = append(rows, a.hunkRows(h, f.Path())...)
 	}
 
 	return rows

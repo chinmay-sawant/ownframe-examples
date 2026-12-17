@@ -88,42 +88,42 @@ Read next: [features.md](features.md), [themes.md](themes.md),
 
 Evidence: [screens/](screens/), findings in [ui-improvements.md](ui-improvements.md).
 
-- [ ] Diff lines scroll sideways instead of wrapping mid-token
-- [ ] Wrapped or clipped diff lines keep their line-number gutter
-- [ ] Changed-file names get the width; the stat text moves under or shrinks
-- [ ] Commit title, hash and hunk header wrap or truncate with an ellipsis, never run off the pane
-- [ ] Ref badges truncate with a tooltip; author column gets a sensible minimum
-- [ ] Sidebar file list shows the last rows fully and truncates paths from the left
-- [ ] Re-take the screenshots in dark and light and compare
-- [ ] Tests green, `gofmt` clean, one commit
+- [x] Diff lines scroll sideways instead of wrapping mid-token
+- [x] Wrapped or clipped diff lines keep their line-number gutter
+- [x] Changed-file names get the width; the stat text moves under or shrinks
+- [x] Commit title, hash and hunk header wrap or truncate with an ellipsis, never run off the pane
+- [x] Ref badges truncate with a tooltip; author column gets a sensible minimum
+- [x] Sidebar file list shows the last rows fully and truncates paths from the left
+- [x] Re-take the screenshots in dark and light and compare
+- [x] Tests green, `gofmt` clean, one commit
 
 ### Phase 9: insights polish
 
 Details in [insights.md](insights.md).
 
-- [ ] Insights lines no longer clip at the pane edge
-- [ ] Card layout with clear headings, one bar style, consistent spacing
-- [ ] Insights opens fast or shows a progress state; no blank pane while it loads
-- [ ] Tests green, `gofmt` clean, one commit
+- [x] Insights lines no longer clip at the pane edge
+- [x] Card layout with clear headings, one bar style, consistent spacing
+- [x] Insights opens fast or shows a progress state; no blank pane while it loads
+- [x] Tests green, `gofmt` clean, one commit
 
 ### Phase 10: insights report and trends
 
-- [ ] Report export: Markdown summary of the current scope, saved to a file
-- [ ] Weekly trend chart: commits and churn per week
-- [ ] Churn hotspots and bus-factor list
-- [ ] Commit size distribution and time-of-day pattern
-- [ ] Tests on temporary repositories, `gofmt` clean, one commit
+- [x] Report export: Markdown summary of the current scope, saved to a file
+- [x] Weekly trend chart: commits and churn per week
+- [x] Churn hotspots and bus-factor list
+- [x] Commit size distribution and time-of-day pattern
+- [x] Tests on temporary repositories, `gofmt` clean, one commit
 
 ### Phase 11: new git features
 
 Each item is one feature, one commit. Pick the order with the owner.
 
-- [ ] Stash manager: list, apply, pop and drop
-- [ ] Blame view beside a file diff
-- [ ] File history: log of one file, jump to a commit
-- [ ] Branch compare: commits and combined diff between two refs
-- [ ] Cherry-pick and revert from the commit detail
-- [ ] Search commits by content added or removed
-- [ ] Tag create and delete
-- [ ] Side-by-side diff mode
-- [ ] Copy a patch or save a commit as `.patch`
+- [x] Stash manager: list, apply, pop and drop
+- [x] Blame view beside a file diff
+- [x] File history: log of one file, jump to a commit
+- [x] Branch compare: commits and combined diff between two refs
+- [x] Cherry-pick and revert from the commit detail
+- [x] Search commits by content added or removed
+- [x] Tag create and delete
+- [x] Side-by-side diff mode
+- [x] Copy a patch or save a commit as `.patch`

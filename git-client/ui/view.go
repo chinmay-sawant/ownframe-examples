@@ -37,6 +37,12 @@ type View struct {
 	SubjectHint   string
 	SubjectWarn   bool
 	Amend         bool
+	Pickaxe       string
+	PickaxeOn     bool
+	ShowTag       bool
+	TagTop        int
+	TagW          int
+	TagName       string
 }
 
 // SkeletonRow is one pulsing placeholder row shown during the first load.
@@ -158,6 +164,17 @@ type DetailLine struct {
 	// when the line enters the window. pairText is the opposite line.
 	paired   bool
 	pairText string
+	// Blame is the author and short hash shown beside a diff line.
+	Blame string
+	// Split marks a side-by-side row. Left is removed or context, right is
+	// added or context. Unified rows leave Split false.
+	Split     bool
+	LeftNo    string
+	RightNo   string
+	LeftText  string
+	RightText string
+	LeftKind  string
+	RightKind string
 }
 
 // DiffPart is one run of a diff line. Highlight marks a word-level change.

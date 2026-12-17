@@ -104,6 +104,13 @@ func (a *App) buildView() View {
 		SubjectHint:   fmt.Sprintf("Subject %d/%d", subjectLen, commitSubjectLimit),
 		SubjectWarn:   subjectLen > commitSubjectLimit,
 		Amend:         a.amend,
+		Pickaxe:       a.pickaxeDraft,
+		PickaxeOn:     a.pickaxe != "",
+		TagName:       a.tagName,
+	}
+	v.ShowTag, v.TagTop, v.TagW = tagField(v.DetailLines, lay.Detail.W)
+	if a.showStash || a.compareOn || a.showInsights || a.wtPath != "" {
+		v.ShowTag = false
 	}
 
 	return v
@@ -128,6 +135,8 @@ func (a *App) buildButtons() []Button {
 	buttons := []Button{
 		{ID: "btn-fetch", Action: act("fetch"), Text: "Fetch", Label: "Fetch remote branches"},
 		{ID: "btn-refresh", Action: act("refresh"), Text: "Refresh", Label: "Refresh repository"},
+		{ID: "btn-stash", Action: act("stash"), Text: "Stash", Label: "Show stashes", Active: a.showStash},
+		{ID: "btn-compare", Action: act("compare"), Text: "Compare", Label: "Compare two branches", Active: a.compareOn},
 		{ID: "btn-insights", Action: act("insights"), Text: "Insights", Label: "Toggle code and merge insights", Active: a.showInsights},
 		{ID: "btn-theme", Action: act("theme"), Text: themeText, Label: "Toggle light and dark theme"},
 	}

@@ -230,6 +230,10 @@ func (a *App) workingTreeLines() []DetailLine {
 func confirmRows(req *discardReq) []DetailLine {
 	text := "Discard unstaged changes to " + req.path + "?"
 	switch {
+	case req.stashRef != "":
+		text = "Drop " + req.stashRef + "? This cannot be undone."
+	case req.tag != "":
+		text = "Delete tag " + req.tag + "?"
 	case req.all:
 		text = "Discard all unstaged changes? This cannot be undone."
 	case !req.file:

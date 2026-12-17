@@ -35,6 +35,18 @@ const (
 	jobDiscardHunk
 	jobCommit
 	jobScope
+	jobStashList
+	jobStashApply
+	jobStashPop
+	jobStashDrop
+	jobBlame
+	jobCompare
+	jobCherryPick
+	jobRevert
+	jobTagCreate
+	jobTagDelete
+	jobPatchCopy
+	jobPatchSave
 )
 
 // job is one request for the git worker.
@@ -53,6 +65,13 @@ type job struct {
 	base     string
 	merge    bool
 	upstream string
+	// histPath and pickaxe limit history reloads. name is a tag name.
+	// left and right are the refs for a branch compare.
+	histPath string
+	pickaxe  string
+	name     string
+	left     string
+	right    string
 }
 
 // result is one answer from the git worker.
@@ -70,6 +89,15 @@ type result struct {
 	staged    bool
 	committed bool
 	scope     gitcli.ScopeStats
+	stashes   []gitcli.Stash
+	stashOK   bool
+	blame     []gitcli.BlameLine
+	file      string
+	compare   gitcli.Compare
+	patch     string
+	saved     string
+	left      string
+	right     string
 	err       error
 }
 
@@ -169,6 +197,16 @@ func (w *worker) post(j job) bool {
 		kept := make([]job, 0, len(w.queue)+1)
 		for _, q := range w.queue {
 			if q.kind != jobScope {
+				kept = append(kept, q)
+			}
+		}
+
+		kept = append(kept, j)
+		w.queue = kept
+	case jobStashList, jobBlame, jobCompare, jobPatchCopy, jobPatchSave:
+		kept := make([]job, 0, len(w.queue)+1)
+		for _, q := range w.queue {
+			if q.kind != j.kind {
 				kept = append(kept, q)
 			}
 		}
@@ -311,8 +349,18 @@ func (w *worker) exec(ctx context.Context, j job) result {
 		return w.wtDetail(ctx, j)
 	case jobScope:
 		return w.scope(ctx, j)
+	case jobStashList:
+		return w.stashList(ctx, j)
+	case jobBlame:
+		return w.blame(ctx, j)
+	case jobCompare:
+		return w.compareJob(ctx, j)
+	case jobPatchCopy, jobPatchSave:
+		return w.patch(ctx, j)
 	case jobStage, jobUnstage, jobStageAll, jobUnstageAll, jobDiscard, jobDiscardAll,
-		jobStageHunk, jobUnstageHunk, jobDiscardHunk, jobCommit:
+		jobStageHunk, jobUnstageHunk, jobDiscardHunk, jobCommit,
+		jobStashApply, jobStashPop, jobStashDrop, jobCherryPick, jobRevert,
+		jobTagCreate, jobTagDelete:
 		return w.mutate(ctx, j)
 	default:
 		return result{kind: j.kind}
@@ -351,29 +399,39 @@ func (w *worker) load(ctx context.Context, j job) result {
 		cmd = "git fetch"
 	}
 
-	return w.snapshot(ctx, j.kind, j.gen, cmd, start)
+	return w.snapshot(ctx, j, cmd, start)
+}
+
+// logOpts is the history query for one load or page job.
+func logOpts(j job) gitcli.LogOptions {
+	return gitcli.LogOptions{
+		Max:     logPageSize,
+		Skip:    j.skip,
+		Path:    j.histPath,
+		Pickaxe: j.pickaxe,
+	}
 }
 
 // snapshot reads status, the first history page, and branches.
-func (w *worker) snapshot(ctx context.Context, kind jobKind, gen uint64, cmd string, start time.Time) result {
+func (w *worker) snapshot(ctx context.Context, j job, cmd string, start time.Time) result {
 	st, err := w.repo.Status(ctx)
 	if err != nil {
-		return result{kind: kind, gen: gen, cmd: "git status", ms: millisSince(start), err: err}
+		return result{kind: j.kind, gen: j.gen, cmd: "git status", ms: millisSince(start), err: err}
 	}
 
-	commits, err := w.repo.Log(ctx, gitcli.LogOptions{Max: logPageSize})
+	commits, err := w.repo.Log(ctx, logOpts(j))
 	if err != nil {
-		return result{kind: kind, gen: gen, cmd: "git log", ms: millisSince(start), err: err}
+		return result{kind: j.kind, gen: j.gen, cmd: "git log", ms: millisSince(start), err: err}
 	}
 
 	branches, err := w.repo.Branches(ctx)
 	if err != nil {
-		return result{kind: kind, gen: gen, cmd: "git for-each-ref", ms: millisSince(start), err: err}
+		return result{kind: j.kind, gen: j.gen, cmd: "git for-each-ref", ms: millisSince(start), err: err}
 	}
 
 	return result{
-		kind:     kind,
-		gen:      gen,
+		kind:     j.kind,
+		gen:      j.gen,
 		cmd:      cmd,
 		ms:       millisSince(start),
 		status:   st,
@@ -422,15 +480,50 @@ func (w *worker) mutate(ctx context.Context, j job) result {
 	case jobCommit:
 		cmd = "git commit"
 		err = w.repo.Commit(ctx, j.message, j.amend)
+	case jobStashApply:
+		cmd = "git stash apply"
+		err = w.repo.StashApply(ctx, j.rev)
+	case jobStashPop:
+		cmd = "git stash pop"
+		err = w.repo.StashPop(ctx, j.rev)
+	case jobStashDrop:
+		cmd = "git stash drop"
+		err = w.repo.StashDrop(ctx, j.rev)
+	case jobCherryPick:
+		cmd = "git cherry-pick"
+		err = w.repo.CherryPick(ctx, j.rev)
+	case jobRevert:
+		cmd = "git revert"
+		err = w.repo.Revert(ctx, j.rev)
+	case jobTagCreate:
+		cmd = "git tag"
+		err = w.repo.CreateTag(ctx, j.name, j.rev)
+	case jobTagDelete:
+		cmd = "git tag"
+		err = w.repo.DeleteTag(ctx, j.name)
 	}
 
 	if err != nil {
 		return result{kind: j.kind, gen: j.gen, cmd: cmd, ms: millisSince(start), err: err}
 	}
 
-	res := w.snapshot(ctx, j.kind, j.gen, cmd, start)
-	if res.err == nil && j.kind == jobCommit {
+	res := w.snapshot(ctx, j, cmd, start)
+	if res.err != nil {
+		return res
+	}
+
+	if j.kind == jobCommit {
 		res.committed = true
+	}
+
+	if j.kind == jobStashApply || j.kind == jobStashPop || j.kind == jobStashDrop {
+		stashes, err := w.repo.Stashes(ctx)
+		if err != nil {
+			return result{kind: j.kind, gen: j.gen, cmd: cmd, ms: millisSince(start), err: err}
+		}
+
+		res.stashes = stashes
+		res.stashOK = true
 	}
 
 	return res
@@ -466,7 +559,7 @@ func (w *worker) wtDetail(ctx context.Context, j job) result {
 func (w *worker) page(ctx context.Context, j job) result {
 	start := time.Now()
 
-	commits, err := w.repo.Log(ctx, gitcli.LogOptions{Max: logPageSize, Skip: j.skip})
+	commits, err := w.repo.Log(ctx, logOpts(j))
 
 	return result{
 		kind:    j.kind,
@@ -509,6 +602,81 @@ func (w *worker) show(ctx context.Context, j job) result {
 
 func millisSince(start time.Time) int64 {
 	return time.Since(start).Milliseconds()
+}
+
+// stashList reads the stash reflog.
+func (w *worker) stashList(ctx context.Context, j job) result {
+	start := time.Now()
+	list, err := w.repo.Stashes(ctx)
+
+	return result{
+		kind:    jobStashList,
+		cmd:     "git stash list",
+		ms:      millisSince(start),
+		stashes: list,
+		stashOK: err == nil,
+		err:     err,
+	}
+}
+
+// blame reads line authors for one file.
+func (w *worker) blame(ctx context.Context, j job) result {
+	start := time.Now()
+	lines, err := w.repo.Blame(ctx, j.rev, j.path)
+
+	return result{
+		kind:  jobBlame,
+		hash:  j.rev,
+		file:  j.path,
+		cmd:   "git blame",
+		ms:    millisSince(start),
+		blame: lines,
+		err:   err,
+	}
+}
+
+// compareJob reads one symmetric branch range.
+func (w *worker) compareJob(ctx context.Context, j job) result {
+	start := time.Now()
+	cmp, err := w.repo.Compare(ctx, j.left, j.right)
+
+	return result{
+		kind:    jobCompare,
+		cmd:     "git diff",
+		ms:      millisSince(start),
+		compare: cmp,
+		left:    j.left,
+		right:   j.right,
+		err:     err,
+	}
+}
+
+// patch copies or saves one commit as a mailbox patch.
+func (w *worker) patch(ctx context.Context, j job) result {
+	start := time.Now()
+	if j.kind == jobPatchSave {
+		path, err := w.repo.SavePatch(ctx, j.rev)
+
+		return result{
+			kind:  j.kind,
+			hash:  j.rev,
+			cmd:   "git format-patch",
+			ms:    millisSince(start),
+			saved: path,
+			err:   err,
+		}
+	}
+
+	text, err := w.repo.FormatPatch(ctx, j.rev)
+
+	return result{
+		kind:  j.kind,
+		hash:  j.rev,
+		cmd:   "git format-patch",
+		ms:    millisSince(start),
+		patch: text,
+		err:   err,
+	}
 }
 
 // scope reads one branch or merge comparison. It stays off the mutate path.

@@ -120,7 +120,9 @@ func (a *App) onClick(_ context.Context, box ownframe.Box) error {
 	case "report":
 		a.saveReport()
 	default:
-		return nil
+		if !a.phase11Click(box.Action) {
+			return nil
+		}
 	}
 
 	a.refresh()
@@ -161,6 +163,7 @@ func hunkAction(action, prefix string) (string, int, bool) {
 // queueMutation sends one write job to the worker and marks a reload pending.
 func (a *App) queueMutation(j job) {
 	j.gen = a.loadGen
+	j.histPath, j.pickaxe = a.histPath, a.pickaxe
 	a.statusErr = ""
 	a.loading = true
 	a.work.post(j)
@@ -223,6 +226,18 @@ func (a *App) confirmDiscard() {
 	a.confirm = nil
 	a.invalidateDetailLines()
 	if req == nil {
+		return
+	}
+
+	if req.stashRef != "" {
+		a.queueMutation(job{kind: jobStashDrop, rev: req.stashRef})
+
+		return
+	}
+
+	if req.tag != "" {
+		a.queueMutation(job{kind: jobTagDelete, name: req.tag})
+
 		return
 	}
 
@@ -299,7 +314,7 @@ func (a *App) startLoad(kind jobKind) {
 	a.noMore = false
 	a.statusErr = ""
 	a.lastPoll = time.Now()
-	a.work.post(job{kind: kind, gen: a.loadGen})
+	a.work.post(job{kind: kind, gen: a.loadGen, histPath: a.histPath, pickaxe: a.pickaxe})
 }
 
 // openCommit selects a commit and asks the worker for its full detail. It
@@ -608,7 +623,7 @@ func (a *App) maybeLoadMore(lay paneLayout) {
 	}
 
 	a.loadingMore = true
-	a.work.post(job{kind: jobPage, gen: a.loadGen, skip: len(a.commits)})
+	a.work.post(job{kind: jobPage, gen: a.loadGen, skip: len(a.commits), histPath: a.histPath, pickaxe: a.pickaxe})
 }
 
 // wheelMinStep is the smallest pixel step when a wheel delta rounds to zero.
