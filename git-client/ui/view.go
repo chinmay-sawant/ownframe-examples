@@ -20,6 +20,7 @@ type View struct {
 	SideItems   []SideItem
 	Rows        []RowView
 	DetailLines []DetailLine
+	Insights    *InsightsView
 	StatusText  string
 	StatusError bool
 

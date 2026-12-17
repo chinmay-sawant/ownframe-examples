@@ -104,6 +104,16 @@ func (a *App) onClick(_ context.Context, box ownframe.Box) error {
 		a.submitCommit()
 	case "amend-toggle":
 		a.amend = !a.amend
+	case "insights":
+		a.showInsights = !a.showInsights
+		if a.showInsights {
+			a.closeWorking()
+			a.closeDiff()
+			a.confirm = nil
+		}
+
+		a.detailScroll = 0
+		a.detailScrollX = 0
 	default:
 		return nil
 	}
@@ -273,6 +283,7 @@ func (a *App) openCommit(hash string) {
 	}
 
 	a.closeWorking()
+	a.showInsights = false
 	a.selIdx = idx
 	if a.detailHash != hash {
 		a.resetDetail()
@@ -285,6 +296,7 @@ func (a *App) openCommit(hash string) {
 // openSelected asks the worker for the selected commit's full detail, or
 // returns to its changed-file list when the detail is already open.
 func (a *App) openSelected() {
+	a.showInsights = false
 	if a.wtPath != "" {
 		a.closeWorking()
 
@@ -364,6 +376,8 @@ func (a *App) onKeyDown(ctx context.Context, key string) error {
 			a.closeWorking()
 		case a.detailFile >= 0:
 			a.closeDiff()
+		case a.showInsights:
+			a.showInsights = false
 		default:
 			return nil
 		}
@@ -508,7 +522,7 @@ func (a *App) onWheel(ctx context.Context, x, y, dx, dy float64) (bool, error) {
 			a.listScroll = clampScroll(a.listScroll+step, contentH, lay.History.H)
 			changed = changed || a.listScroll != before
 			a.maybeLoadMore(lay)
-		case pointIn(lay.Detail, x, y):
+		case pointIn(lay.Detail, x, y) && !a.showInsights:
 			contentH := len(a.detailLines()) * DetailRowH
 			before := a.detailScroll
 			a.detailScroll = clampScroll(a.detailScroll+step, contentH, lay.Detail.H)

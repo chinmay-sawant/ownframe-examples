@@ -69,10 +69,10 @@ Read next: [features.md](features.md), [themes.md](themes.md),
 
 ### Phase 6: visualizations
 
-- [ ] Commit graph with colored lanes and ref badges
-- [ ] Activity heatmap of commits per day
-- [ ] Diff stat bars per file
-- [ ] Contributors bar chart for the loaded history
+- [x] Commit graph with colored lanes and ref badges
+- [x] Activity heatmap of commits per day
+- [x] Diff stat bars per file
+- [x] Contributors bar chart for the loaded history
 
 ### Phase 7: optimization, accessibility, release
 

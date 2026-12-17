@@ -55,7 +55,8 @@ The algorithm keeps a list of open lanes, each waiting for a hash:
   pane shows working file diffs with per-hunk actions, and the tick polls git
   for working tree changes.
 - The graph is inline SVG per row, so each row is one op group and a scroll
-  never rebuilds lanes.
+  never rebuilds lanes. The Insights view draws the activity heatmap and
+  contributors bar chart in the detail pane.
 
 ## Testing
 

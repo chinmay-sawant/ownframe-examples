@@ -58,7 +58,7 @@ func TestShellPanesAndCommits(t *testing.T) {
 		t.Fatalf("sidebar items = %+v", view.SideItems)
 	}
 
-	if len(view.Buttons) != 3 {
+	if len(view.Buttons) != 4 {
 		t.Fatalf("buttons = %+v", view.Buttons)
 	}
 

@@ -41,6 +41,11 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:sa
 .cbody{white-space:pre-wrap}
 .cbtn{position:absolute;box-sizing:border-box;background:var(--btn);border:1px solid var(--btn-line);border-radius:4px;color:var(--fg);font-family:sans-serif;font-size:12px;line-height:24px;text-align:center;white-space:nowrap;overflow:hidden}
 .cbtn.on{border-color:var(--accent);color:var(--accent)}
+.ititle{position:absolute;font-weight:bold;font-size:12px;color:var(--muted)}
+.iname{position:absolute;font-size:12px;color:var(--fg);line-height:16px;white-space:nowrap;overflow:hidden}
+.ibar{position:absolute;background:var(--accent);border-radius:2px}
+.icount{position:absolute;font-size:11px;color:var(--muted);line-height:16px;text-align:right}
+.imuted{position:absolute;font-size:11px;color:var(--muted)}
 .dline{position:absolute;box-sizing:border-box;padding:0 12px;line-height:20px;white-space:nowrap;overflow:hidden;color:var(--fg)}
 .dline.title{font-weight:bold;font-size:14px}
 .dline.muted{color:var(--muted)}
@@ -92,12 +97,16 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:sa
 </div>
 <div id="history" class="pane history" style="left:{{.History.X}}px;top:{{.History.Y}}px;width:{{.History.W}}px;height:{{.History.H}}px">
 {{range .Rows}}<div id="c-{{.Hash}}" class="row{{if .Class}} {{.Class}}{{end}}" data-action="{{.Action}}" style="left:0;top:{{.Top}}px;width:{{$.History.W}}px;height:{{.H}}px">
-<svg class="lane" width="{{.GraphW}}" height="28" aria-hidden="true">{{range .Segs}}<line x1="{{.X1}}" y1="{{.Y1}}" x2="{{.X2}}" y2="{{.Y2}}" stroke="var(--lane{{.Color}})" stroke-width="2"/>{{end}}{{if .Merge}}<circle cx="{{.DotX}}" cy="{{.DotY}}" r="5" fill="none" stroke="var(--lane{{.Color}})" stroke-width="2"/><circle cx="{{.DotX}}" cy="{{.DotY}}" r="2" fill="var(--lane{{.Color}})"/>{{else}}<circle cx="{{.DotX}}" cy="{{.DotY}}" r="4" fill="var(--lane{{.Color}})"/>{{end}}</svg>
+<svg class="lane" width="{{.GraphW}}" height="28" aria-hidden="true">{{range .Segs}}<line x1="{{.X1}}" y1="{{.Y1}}" x2="{{.X2}}" y2="{{.Y2}}" style="stroke:var(--lane{{.Color}})" stroke-width="2"/>{{end}}{{if .Merge}}<circle cx="{{.DotX}}" cy="{{.DotY}}" r="5" fill="none" style="stroke:var(--lane{{.Color}})" stroke-width="2"/><circle cx="{{.DotX}}" cy="{{.DotY}}" r="2" style="fill:var(--lane{{.Color}})"/>{{else}}<circle cx="{{.DotX}}" cy="{{.DotY}}" r="4" style="fill:var(--lane{{.Color}})"/>{{end}}</svg>
 {{range .Badges}}<span class="badge {{.Class}}">{{.Text}}</span>{{end}}<span class="subject">{{.Subject}}</span><span class="author">{{.Author}}</span><span class="hash">{{.Short}}</span><span class="when">{{.When}}</span>
 </div>{{end}}
 </div>
 <div id="detail" class="pane detail" style="left:{{.Detail.X}}px;top:{{.Detail.Y}}px;width:{{.Detail.W}}px;height:{{.Detail.H}}px">
-{{range .DetailLines}}{{if .Diff}}<div class="dline {{.Class}}" style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px"><span class="no no-old">{{.OldNo}}</span><span class="no no-new">{{.NewNo}}</span><span class="sign">{{.Sign}}</span><span class="dcode" style="left:{{.CodeX}}px">{{range .Parts}}{{if .Highlight}}<b class="w">{{.Text}}</b>{{else}}{{.Text}}{{end}}{{end}}</span></div>{{else}}<div{{if .ID}} id="{{.ID}}"{{end}} class="dline {{.Class}}"{{if .Action}} data-action="{{.Action}}"{{end}} style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px">{{if .File}}<span class="st {{.StClass}}">{{.Status}}</span><span class="fname">{{.Text}}</span><span class="fstat"><span class="sadd" style="width:{{.AddW}}px"></span><span class="sdel" style="width:{{.DelW}}px"></span></span><span class="fnum">+{{.Added}} -{{.Removed}}</span>{{else}}{{.Text}}{{end}}</div>{{end}}{{end}}
+{{if .Insights}}<div class="ititle" style="left:12px;top:{{.Insights.HeatTitleY}}px">Activity (last 53 weeks)</div>
+<svg class="heat" width="{{.Insights.HeatW}}" height="{{.Insights.HeatH}}" style="position:absolute;left:{{.Insights.HeatX}}px;top:{{.Insights.HeatY}}px">{{range .Insights.Cells}}<rect x="{{.X}}" y="{{.Y}}" width="{{.W}}" height="{{.H}}" rx="1" style="fill:var(--heat{{.Level}})"/>{{end}}</svg>
+<div class="ititle" style="left:12px;top:{{.Insights.ContribTitleY}}px">Contributors</div>
+{{range .Insights.Bars}}<div class="iname" style="left:{{.NameX}}px;top:{{.NameY}}px;width:{{.NameW}}px">{{.Name}}</div><div class="ibar" style="left:{{.BarX}}px;top:{{.BarY}}px;width:{{.BarW}}px;height:{{.BarH}}px"></div><div class="icount" style="left:{{.CountX}}px;top:{{.CountY}}px;width:{{.CountW}}px">{{.Count}}</div>{{end}}
+<div class="imuted" style="left:12px;top:{{.Insights.FooterY}}px">{{.Insights.Footer}}</div>{{else}}{{range .DetailLines}}{{if .Diff}}<div class="dline {{.Class}}" style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px"><span class="no no-old">{{.OldNo}}</span><span class="no no-new">{{.NewNo}}</span><span class="sign">{{.Sign}}</span><span class="dcode" style="left:{{.CodeX}}px">{{range .Parts}}{{if .Highlight}}<b class="w">{{.Text}}</b>{{else}}{{.Text}}{{end}}{{end}}</span></div>{{else}}<div{{if .ID}} id="{{.ID}}"{{end}} class="dline {{.Class}}"{{if .Action}} data-action="{{.Action}}"{{end}} style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px">{{if .File}}<span class="st {{.StClass}}">{{.Status}}</span><span class="fname">{{.Text}}</span><span class="fstat"><span class="sadd" style="width:{{.AddW}}px"></span><span class="sdel" style="width:{{.DelW}}px"></span></span><span class="fnum">+{{.Added}} -{{.Removed}}</span>{{else}}{{.Text}}{{end}}</div>{{end}}{{end}}{{end}}
 </div>
 <div id="statusbar" class="pane status{{if .StatusError}} err{{end}}" style="left:{{.Status.X}}px;top:{{.Status.Y}}px;width:{{.Status.W}}px;height:{{.Status.H}}px"><span class="statusline">{{.StatusText}}</span></div>
 </body>

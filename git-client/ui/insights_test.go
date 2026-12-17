@@ -1,0 +1,198 @@
+package ui
+
+import (
+	"strings"
+	"testing"
+	"time"
+)
+
+func setAuthor(t *testing.T, name string) {
+	t.Helper()
+
+	email := strings.ToLower(name) + "@example.com"
+	t.Setenv("GIT_AUTHOR_NAME", name)
+	t.Setenv("GIT_AUTHOR_EMAIL", email)
+	t.Setenv("GIT_COMMITTER_NAME", name)
+	t.Setenv("GIT_COMMITTER_EMAIL", email)
+}
+
+func TestInsightsHeatmapAndContributors(t *testing.T) {
+	repo := newRepo(t)
+	base := testTime()
+
+	setAuthor(t, "Ada")
+	commitAt(t, repo, base, "ada 1")
+	setAuthor(t, "Bob")
+	commitAt(t, repo, base.Add(time.Hour), "bob 1")
+	setAuthor(t, "Ada")
+	commitAt(t, repo, base.Add(2*time.Hour), "ada 2")
+	setAuthor(t, "Cy")
+	commitAt(t, repo, base.Add(24*time.Hour), "cy 1")
+	setAuthor(t, "Bob")
+	commitAt(t, repo, base.Add(25*time.Hour), "bob 2")
+	setAuthor(t, "Ada")
+	commitAt(t, repo, base.Add(48*time.Hour), "ada 3")
+
+	app := newTestApp(t, repo, "")
+	app.now = func() time.Time { return base.Add(5 * 24 * time.Hour) }
+	flush(t, app)
+	clickAction(t, app, "insights")
+
+	view := app.View()
+	if view.Insights == nil {
+		t.Fatal("insights view missing after toolbar click")
+	}
+
+	ins := view.Insights
+	if len(ins.Cells) != heatWeeks*daysPerWeek {
+		t.Fatalf("heatmap cells = %d, want %d", len(ins.Cells), heatWeeks*daysPerWeek)
+	}
+
+	levels := [5]int{}
+	var heat2 *HeatCell
+
+	for i := range ins.Cells {
+		cell := ins.Cells[i]
+		levels[cell.Level]++
+		if cell.Level == 2 && heat2 == nil {
+			heat2 = &ins.Cells[i]
+		}
+	}
+
+	if levels[1] != 1 || levels[2] != 2 || levels[3] != 0 || levels[4] != 0 {
+		t.Fatalf("heat levels = %v", levels)
+	}
+
+	if heat2 == nil {
+		t.Fatal("no heat level 2 cell found")
+	}
+
+	x := view.Detail.X + ins.HeatX + heat2.X + 1 + heat2.W/2
+	y := view.Detail.Y + ins.HeatY + heat2.Y + heat2.H/2
+	if got := pixel(t, app, x, y); !near(got, [3]uint8{0x40, 0xc4, 0x63}) {
+		t.Fatalf("heat level 2 pixel = %v", got)
+	}
+
+	if len(ins.Bars) != 3 {
+		t.Fatalf("contributor bars = %+v", ins.Bars)
+	}
+
+	if ins.Bars[0].Name != "Ada" || ins.Bars[0].Count != 3 ||
+		ins.Bars[1].Name != "Bob" || ins.Bars[1].Count != 2 ||
+		ins.Bars[2].Name != "Cy" || ins.Bars[2].Count != 1 {
+		t.Fatalf("contributor order = %+v", ins.Bars)
+	}
+
+	if ins.Bars[0].BarW <= ins.Bars[1].BarW || ins.Bars[1].BarW <= ins.Bars[2].BarW || ins.Bars[2].BarW <= 0 {
+		t.Fatalf("bar widths not descending: %+v", ins.Bars)
+	}
+
+	for _, want := range []string{"Activity (last 53 weeks)", "Contributors", "Ada", "Bob", "Cy", "Based on 6 loaded commits"} {
+		if !boxHasText(t, app, "detail", want) {
+			t.Fatalf("insights display missing %q", want)
+		}
+	}
+
+	// Escape returns from the insights view.
+	pressKey(t, app, "escape")
+	if app.View().Insights != nil {
+		t.Fatal("escape did not close insights")
+	}
+}
+
+func TestCommitGraphLanesBadgesAndStats(t *testing.T) {
+	repo := newRepo(t)
+	base := testTime()
+	writeFile(t, repo, "a.txt", "a\n")
+	g(t, repo, "add", "-A")
+	commitAt(t, repo, base, "base")
+
+	g(t, repo, "switch", "-q", "-c", "feature")
+	writeFile(t, repo, "b.txt", "b\n")
+	g(t, repo, "add", "-A")
+	commitAt(t, repo, base.Add(time.Hour), "feature work")
+
+	g(t, repo, "switch", "-q", "main")
+	writeFile(t, repo, "c.txt", "c\n")
+	g(t, repo, "add", "-A")
+	commitAt(t, repo, base.Add(2*time.Hour), "main work")
+
+	g(t, repo, "merge", "-q", "--no-ff", "-m", "merge feature", "feature")
+	g(t, repo, "tag", "v1")
+	mergeHash := strings.TrimSpace(g(t, repo, "rev-parse", "HEAD"))
+
+	app := newTestApp(t, repo, "")
+	app.now = func() time.Time { return base.Add(3 * time.Hour) }
+	flush(t, app)
+
+	view := app.View()
+	var mergeRow *RowView
+
+	for i := range view.Rows {
+		if view.Rows[i].Hash == mergeHash {
+			mergeRow = &view.Rows[i]
+		}
+	}
+
+	if mergeRow == nil || !mergeRow.Merge {
+		t.Fatalf("merge row = %+v", mergeRow)
+	}
+
+	if mergeRow.GraphW <= LanePitch || len(mergeRow.Segs) == 0 {
+		t.Fatalf("merge graph width=%d segs=%+v", mergeRow.GraphW, mergeRow.Segs)
+	}
+
+	for _, seg := range mergeRow.Segs {
+		if seg.Color < 0 || seg.Color >= paletteSize {
+			t.Fatalf("segment color out of palette: %+v", seg)
+		}
+	}
+
+	var haveHead, haveTag bool
+	for _, badge := range mergeRow.Badges {
+		haveHead = haveHead || (badge.Text == "main" && strings.Contains(badge.Class, "head"))
+		haveTag = haveTag || (badge.Text == "v1" && strings.Contains(badge.Class, "tag"))
+	}
+
+	if !haveHead || !haveTag {
+		t.Fatalf("merge badges = %+v", mergeRow.Badges)
+	}
+
+	if !boxHasText(t, app, "c-"+mergeHash, "main") || !boxHasText(t, app, "c-"+mergeHash, "v1") {
+		t.Fatal("ref badges missing from rendered merge row")
+	}
+
+	laneColors := [paletteSize][3]uint8{
+		{0x09, 0x69, 0xda}, {0x1a, 0x7f, 0x37}, {0xbf, 0x39, 0x89}, {0x9a, 0x67, 0x00},
+		{0x82, 0x50, 0xdf}, {0xcf, 0x22, 0x2e}, {0x0a, 0x7e, 0x8c}, {0x6e, 0x77, 0x81},
+	}
+	x := view.History.X + 8 + mergeRow.DotX
+	y := view.History.Y + mergeRow.Top + mergeRow.DotY
+	if got := pixel(t, app, x, y); !near(got, laneColors[mergeRow.Color]) {
+		t.Fatalf("merge dot pixel = %v, want lane color %v", got, laneColors[mergeRow.Color])
+	}
+
+	// Open main work and check its file stat bar row.
+	pressKey(t, app, "j")
+	pressKey(t, app, "j")
+	if app.selectedHash() == "" {
+		t.Fatal("no commit selected")
+	}
+
+	pressKey(t, app, "enter")
+	flush(t, app)
+	var fileRow *DetailLine
+	for i := range app.View().DetailLines {
+		if app.View().DetailLines[i].File && app.View().DetailLines[i].Text == "c.txt" {
+			fileRow = &app.View().DetailLines[i]
+		}
+	}
+
+	if fileRow == nil || fileRow.AddW == 0 || fileRow.Removed != 0 {
+		t.Fatalf("stat bar row = %+v", fileRow)
+	}
+
+	if !boxHasText(t, app, fileRow.ID, "+1 -0") {
+		t.Fatal("stat counts missing from rendered file row")
+	}
+}

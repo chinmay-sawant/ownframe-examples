@@ -69,14 +69,15 @@ type App struct {
 	detailFile    int
 	detailScrollX int
 
-	wtPath     string
-	wtStaged   bool
-	wtDiff     *gitcli.FileDiff
-	wtLoaded   bool
-	confirm    *discardReq
-	commitSubj string
-	commitBody string
-	amend      bool
+	wtPath       string
+	wtStaged     bool
+	wtDiff       *gitcli.FileDiff
+	wtLoaded     bool
+	confirm      *discardReq
+	commitSubj   string
+	commitBody   string
+	amend        bool
+	showInsights bool
 
 	listScroll   int
 	sideScroll   int

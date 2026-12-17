@@ -40,18 +40,29 @@ func (a *App) buildView() View {
 	a.viewW, a.viewH = w, h
 	lay := layoutFor(w, h)
 	entries := sideEntries(a.branches, a.status)
-	lines := a.detailLines()
 	sideH := sidebarListH(lay)
+	var lines []DetailLine
+	if a.showInsights {
+		a.detailScroll = 0
+		a.detailScrollX = 0
+	} else {
+		lines = a.detailLines()
+		a.detailScroll = clampScroll(a.detailScroll, len(lines)*DetailRowH, lay.Detail.H)
+	}
 
 	a.listScroll = clampScroll(a.listScroll, len(a.commits)*CommitRowH, lay.History.H)
 	a.sideScroll = clampScroll(a.sideScroll, len(entries)*SideRowH, sideH)
-	a.detailScroll = clampScroll(a.detailScroll, len(lines)*DetailRowH, lay.Detail.H)
 
 	if a.detailFile < 0 && a.wtPath == "" {
 		a.detailScrollX = 0
 	} else {
 		maxX := a.diffMaxX(lay.Detail.W)
 		a.detailScrollX = clampScroll(a.detailScrollX, maxX+lay.Detail.W, lay.Detail.W)
+	}
+
+	var insights *InsightsView
+	if a.showInsights {
+		insights = a.buildInsights(lay)
 	}
 
 	fieldW := lay.CommitBox.W - commitBoxSides*CommitPad
@@ -76,6 +87,7 @@ func (a *App) buildView() View {
 		SideItems:     buildSideItems(entries, lay, a.sideScroll),
 		Rows:          a.buildRows(lay),
 		DetailLines:   buildDetailLines(lines, lay, a.detailScroll, a.detailScrollX),
+		Insights:      insights,
 		StatusText:    a.statusText(),
 		StatusError:   a.statusErr != "",
 		CommitFieldW:  fieldW,
@@ -108,6 +120,7 @@ func (a *App) buildButtons() []Button {
 	return []Button{
 		{ID: "btn-fetch", Action: act("fetch"), Text: "Fetch", Label: "Fetch remote branches"},
 		{ID: "btn-refresh", Action: act("refresh"), Text: "Refresh", Label: "Refresh repository"},
+		{ID: "btn-insights", Action: act("insights"), Text: "Insights", Label: "Toggle activity and contributor charts"},
 		{ID: "btn-theme", Action: act("theme"), Text: themeText, Label: "Toggle light and dark theme"},
 	}
 }

@@ -41,6 +41,7 @@ func (a *App) fileInScope(path string, staged bool) (gitcli.FileChange, bool) {
 
 // openWorking opens one working tree file diff in the detail pane.
 func (a *App) openWorking(path string, staged bool) {
+	a.showInsights = false
 	a.wtPath = path
 	a.wtStaged = staged
 	a.wtDiff = nil
