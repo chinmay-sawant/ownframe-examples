@@ -1,0 +1,179 @@
+<!doctype html>
+<html>
+<head>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;background-color:var(--bg);color:var(--fg);font-family:sans-serif;font-size:13px}
+button{position:relative;margin:0;padding:0;border:0;background-color:transparent;color:inherit;font:inherit;text-align:left}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.row.partial:focus-visible,.dline.partial:focus-visible{outline:none}
+.row.partial .badge,.row.partial .subject,.row.partial .author,.row.partial .hash,.row.partial .chg,.row.partial .when{display:none}
+.pane{position:absolute;overflow:hidden}
+.toolbar{background-color:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 14px}
+.repo{font-weight:700;font-size:14px;letter-spacing:-0.01em;white-space:nowrap;overflow:hidden}
+.branch{flex-shrink:0;color:var(--accent);background-color:var(--btn);border:1px solid var(--btn-line);border-radius:10px;padding:2px 10px;font-size:11px;font-weight:700;line-height:16px;max-width:170px;white-space:nowrap;overflow:hidden}
+.tools{display:flex;align-items:center;gap:6px;margin-left:auto;flex-shrink:0}
+.btn{height:28px;padding:0 14px;flex-shrink:0;background-color:var(--btn);border:1px solid var(--btn-line);border-radius:14px;color:var(--fg);font-size:12px;font-weight:600;line-height:26px;text-align:center;white-space:nowrap}
+.tsearch{height:28px;width:150px;padding:6px 10px;line-height:14px;border:1px solid var(--btn-line);border-radius:14px;background-color:var(--panel);color:var(--fg);font-size:12px}
+.btn:hover{background-color:var(--hover)}
+.btn.on{background-color:var(--sel);border-color:var(--accent);color:var(--accent)}
+.sidebar{background-color:var(--panel);border-right:1px solid var(--line)}
+.history{background-color:var(--row)}
+.detail{background-color:var(--panel);border-left:1px solid var(--line)}
+.split{position:absolute;z-index:5;background-color:transparent;cursor:col-resize}
+.split:hover{background-color:var(--accent)}
+.status{background-color:var(--panel);border-top:1px solid var(--line);color:var(--muted);display:flex;align-items:center;padding:0 14px;font-size:11px}
+.status.err{color:var(--del-fg)}
+.statusline{white-space:nowrap;overflow:hidden}
+.row{position:absolute;display:flex;align-items:center;gap:6px;margin:0;padding:0 10px;border:0;background-color:var(--row);color:var(--fg);font-size:12px;text-align:left;white-space:nowrap;overflow:hidden}
+.row.alt{background-color:var(--row-alt)}
+.row:hover{background-color:var(--hover)}
+.row.sel{background-color:var(--sel)}
+.row.compact{gap:4px;padding:0 10px}
+.row.compact .author{display:none}
+.row.compact .badge{max-width:56px}
+.row.compact .hash{width:44px}
+.row.compact .chg{width:80px}
+.row.compact .when{width:28px}
+.lane{position:relative;flex-shrink:0;height:28px}
+.gl{position:absolute;height:2px;border-radius:1px}
+.dot{position:absolute;width:8px;height:8px;border-radius:4px}
+.dot.ring{width:12px;height:12px;border-radius:6px;border-width:2px;border-style:solid;background-color:transparent}
+.dot.inner{width:4px;height:4px;border-radius:2px}
+.g0{background-color:var(--lane0)}
+.g1{background-color:var(--lane1)}
+.g2{background-color:var(--lane2)}
+.g3{background-color:var(--lane3)}
+.g4{background-color:var(--lane4)}
+.g5{background-color:var(--lane5)}
+.g6{background-color:var(--lane6)}
+.g7{background-color:var(--lane7)}
+.b0{border-color:var(--lane0)}
+.b1{border-color:var(--lane1)}
+.b2{border-color:var(--lane2)}
+.b3{border-color:var(--lane3)}
+.b4{border-color:var(--lane4)}
+.b5{border-color:var(--lane5)}
+.b6{border-color:var(--lane6)}
+.b7{border-color:var(--lane7)}
+.badge{flex-shrink:0;max-width:92px;height:18px;line-height:16px;padding:0 6px;border-radius:9px;border:1px solid var(--line);background-color:var(--btn);color:var(--muted);font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge.head{color:var(--accent);border-color:var(--accent);background-color:var(--sel)}
+.badge.remote{color:var(--lane6)}
+.badge.tag{color:var(--lane3)}
+.subject{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap}
+.author{flex-shrink:0;width:120px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--muted);font-size:11px}
+.hash{flex-shrink:0;width:50px;font-family:monospace;color:var(--muted);font-size:10px}
+.chg{flex-shrink:0;width:92px;text-align:right;font-family:monospace;font-size:10px;white-space:nowrap}
+.chg .add{color:var(--add-fg)}
+.chg .del{color:var(--del-fg)}
+.when{flex-shrink:0;width:34px;text-align:right;color:var(--muted);font-size:10px}
+@keyframes skel-pulse{from{opacity:.3}to{opacity:1}}
+.skelrow{position:absolute;left:0;display:flex;align-items:center;gap:12px;padding:0 10px}
+.skeldot{flex-shrink:0;width:8px;height:8px;border-radius:4px;background-color:var(--accent);animation:skel-pulse 1.1s ease-in-out infinite alternate}
+.skelbar{flex-shrink:0;height:10px;border-radius:5px;background-color:var(--line);animation:skel-pulse 1.1s ease-in-out infinite alternate}
+.skelbar.meta{background-color:var(--hover)}
+.srow{position:absolute;display:flex;align-items:center;gap:8px;margin:0;padding:0 14px;border:0;background-color:var(--panel);color:var(--fg);font-size:12px;text-align:left;white-space:nowrap;overflow:hidden}
+.srow:hover{background-color:var(--hover)}
+.srow.group{background-color:var(--bg);color:var(--muted);font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;border-top:1px solid var(--line)}
+.srow.group:hover{background-color:var(--hover)}
+.srow.current{color:var(--accent);font-weight:600}
+.srow.file{gap:8px;padding:0 14px;background-color:var(--panel);color:var(--fg)}
+.srow.action{color:var(--accent);font-weight:600}
+.srow .sname{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.shint{flex-shrink:0;color:var(--accent);font-size:10px;font-weight:600;letter-spacing:0;text-transform:none}
+.commitbox{background-color:var(--panel);border-top:1px solid var(--line)}
+.ctitle{position:absolute;left:10px;top:10px;height:14px;line-height:14px;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted)}
+.chint{position:absolute;color:var(--muted);font-size:10px;line-height:14px;white-space:nowrap;overflow:hidden}
+.chint.warn{color:var(--del-fg);font-weight:700}
+.cinput,.cbody{position:absolute;background-color:var(--row);color:var(--fg);border:1px solid var(--btn-line);border-radius:6px;font-family:sans-serif;font-size:12px;padding:6px 8px}
+.cinput:focus,.cbody:focus{border-color:var(--accent);outline:2px solid var(--sel);outline-offset:0}
+.cbody{white-space:pre-wrap}
+.cbtn{position:absolute;margin:0;padding:0 8px;background-color:var(--btn);border:1px solid var(--btn-line);border-radius:14px;color:var(--fg);font-size:12px;font-weight:600;line-height:26px;text-align:center;white-space:nowrap}
+.cbtn:hover{background-color:var(--hover)}
+.cbtn.primary{background-color:var(--accent);border-color:var(--accent);color:var(--bg)}
+.cbtn.on{border-color:var(--accent);color:var(--accent);background-color:var(--sel)}
+.ititle{position:absolute;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted)}
+.iname{position:absolute;font-size:12px;color:var(--fg);line-height:16px;white-space:nowrap;overflow:hidden}
+.ibar{position:absolute;background-color:var(--accent);border-radius:3px}
+.icount{position:absolute;font-size:11px;color:var(--muted);line-height:16px;text-align:right;font-family:monospace}
+.imuted{position:absolute;font-size:11px;color:var(--muted)}
+.ifact{position:absolute;font-size:11px;color:var(--muted)}
+.dline{position:absolute;display:block;margin:0;padding:0 14px;border:0;line-height:20px;white-space:nowrap;overflow:hidden;background-color:var(--panel);color:var(--fg);font-family:sans-serif;font-size:12px;text-align:left}
+.dline:hover{background-color:var(--hover)}
+.dline.title{font-weight:700;font-size:13px;line-height:20px}
+.dline.muted{color:var(--muted)}
+.dline.muted:hover{background-color:var(--panel)}
+.dline.mono{font-family:monospace;font-size:11px;color:var(--muted)}
+.dline.section{font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted)}
+.dline.link{color:var(--accent);font-weight:600}
+.dline.warn{color:var(--del-fg);font-weight:700}
+.dline.diff-hunk{background-color:var(--hunk-bg);color:var(--muted);font-family:monospace;font-size:11px}
+.dline.diff-hunk:hover{background-color:var(--hunk-bg)}
+.dline.diff-meta{color:var(--muted);font-family:monospace;font-size:11px}
+.dline.diff-line{padding:0;white-space:pre}
+.dline.sbs{padding:0;white-space:pre;font-family:monospace;font-size:12px}
+.sbs .half{position:absolute;top:0;height:20px;line-height:20px;overflow:hidden;white-space:pre}
+.sbs .hl{left:0}.sbs .hr{border-left:1px solid var(--btn-line)}
+.sbs .sn{display:inline-block;width:34px;margin-right:6px;text-align:right;color:var(--muted);font-size:10px}
+.sbs .add{background-color:var(--add-bg,rgba(46,160,67,.18))}.sbs .del{background-color:var(--del-bg,rgba(248,81,73,.18))}.sbs .empty{background-color:var(--hunk-bg)}
+.blame{position:absolute;right:8px;top:0;width:136px;height:20px;line-height:20px;overflow:hidden;color:var(--muted);font-size:10px;text-align:right}
+.tagin{position:absolute;height:24px;padding:4px 8px;line-height:14px;border:1px solid var(--btn-line);border-radius:6px;background-color:var(--panel);color:var(--fg);font-size:12px}
+.diff-line .no{position:absolute;top:0;width:28px;height:20px;line-height:20px;text-align:right;color:var(--muted);font-family:monospace;font-size:10px}
+.diff-line .no-old{left:0}
+.diff-line .no-new{left:28px}
+.diff-line .sign{position:absolute;left:56px;top:0;width:14px;height:20px;line-height:20px;text-align:center;font-family:monospace}
+.diff-line .dcode{position:absolute;top:0;right:8px;height:20px;line-height:20px;white-space:pre;overflow:hidden;font-family:monospace;font-size:12px}
+.diff-line.add{background-color:var(--add-bg);color:var(--add-fg)}
+.diff-line.del{background-color:var(--del-bg);color:var(--del-fg)}
+.diff-line.ctx{background-color:var(--panel);color:var(--fg)}
+.diff-line.add .w{background-color:var(--add-word)}
+.diff-line.del .w{background-color:var(--del-word)}
+.dline.file-row{display:flex;align-items:center;gap:8px;padding:0 12px}
+.st{display:inline-block;width:18px;height:18px;line-height:18px;flex-shrink:0;border-radius:4px;text-align:center;font-weight:700;font-family:monospace;font-size:11px;color:var(--fg);background-color:var(--bg)}
+.st.a{color:var(--add-fg);background-color:var(--add-bg)}
+.st.d{color:var(--del-fg);background-color:var(--del-bg)}
+.st.m{color:var(--lane3)}
+.st.r{color:var(--lane4)}
+.st.u{color:var(--accent)}
+.st.t{color:var(--muted)}
+.fname{flex:1 1 0;overflow:hidden;white-space:nowrap}
+.fstat{display:flex;width:44px;height:6px;background-color:var(--line);border-radius:3px;flex-shrink:0;overflow:hidden;margin-left:2px}
+.fstat .sadd{display:inline-block;height:6px;background-color:var(--add-fg)}
+.fstat .sdel{display:inline-block;height:6px;background-color:var(--del-fg)}
+.fnum{flex-shrink:0;width:72px;text-align:right;color:var(--muted);font-family:monospace;font-size:10px;white-space:nowrap;overflow:hidden}
+</style>
+</head>
+<body>
+<div id="toolbar" class="pane toolbar" style="left:{{.Toolbar.X}}px;top:{{.Toolbar.Y}}px;width:{{.Toolbar.W}}px;height:{{.Toolbar.H}}px">
+  <span class="repo">{{.RepoName}}</span>
+  <span class="branch">{{.Branch}}</span>
+  <div class="tools"><input id="pickaxe" class="tsearch" type="text" data-bind="Pickaxe" placeholder="Search code changes" aria-label="Search commits by added or removed text"><button id="btn-search" class="btn{{if .PickaxeOn}} on{{end}}" type="button" data-action="search-commits" aria-label="Search commits">Search</button>{{range .Buttons}}<button id="{{.ID}}" class="btn{{if .Active}} on{{end}}" type="button" data-action="{{.Action}}" aria-label="{{.Label}}">{{.Text}}</button>{{end}}</div>
+</div>
+<div id="sidebar" class="pane sidebar" style="left:{{.Sidebar.X}}px;top:{{.Sidebar.Y}}px;width:{{.Sidebar.W}}px;height:{{.Sidebar.H}}px">
+{{range .SideItems}}{{if .Action}}<button id="{{.ID}}" class="srow {{.Class}}" type="button" data-action="{{.Action}}" aria-label="{{if .Label}}{{.Label}}{{else}}{{.Text}}{{end}}" style="left:0;top:{{.Top}}px;width:{{$.Sidebar.W}}px;height:{{.H}}px">{{if .File}}<span class="st {{.StClass}}">{{.Status}}</span><span class="sname">{{.Text}}</span>{{else}}<span class="sname">{{.Text}}</span>{{if .Hint}}<span class="shint">{{.Hint}}</span>{{end}}{{end}}</button>{{else}}<div class="srow {{.Class}}" style="left:0;top:{{.Top}}px;width:{{$.Sidebar.W}}px;height:{{.H}}px">{{if .File}}<span class="st {{.StClass}}">{{.Status}}</span><span class="sname">{{.Text}}</span>{{else}}<span class="sname">{{.Text}}</span>{{if .Hint}}<span class="shint">{{.Hint}}</span>{{end}}{{end}}</div>{{end}}{{end}}
+</div>
+<div id="commitbox" class="pane commitbox" style="left:{{.CommitBox.X}}px;top:{{.CommitBox.Y}}px;width:{{.CommitBox.W}}px;height:{{.CommitBox.H}}px">
+<div class="ctitle" style="left:10px;top:10px">Commit</div>
+<input id="commit-subject" class="cinput" type="text" data-bind="CommitSubject" placeholder="Subject" aria-label="Commit subject" style="left:10px;top:30px;width:{{.CommitFieldW}}px;height:30px">
+<div id="commit-hint" class="chint{{if .SubjectWarn}} warn{{end}}" style="left:10px;top:64px;width:{{.CommitFieldW}}px;height:14px">{{.SubjectHint}}</div>
+<textarea id="commit-body" class="cbody" data-bind="CommitBody" placeholder="Description (optional)" aria-label="Commit body" style="left:10px;top:82px;width:{{.CommitFieldW}}px;height:58px"></textarea>
+<button id="commit-btn" class="cbtn primary" type="button" data-action="commit-submit" aria-label="Commit staged changes" style="left:10px;top:148px;width:{{.CommitBtnW}}px;height:28px">Commit</button>
+<button id="amend-btn" class="cbtn{{if .Amend}} on{{end}}" type="button" data-action="amend-toggle" aria-label="Amend last commit" style="left:{{.AmendBtnX}}px;top:148px;width:{{.AmendBtnW}}px;height:28px">Amend</button>
+</div>
+<div id="history" class="pane history" style="left:{{.History.X}}px;top:{{.History.Y}}px;width:{{.History.W}}px;height:{{.History.H}}px">
+{{range .Rows}}<button id="c-{{.Hash}}" class="row{{if .Class}} {{.Class}}{{end}}{{if .Compact}} compact{{end}}" type="button" data-action="{{.Action}}" aria-label="{{.Label}}" style="left:0;top:{{.Top}}px;width:{{$.History.W}}px;height:{{.H}}px">
+<div class="lane" style="width:{{.GraphW}}px" aria-hidden="true">{{range .Lines}}<div class="gl g{{.Color}}" style="left:{{.Left}}px;top:{{.Top}}px;width:{{.Width}}px;height:{{.Height}}px{{if .Rotate}};transform:rotate({{.Angle}}deg);transform-origin:0 0{{end}}"></div>{{end}}{{if .DotShown}}<div class="dot g{{.Color}}{{if .Merge}} ring b{{.Color}}{{end}}" style="left:{{if .Merge}}{{.RingLeft}}{{else}}{{.DotLeft}}{{end}}px;top:{{if .Merge}}{{.RingTop}}{{else}}{{.DotTop}}{{end}}px"></div>{{if .Merge}}<div class="dot inner g{{.Color}}" style="left:{{.InnerLeft}}px;top:{{.InnerTop}}px"></div>{{end}}{{end}}</div>
+{{range .Badges}}<span class="badge {{.Class}}" title="{{.Text}}">{{.Text}}</span>{{end}}<span class="subject">{{.Subject}}</span><span class="author">{{.Author}}</span><span class="hash">{{.Short}}</span><span class="chg"><span class="add">+{{.Added}}</span> <span class="del">-{{.Removed}}</span></span><span class="when">{{.When}}</span>
+</button>{{end}}{{range .Skeleton}}<div class="skelrow" aria-hidden="true" style="top:{{.Top}}px;width:{{$.History.W}}px;height:{{.H}}px"><span class="skeldot" style="animation-delay:-{{.DelayMs}}ms"></span><span class="skelbar" style="width:{{.Pct}}%;animation-delay:-{{.DelayMs}}ms"></span></div>{{end}}
+</div>
+<div id="detail" class="pane detail" style="left:{{.Detail.X}}px;top:{{.Detail.Y}}px;width:{{.Detail.W}}px;height:{{.Detail.H}}px">
+{{if .Insights}}{{if .Insights.Title}}<div class="ititle" style="left:12px;top:{{.Insights.TitleY}}px">{{.Insights.Title}}</div>{{end}}{{if .Insights.Subtitle}}<div class="ifact" style="left:12px;top:{{.Insights.SubtitleY}}px;right:12px;overflow:hidden;white-space:nowrap">{{.Insights.Subtitle}}</div>{{end}}{{range .Insights.Facts}}<div class="ifact" style="left:12px;top:{{.Y}}px;right:12px;overflow:hidden;white-space:nowrap">{{.Text}}</div>{{end}}{{if .Insights.Section}}<div class="ititle" style="left:12px;top:{{.Insights.SectionY}}px">{{.Insights.Section}}</div>{{end}}
+{{range .Insights.Bars}}<div class="iname" style="left:{{.NameX}}px;top:{{.NameY}}px;width:{{.NameW}}px">{{.Name}}</div><div class="ibar" style="left:{{.BarX}}px;top:{{.BarY}}px;width:{{.BarW}}px;height:{{.BarH}}px"></div><div class="icount" style="left:{{.CountX}}px;top:{{.CountY}}px;width:{{.CountW}}px">{{.Count}}</div>{{end}}
+<div class="imuted" style="left:12px;top:{{.Insights.FooterY}}px">{{.Insights.Footer}}</div>{{else}}{{range .DetailLines}}{{if .Split}}<div class="dline sbs" role="paragraph" aria-label="{{.Label}}" style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px"><div class="half hl {{.LeftKind}}" style="width:50%"><span class="sn">{{.LeftNo}}</span>{{.LeftText}}</div><div class="half hr {{.RightKind}}" style="left:50%;width:50%"><span class="sn">{{.RightNo}}</span>{{.RightText}}</div></div>{{else if .Diff}}<div class="dline {{.Class}}" role="paragraph" aria-label="{{.Label}}" style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px"><span class="no no-old">{{.OldNo}}</span><span class="no no-new">{{.NewNo}}</span><span class="sign">{{.Sign}}</span><span class="dcode" style="left:{{.CodeX}}px{{if .Blame}};right:150px{{end}}">{{range .Parts}}{{if .Highlight}}<b class="w">{{.Text}}</b>{{else}}{{.Text}}{{end}}{{end}}</span>{{if .Blame}}<span class="blame">{{.Blame}}</span>{{end}}</div>{{else}}{{if .Action}}<button{{if .ID}} id="{{.ID}}"{{end}} class="dline {{.Class}}" type="button" data-action="{{.Action}}" aria-label="{{if .Label}}{{.Label}}{{else}}{{.Text}}{{end}}" style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px">{{if .File}}<span class="st {{.StClass}}">{{.Status}}</span><span class="fname">{{.Text}}</span><span class="fstat"><span class="sadd" style="width:{{.AddW}}px"></span><span class="sdel" style="width:{{.DelW}}px"></span></span><span class="fnum">+{{.Added}} -{{.Removed}}</span>{{else}}{{.Text}}{{end}}</button>{{else}}<div{{if .ID}} id="{{.ID}}"{{end}} class="dline {{.Class}}"{{if .Label}} role="paragraph" aria-label="{{.Label}}"{{end}} style="left:0;top:{{.Top}}px;width:{{$.Detail.W}}px;height:{{.H}}px">{{if .File}}<span class="st {{.StClass}}">{{.Status}}</span><span class="fname">{{.Text}}</span><span class="fstat"><span class="sadd" style="width:{{.AddW}}px"></span><span class="sdel" style="width:{{.DelW}}px"></span></span><span class="fnum">+{{.Added}} -{{.Removed}}</span>{{else}}{{.Text}}{{end}}</div>{{end}}{{end}}{{end}}{{end}}
+{{if .ShowTag}}<input id="tag-name" class="tagin" type="text" data-bind="TagName" placeholder="Tag name" aria-label="New tag name" style="left:96px;top:{{.TagTop}}px;width:{{.TagW}}px">{{end}}
+</div>
+<div id="split-side" class="split" style="left:{{.SplitSide.X}}px;top:{{.SplitSide.Y}}px;width:{{.SplitSide.W}}px;height:{{.SplitSide.H}}px"></div>
+<div id="split-detail" class="split" style="left:{{.SplitDetail.X}}px;top:{{.SplitDetail.Y}}px;width:{{.SplitDetail.W}}px;height:{{.SplitDetail.H}}px"></div>
+<div id="statusbar" class="pane status{{if .StatusError}} err{{end}}" style="left:{{.Status.X}}px;top:{{.Status.Y}}px;width:{{.Status.W}}px;height:{{.Status.H}}px"><span class="statusline">{{.StatusText}}</span></div>
+</body>
+</html>

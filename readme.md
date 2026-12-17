@@ -146,18 +146,18 @@ make air reload ARGS="-web"
 | [builder/loglens](builder/loglens) | Observability dashboard exercising the component set: overview, logs, traces, and incident room. | 8132 |
 | [builder/excel](builder/excel) | Spreadsheet in the style of Excel: virtualized grid, formula engine with dependency recalculation, ribbon formatting, conditional formats, sort and filter, charts, undo/redo, and CSV, JSON and XLSX files. | 8149 |
 | [builder/quarry](builder/quarry) | Local-first SQLite and PostgreSQL client: schema tree, multi-tab SQL editor with highlighting and autocomplete, EXPLAIN plans, a virtualized result grid with staged transactional edits, CSV/JSON/SQL import and export, and a live monitor. Dark by default with a light toggle. | 8150 |
+| [git-client](git-client) | Desktop Git client: commit graph with colored lanes and ref badges, commit detail and diff with word-level highlights, working tree lists with file, hunk, and all staging, commit box with subject hint and amend, confirmed discard, activity heatmap, contributor bars, light and dark themes, and devtools open by default. `-repo` selects the repository. | — |
 | [download-manager](download-manager) | Download queue with bounded workers: progress and speed, pause/resume with validated HTTP range resume, retry, cancel, and durable SQLite history. | — |
 | [live-log-viewer](live-log-viewer) | Multi-file log viewer: source sidebar, fixed-height rows, filters, follow/pause with unread count, entry detail, bounded export, and SQLite history. | — |
 | [spreadsheet](spreadsheet) | Sparse editable grid with a formula bar, SUM/AVERAGE formulas, range selection, undo/redo, CSV import/export, and SQLite workbooks. | — |
 | [system-monitor](system-monitor) | CPU, memory, disk, and network panels with downsampled graphs, a paged process table with frozen snapshots, detail view, and dummy or live collectors. | — |
 | [tetris](tetris) | Playable falling-block game: SRS rotation, 7-bag randomizer, fixed-step tick, held-key repeat, next preview, and SQLite score history. | — |
 
-The five app examples above (`download-manager`, `live-log-viewer`,
+The six app examples above (`download-manager`, `git-client`, `live-log-viewer`,
 `spreadsheet`, `system-monitor`, and `tetris`) are desktop-only and have no
-`-web` port. Each starts from dummy data, keeps its state in SQLite under
-`os.UserConfigDir()/ownframe/<name>/` (with a data-directory flag to override
-it), and documents recovery, platform limits, and measured numbers in its
-README.
+`-web` port. Each starts from dummy data or a real repository, keeps its state
+or theme preference under `os.UserConfigDir()/ownframe/<name>/` (with a
+data-directory flag where offered), and documents run steps in its README.
 
 ## Run
 
@@ -234,6 +234,7 @@ The remaining ticks are input or I/O bridges, not animation:
 |---|---|
 | [css-preview](css-preview) | Manual catalog harness: plays one declared animation or transition on request so a property page can be inspected. |
 | [spreadsheet](spreadsheet) | Worker results: drains a bounded batch of fetch, edit, undo, and CSV answers, then redraws once. |
+| [git-client](git-client) | Worker results and working tree polling: drains bounded git answers, handles resize, and polls every two seconds for external changes. |
 | [download-manager](download-manager) | Worker results and progress: drains download events and repaints the retained progress operations in place. |
 | [live-log-viewer](live-log-viewer) | Worker results and follow: drains log batches, retries a snapshot, and polls the feed on a slow clock. |
 | [builder/quarry](builder/quarry) | Query results and monitor samples: drains finished queries and `monitor.Collector` snapshots through bounded channels, repaints only when something changed, and returns clean while the monitor is paused. |

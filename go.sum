@@ -34,6 +34,8 @@ github.com/chinmay-sawant/blinkless v0.2.0 h1:dt7TbZv+ZBqDLGk9HXCp8XDYcrHaYb9lId
 github.com/chinmay-sawant/blinkless v0.2.0/go.mod h1:k425oHlIBLMPCXySB9DR1ECkM6MyHZNvmdvocGGNF5c=
 github.com/chinmay-sawant/ownframe v0.0.17-0.20261217074851-5d97f9bb7afa h1:+VteKb2LqyuzB4pABTnp9dwEpeOM4LicMi8ie0EjA+E=
 github.com/chinmay-sawant/ownframe v0.0.17-0.20261217074851-5d97f9bb7afa/go.mod h1:JRnC2h3jzVVpPhOibHM5xEMafS204dKWumKqpwMYhCM=
+github.com/chinmay-sawant/ownframe v0.0.17-0.20261217095610-69199b9e99e8 h1:+ACqEjVCBTdx1Azj3BPco4n2sFk0kU7aPFNDOGX6HhE=
+github.com/chinmay-sawant/ownframe v0.0.17-0.20261217095610-69199b9e99e8/go.mod h1:JRnC2h3jzVVpPhOibHM5xEMafS204dKWumKqpwMYhCM=
 github.com/chinmay-sawant/skialess v0.1.0 h1:k4PGKyYZ7DeSIvMz3Jy4E0AdDbBJQ1QwzGXTK6cytCs=
 github.com/chinmay-sawant/skialess v0.1.0/go.mod h1:stlMH1RelN874luhOBQcROssN6jhic1JtgoCga6efmo=
 github.com/chinmay-sawant/skialess/ebiten v0.1.0 h1:hxNBwCQBLBMTqf7NyvrXrIGEdr/0TVpzLIQPYr+Gka4=
