@@ -7,14 +7,14 @@ html,body{margin:0;padding:0;background-color:var(--bg);color:var(--fg);font-fam
 button{position:relative;margin:0;padding:0;border:0;background-color:transparent;color:inherit;font:inherit;text-align:left}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .row.partial:focus-visible,.dline.partial:focus-visible{outline:none}
-.row.partial .badge{display:none}
+.row.partial .badge,.row.partial .subject,.row.partial .author,.row.partial .hash,.row.partial .chg,.row.partial .when{display:none}
 .pane{position:absolute;overflow:hidden}
 .toolbar{background-color:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 14px}
 .repo{font-weight:700;font-size:14px;letter-spacing:-0.01em;white-space:nowrap;overflow:hidden}
 .branch{flex-shrink:0;color:var(--accent);background-color:var(--btn);border:1px solid var(--btn-line);border-radius:10px;padding:2px 10px;font-size:11px;font-weight:700;line-height:16px;max-width:170px;white-space:nowrap;overflow:hidden}
 .tools{display:flex;align-items:center;gap:6px;margin-left:auto;flex-shrink:0}
 .btn{height:28px;padding:0 14px;flex-shrink:0;background-color:var(--btn);border:1px solid var(--btn-line);border-radius:14px;color:var(--fg);font-size:12px;font-weight:600;line-height:26px;text-align:center;white-space:nowrap}
-.tsearch{height:28px;width:150px;padding:0 10px;border:1px solid var(--btn-line);border-radius:14px;background-color:var(--panel);color:var(--fg);font-size:12px}
+.tsearch{height:28px;width:150px;padding:6px 10px;line-height:14px;border:1px solid var(--btn-line);border-radius:14px;background-color:var(--panel);color:var(--fg);font-size:12px}
 .btn:hover{background-color:var(--hover)}
 .btn.on{background-color:var(--sel);border-color:var(--accent);color:var(--accent)}
 .sidebar{background-color:var(--panel);border-right:1px solid var(--line)}
@@ -117,7 +117,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .sbs .sn{display:inline-block;width:34px;margin-right:6px;text-align:right;color:var(--muted);font-size:10px}
 .sbs .add{background-color:var(--add-bg,rgba(46,160,67,.18))}.sbs .del{background-color:var(--del-bg,rgba(248,81,73,.18))}.sbs .empty{background-color:var(--hunk-bg)}
 .blame{position:absolute;right:8px;top:0;width:136px;height:20px;line-height:20px;overflow:hidden;color:var(--muted);font-size:10px;text-align:right}
-.tagin{position:absolute;height:24px;padding:0 8px;border:1px solid var(--btn-line);border-radius:6px;background-color:var(--panel);color:var(--fg);font-size:12px}
+.tagin{position:absolute;height:24px;padding:4px 8px;line-height:14px;border:1px solid var(--btn-line);border-radius:6px;background-color:var(--panel);color:var(--fg);font-size:12px}
 .diff-line .no{position:absolute;top:0;width:28px;height:20px;line-height:20px;text-align:right;color:var(--muted);font-family:monospace;font-size:10px}
 .diff-line .no-old{left:0}
 .diff-line .no-new{left:28px}
