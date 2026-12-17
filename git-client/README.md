@@ -16,13 +16,16 @@ go run ./git-client -repo /path/to/repo
 
 - `-repo path`: repository to open. Default `.`.
 - `-theme light|dark`: override the stored theme choice.
-- `-perf`: record pipeline timing for devtools and `-debug-addr`.
+- `-dev`: open the developer tools dock at startup. Default true, use `-dev=false` to hide it.
+- `-perf`: record pipeline timing for devtools and `-debug-addr`. Default true, use `-perf=false` to turn it off.
 - `-debug-addr host:port`: serve window profiling on a loopback address. Needs `-tags ownframe_debug`.
 - `-no-animations`: turn the CSS motion and transition drivers off.
 - `-cull`: enable the vertical cull window on the commit list. Default true, use `-cull=false` to turn off.
 - `-retain`: keep retained layout state for element patches. Default true, use `-retain=false` to turn off.
 
 The theme choice is stored in `ui.json` under `os.UserConfigDir()/ownframe/git-client/`.
+
+Developer tools open at startup with `-dev=true` and `-perf=true`. `F12` or `Ctrl+Shift+I` toggles the devtools dock.
 
 ## Keyboard
 

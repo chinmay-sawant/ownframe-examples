@@ -46,6 +46,8 @@ type Options struct {
 	Theme string
 	// DataDir holds the theme preference file. Empty uses the user config dir.
 	DataDir string
+	// DevTools opens the window devtools overlay at startup.
+	DevTools bool
 	// Perf records pipeline timing for devtools and -debug-addr.
 	Perf bool
 	// NoAnimations turns the CSS motion and transition drivers off.
@@ -163,6 +165,7 @@ func New(ctx context.Context, opts Options) (*App, error) {
 		Scrollbar:   ownframe.ScrollbarHidden,
 		CullWindow:  !opts.DisableCull,
 		RetainState: !opts.DisableRetain,
+		DevTools:    opts.DevTools,
 	}, ownframe.WithPerf(opts.Perf))
 	if err != nil {
 		return nil, err

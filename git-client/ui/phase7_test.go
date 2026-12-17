@@ -26,6 +26,126 @@ func focusNextUntil(t *testing.T, app *App, id string) {
 	t.Fatalf("focus never reached %q (last %q)", id, app.page.Form().FocusID())
 }
 
+func TestTypingUsesRealKeySequence(t *testing.T) {
+	repo := newRepo(t)
+	base := testTime()
+	writeFile(t, repo, "a.txt", "a\n")
+	g(t, repo, "add", "-A")
+	commitAt(t, repo, base, "base")
+	writeFile(t, repo, "a.txt", "changed\n")
+
+	app := newTestApp(t, repo, "")
+	app.now = func() time.Time { return base.Add(time.Hour) }
+	flush(t, app)
+	ctx := context.Background()
+	selected := app.selectedHash()
+
+	clickBox(t, app, boxByID(t, app, "commit-subject"))
+	if got := app.page.Edit().FocusedField(); got != "commit-subject" {
+		t.Fatalf("focused field = %q, want commit-subject", got)
+	}
+
+	text := "jsurfi typed"
+	for _, ch := range text {
+		key := string(ch)
+		if ch == ' ' {
+			key = "space"
+		}
+
+		if err := app.page.Edit().KeyDown(ctx, key); err != nil {
+			t.Fatal(err)
+		}
+
+		if err := app.page.Edit().Type(ctx, string(ch)); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	if app.commitSubj != text {
+		t.Fatalf("subject = %q, want %q", app.commitSubj, text)
+	}
+
+	if app.selectedHash() != selected || app.showInsights || len(app.status.Staged()) != 0 {
+		t.Fatal("typing in the subject triggered a shortcut")
+	}
+
+	clickBox(t, app, boxByID(t, app, "commit-body"))
+	if got := app.page.Edit().FocusedField(); got != "commit-body" {
+		t.Fatalf("focused field = %q, want commit-body", got)
+	}
+
+	for _, part := range []string{"line one", "\n", "line two"} {
+		if part == "\n" {
+			if err := app.page.Edit().KeyDown(ctx, "enter"); err != nil {
+				t.Fatal(err)
+			}
+
+			continue
+		}
+
+		if err := app.page.Edit().Type(ctx, part); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	if !strings.Contains(app.commitBody, "line one") || !strings.Contains(app.commitBody, "line two") {
+		t.Fatalf("body = %q", app.commitBody)
+	}
+
+	if err := app.page.Edit().Backspace(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	if strings.HasSuffix(app.commitBody, "\n") {
+		t.Fatalf("backspace did not edit body: %q", app.commitBody)
+	}
+}
+
+func TestTypingSurvivesRedrawAndPolling(t *testing.T) {
+	repo := newRepo(t)
+	base := testTime()
+	writeFile(t, repo, "a.txt", "a\n")
+	g(t, repo, "add", "-A")
+	commitAt(t, repo, base, "base")
+
+	app := newTestApp(t, repo, "")
+	app.now = func() time.Time { return base.Add(time.Hour) }
+	flush(t, app)
+	ctx := context.Background()
+
+	clickBox(t, app, boxByID(t, app, "commit-subject"))
+	if err := app.page.Edit().Type(ctx, "abc"); err != nil {
+		t.Fatal(err)
+	}
+
+	// Auto polling must skip while a form field has focus.
+	app.pollEvery = autoPollEvery
+	app.lastPoll = time.Now().Add(-2 * autoPollEvery)
+	if err := app.page.Testing().Tick(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	if !app.work.idle() || app.loading {
+		t.Fatal("polling ran while the commit subject was focused")
+	}
+
+	if err := app.Redraw(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	if got := app.page.Edit().FocusedField(); got != "commit-subject" {
+		t.Fatalf("focus lost after redraw: %q", got)
+	}
+
+	if err := app.page.Edit().Type(ctx, "d"); err != nil {
+		t.Fatal(err)
+	}
+
+	if app.commitSubj != "abcd" {
+		t.Fatalf("subject after redraw = %q, want abcd", app.commitSubj)
+	}
+}
+
 func TestOptionsFlags(t *testing.T) {
 	repo := newRepo(t)
 	commitAt(t, repo, testTime(), "base")
@@ -35,6 +155,7 @@ func TestOptionsFlags(t *testing.T) {
 		Width:         testWidth,
 		Height:        testHeight,
 		DataDir:       t.TempDir(),
+		DevTools:      true,
 		Perf:          true,
 		NoAnimations:  true,
 		DisableCull:   true,
@@ -46,6 +167,10 @@ func TestOptionsFlags(t *testing.T) {
 
 	t.Cleanup(func() { _ = app.Close() })
 	flush(t, app)
+
+	if !app.page.Testing().DevTools() {
+		t.Fatal("DevTools option did not open the developer overlay")
+	}
 
 	if !app.page.Window().Perf() {
 		t.Fatal("Perf option did not enable pipeline timing")

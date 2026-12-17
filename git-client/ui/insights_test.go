@@ -166,7 +166,7 @@ func TestCommitGraphLanesBadgesAndStats(t *testing.T) {
 		{0x09, 0x69, 0xda}, {0x1a, 0x7f, 0x37}, {0xbf, 0x39, 0x89}, {0x9a, 0x67, 0x00},
 		{0x82, 0x50, 0xdf}, {0xcf, 0x22, 0x2e}, {0x0a, 0x7e, 0x8c}, {0x6e, 0x77, 0x81},
 	}
-	x := view.History.X + 8 + mergeRow.DotX
+	x := view.History.X + 10 + mergeRow.DotX
 	y := view.History.Y + mergeRow.Top + mergeRow.DotY
 	if got := pixel(t, app, x, y); !near(got, laneColors[mergeRow.Color]) {
 		t.Fatalf("merge dot pixel = %v, want lane color %v", got, laneColors[mergeRow.Color])

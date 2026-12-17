@@ -28,6 +28,7 @@ type sideEntry struct {
 	ID      string
 	Action  template.URL
 	Label   string
+	Hint    string
 	Text    string
 	Class   string
 	File    bool
@@ -121,7 +122,7 @@ func (a *App) buildButtons() []Button {
 	return []Button{
 		{ID: "btn-fetch", Action: act("fetch"), Text: "Fetch", Label: "Fetch remote branches"},
 		{ID: "btn-refresh", Action: act("refresh"), Text: "Refresh", Label: "Refresh repository"},
-		{ID: "btn-insights", Action: act("insights"), Text: "Insights", Label: "Toggle activity and contributor charts"},
+		{ID: "btn-insights", Action: act("insights"), Text: "Insights", Label: "Toggle activity and contributor charts", Active: a.showInsights},
 		{ID: "btn-theme", Action: act("theme"), Text: themeText, Label: "Toggle light and dark theme"},
 	}
 }
@@ -170,16 +171,17 @@ func sideEntries(branches []gitcli.Branch, st gitcli.Status) []sideEntry {
 	unstaged := st.Unstaged()
 	entries := make([]sideEntry, 0, len(branches)+len(staged)+len(unstaged)+branchGroupCount+changeGroupCount)
 
-	stagedText := fmt.Sprintf("Staged (%d)", len(staged))
+	stagedHint := ""
 	if len(staged) > 0 {
-		stagedText += "  [unstage all]"
+		stagedHint = "Unstage all"
 	}
 
 	entries = append(entries, sideEntry{
 		ID:     "group-staged",
 		Action: optionalAction("unstage-all", len(staged) > 0),
 		Label:  "Unstage all staged changes",
-		Text:   stagedText,
+		Hint:   stagedHint,
+		Text:   fmt.Sprintf("Staged (%d)", len(staged)),
 		Class:  "group",
 	})
 
@@ -197,16 +199,17 @@ func sideEntries(branches []gitcli.Branch, st gitcli.Status) []sideEntry {
 		})
 	}
 
-	unstagedText := fmt.Sprintf("Unstaged (%d)", len(unstaged))
+	unstagedHint := ""
 	if len(unstaged) > 0 {
-		unstagedText += "  [stage all]"
+		unstagedHint = "Stage all"
 	}
 
 	entries = append(entries, sideEntry{
 		ID:     "group-unstaged",
 		Action: optionalAction("stage-all", len(unstaged) > 0),
 		Label:  "Stage all unstaged changes",
-		Text:   unstagedText,
+		Hint:   unstagedHint,
+		Text:   fmt.Sprintf("Unstaged (%d)", len(unstaged)),
 		Class:  "group",
 	})
 
@@ -288,6 +291,7 @@ func buildSideItems(entries []sideEntry, lay paneLayout, offset int) []SideItem 
 			ID:      e.ID,
 			Action:  e.Action,
 			Label:   e.Label,
+			Hint:    e.Hint,
 			Class:   e.Class,
 			Text:    e.Text,
 			File:    e.File,

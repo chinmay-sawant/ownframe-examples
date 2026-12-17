@@ -38,6 +38,7 @@ type Button struct {
 	Action template.URL
 	Text   string
 	Label  string
+	Active bool
 }
 
 // SideItem is one visible sidebar row.
@@ -47,6 +48,7 @@ type SideItem struct {
 	ID      string
 	Action  template.URL
 	Label   string
+	Hint    string
 	Class   string
 	Text    string
 	File    bool

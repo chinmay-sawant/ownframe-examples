@@ -48,6 +48,10 @@ func (a *App) pollWorkingTree() {
 		return
 	}
 
+	if a.page.Edit().FocusedField() != "" {
+		return
+	}
+
 	if a.lastPoll.IsZero() {
 		a.lastPoll = time.Now()
 

@@ -15,7 +15,8 @@ import (
 func main() {
 	repoDir := flag.String("repo", ".", "path to the git repository")
 	theme := flag.String("theme", "", "light or dark (default the stored choice)")
-	perf := flag.Bool("perf", false, "record pipeline timing for devtools and -debug-addr")
+	devTools := flag.Bool("dev", true, "open the developer tools dock at startup")
+	perf := flag.Bool("perf", true, "record pipeline timing for devtools and -debug-addr")
 	debugAddr := flag.String("debug-addr", "", "serve window profiling on this loopback address (needs -tags ownframe_debug)")
 	noAnimations := flag.Bool("no-animations", false, "turn the CSS motion and transition drivers off")
 	cull := flag.Bool("cull", true, "enable the vertical cull window on the commit list")
@@ -32,6 +33,7 @@ func main() {
 	app, err := ui.New(ctx, ui.Options{
 		Repo:          repo,
 		Theme:         *theme,
+		DevTools:      *devTools,
 		Perf:          *perf,
 		NoAnimations:  *noAnimations,
 		DisableCull:   !*cull,

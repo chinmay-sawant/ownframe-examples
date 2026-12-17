@@ -69,11 +69,11 @@ func TestWorkingTreeListsCountsAndStageUnstage(t *testing.T) {
 	view := app.View()
 	stagedGroup := sideItemByID(t, view, "group-staged")
 	unstagedGroup := sideItemByID(t, view, "group-unstaged")
-	if stagedGroup.Text != "Staged (1)  [unstage all]" || string(stagedGroup.Action) != "unstage-all" {
+	if stagedGroup.Text != "Staged (1)" || stagedGroup.Hint != "Unstage all" || string(stagedGroup.Action) != "unstage-all" {
 		t.Fatalf("staged group = %+v", stagedGroup)
 	}
 
-	if unstagedGroup.Text != "Unstaged (4)  [stage all]" || string(unstagedGroup.Action) != "stage-all" {
+	if unstagedGroup.Text != "Unstaged (4)" || unstagedGroup.Hint != "Stage all" || string(unstagedGroup.Action) != "stage-all" {
 		t.Fatalf("unstaged group = %+v", unstagedGroup)
 	}
 

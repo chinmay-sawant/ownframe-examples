@@ -23,8 +23,8 @@ const (
 	RowOverscan = 2
 	WheelStep   = 48
 
-	CommitBoxH     = 152
-	CommitPad      = 8
+	CommitBoxH     = 186
+	CommitPad      = 10
 	commitBoxSides = 2
 
 	DiffCodeLeft = 72
