@@ -287,19 +287,34 @@ func optionalAction(action string, on bool) template.URL {
 // buildSideItems windows the sidebar entries for the sidebar list above the
 // commit box.
 func buildSideItems(entries []sideEntry, lay paneLayout, offset int) []SideItem {
-	start, end := rowWindow(offset, sidebarListH(lay), SideRowH, len(entries), RowOverscan)
+	listH := sidebarListH(lay)
+	start, end := rowWindow(offset, listH, SideRowH, len(entries), RowOverscan)
 	out := make([]SideItem, 0, end-start)
 
 	for i := start; i < end; i++ {
+		top := i*SideRowH - offset
+		if top+SideRowH <= 0 || top >= listH {
+			continue
+		}
+
 		e := entries[i]
+		class := e.Class
+		if top < 0 || top+SideRowH > listH {
+			if class != "" {
+				class += " "
+			}
+
+			class += "partial"
+		}
+
 		out = append(out, SideItem{
-			Top:     i*SideRowH - offset,
+			Top:     top,
 			H:       SideRowH,
 			ID:      e.ID,
 			Action:  e.Action,
 			Label:   e.Label,
 			Hint:    e.Hint,
-			Class:   e.Class,
+			Class:   class,
 			Text:    e.Text,
 			File:    e.File,
 			Status:  e.Status,
@@ -411,6 +426,14 @@ func (a *App) buildRows(lay paneLayout) []RowView {
 			}
 
 			class += "alt"
+		}
+
+		if top < 0 || top+CommitRowH > lay.History.H {
+			if class != "" {
+				class += " "
+			}
+
+			class += "partial"
 		}
 
 		segs := graphSegs(g.Segs, dotX, dotY, maxLanes)

@@ -462,8 +462,16 @@ func buildDetailLines(entries []DetailLine, lay paneLayout, offset, scrollX int)
 	out := make([]DetailLine, 0, end-start)
 
 	for i := start; i < end; i++ {
+		top := i*DetailRowH - offset
+		// Render only rows fully inside the pane. Partial rows let inner
+		// bars such as the file stat bar paint above the pane, over the
+		// toolbar.
+		if top < 0 || top+DetailRowH > lay.Detail.H {
+			continue
+		}
+
 		row := entries[i]
-		row.Top = i*DetailRowH - offset
+		row.Top = top
 		row.H = DetailRowH
 		if row.Diff {
 			row.CodeX = DiffCodeLeft - scrollX

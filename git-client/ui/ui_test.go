@@ -314,8 +314,15 @@ func TestCommitListWindowedAndWheelScrolls(t *testing.T) {
 
 	sideCount := len(sideEntries(app.branches, app.status))
 	sideStart, sideEnd := rowWindow(0, sidebarListH(lay), SideRowH, sideCount, RowOverscan)
-	if len(app.View().SideItems) != sideEnd-sideStart {
-		t.Fatalf("windowed sidebar items = %d, want %d", len(app.View().SideItems), sideEnd-sideStart)
+	wantSide := 0
+	for i := sideStart; i < sideEnd; i++ {
+		if top := i * SideRowH; top+SideRowH > 0 && top < sidebarListH(lay) {
+			wantSide++
+		}
+	}
+
+	if len(app.View().SideItems) != wantSide {
+		t.Fatalf("windowed sidebar items = %d, want %d", len(app.View().SideItems), wantSide)
 	}
 
 	took, err = app.onWheel(ctx, float64(lay.Sidebar.X+10), float64(lay.Sidebar.Y+10), 0, 1)
