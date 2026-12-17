@@ -326,6 +326,8 @@ func (a *App) scopeFactLines(q scopeQuery, paneW int) []string {
 		lines = append(lines, fmt.Sprintf("Busiest file · %s · +%d −%d", clip(f.Path, insightPathClip), f.Added, f.Removed))
 	}
 
+	lines = append(lines, trendLines(s)...)
+
 	if len(s.Sides) > 0 {
 		lines = append(lines, mergeStory(s))
 		for _, side := range s.Sides {

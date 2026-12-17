@@ -26,9 +26,19 @@ type Ref struct {
 	Head bool
 }
 
+// CommitFile is one path in a commit's numstat. Binary files are omitted
+// because git prints "-" instead of a line count.
+type CommitFile struct {
+	Path    string
+	Added   int
+	Removed int
+}
+
 // Commit is one history entry. Added and Removed are the line counts of the
 // change against the first parent. For a merge commit they are the lines the
 // merge brought in from its other parents, not the whole branch history.
+// Files is that same numstat, one row per path, so a scope read can rank
+// files without a second git log.
 type Commit struct {
 	Hash    string
 	Parents []string
@@ -39,6 +49,7 @@ type Commit struct {
 	Refs    []Ref
 	Added   int
 	Removed int
+	Files   []CommitFile
 }
 
 // Short is the first seven characters of the hash.
@@ -178,6 +189,11 @@ func ParseLog(out string) []Commit {
 
 			commits[current].Added += added
 			commits[current].Removed += removed
+			commits[current].Files = append(commits[current].Files, CommitFile{
+				Path:    parts[2],
+				Added:   added,
+				Removed: removed,
+			})
 		}
 	}
 

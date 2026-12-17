@@ -4,6 +4,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/chinmay-sawant/ownframe-examples/git-client/gitcli"
 )
 
 func setAuthor(t *testing.T, name string) {
@@ -258,5 +260,20 @@ func TestCommitGraphLanesBadgesAndStats(t *testing.T) {
 
 	if !boxHasText(t, app, fileRow.ID, "+1 -0") {
 		t.Fatal("stat counts missing from rendered file row")
+	}
+}
+
+func TestTrendLines(t *testing.T) {
+	s := gitcli.ScopeStats{
+		Weeks:    []gitcli.WeekTrend{{Week: "2026-W01", Commits: 1}, {Week: "2026-W02", Commits: 4}},
+		Hotspots: []gitcli.Hotspot{{Path: "a.go", Commits: 3}},
+		BusFiles: []gitcli.BusFile{{Path: "a.go", Author: "Ada", Share: 90}},
+		Sizes:    []gitcli.SizeBucket{{Label: "1–10", Count: 2}},
+		Hours:    []gitcli.HourCount{{Hour: 9, Count: 2}},
+	}
+
+	lines := trendLines(s)
+	if len(lines) != 5 || !strings.Contains(lines[0], "█") {
+		t.Fatalf("lines %q", lines)
 	}
 }

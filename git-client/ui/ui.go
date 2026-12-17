@@ -97,6 +97,7 @@ type App struct {
 	scope        gitcli.ScopeStats
 	scopeKey     string
 	scopeLoading bool
+	reportNote   string
 	scopeGen     uint64
 
 	listScroll   int

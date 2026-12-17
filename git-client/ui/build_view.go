@@ -125,12 +125,18 @@ func (a *App) buildButtons() []Button {
 		themeText = "Theme: Dark"
 	}
 
-	return []Button{
+	buttons := []Button{
 		{ID: "btn-fetch", Action: act("fetch"), Text: "Fetch", Label: "Fetch remote branches"},
 		{ID: "btn-refresh", Action: act("refresh"), Text: "Refresh", Label: "Refresh repository"},
 		{ID: "btn-insights", Action: act("insights"), Text: "Insights", Label: "Toggle code and merge insights", Active: a.showInsights},
 		{ID: "btn-theme", Action: act("theme"), Text: themeText, Label: "Toggle light and dark theme"},
 	}
+
+	if a.showInsights && a.scopeKey != "" {
+		buttons = append(buttons, Button{ID: "btn-report", Action: act("report"), Text: "Report", Label: "Save the insights as a Markdown report"})
+	}
+
+	return buttons
 }
 
 // statusText builds the status bar line.
@@ -160,6 +166,10 @@ func (a *App) statusText() string {
 
 	if a.statusErr != "" {
 		parts = append(parts, "error: "+a.statusErr)
+	}
+
+	if a.reportNote != "" {
+		parts = append(parts, a.reportNote)
 	}
 
 	return joinStatus(parts...)

@@ -2,6 +2,8 @@ package gitcli
 
 import (
 	"context"
+	"fmt"
+	"os"
 	"strings"
 	"testing"
 )
@@ -230,5 +232,56 @@ func TestSummarizeNumstatAndOverlap(t *testing.T) {
 	shared := overlapping([][]string{{"a.go", "b.go"}, {"b.go", "c.go"}, {"b.go"}})
 	if len(shared) != 1 || shared[0] != "b.go" {
 		t.Fatalf("shared = %+v", shared)
+	}
+}
+
+func TestScopeTrends(t *testing.T) {
+	r := newRepo(t)
+	write(t, r, "a.go", "1\n")
+	g(t, r, "add", ".")
+	g(t, r, "commit", "-q", "-m", "base")
+	g(t, r, "checkout", "-q", "-b", "feat")
+
+	for i := 0; i < 3; i++ {
+		write(t, r, "a.go", strings.Repeat("x\n", i+2))
+		write(t, r, "a_test.go", strings.Repeat("y\n", i+1))
+		g(t, r, "add", ".")
+		g(t, r, "commit", "-q", "-m", fmt.Sprintf("c%d", i))
+	}
+
+	s, err := r.Scope(context.Background(), ScopeRequest{Base: "main", Head: "feat"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(s.Weeks) == 0 || s.Weeks[len(s.Weeks)-1].Commits != 3 {
+		t.Fatalf("weeks %+v", s.Weeks)
+	}
+
+	if len(s.Hotspots) == 0 || s.Hotspots[0].Commits != 3 {
+		t.Fatalf("hotspots %+v", s.Hotspots)
+	}
+
+	if len(s.BusFiles) == 0 || s.BusFiles[0].Share != 100 {
+		t.Fatalf("bus %+v", s.BusFiles)
+	}
+
+	total := 0
+	for _, z := range s.Sizes {
+		total += z.Count
+	}
+
+	if total != 3 || len(s.Hours) == 0 {
+		t.Fatalf("sizes %+v hours %+v", s.Sizes, s.Hours)
+	}
+
+	path, err := s.WriteReport(t.TempDir(), "Report")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	body, _ := os.ReadFile(path)
+	if !strings.Contains(string(body), "Churn hotspots") {
+		t.Fatal(string(body))
 	}
 }

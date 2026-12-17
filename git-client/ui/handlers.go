@@ -117,6 +117,8 @@ func (a *App) onClick(_ context.Context, box ownframe.Box) error {
 		a.amend = !a.amend
 	case "insights":
 		a.keyInsights()
+	case "report":
+		a.saveReport()
 	default:
 		return nil
 	}

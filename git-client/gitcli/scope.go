@@ -26,6 +26,17 @@ const (
 	scopeBaseTries = 4
 	hotDirPercent  = 100
 	shortRevLen    = 7
+	busFactorMin   = 80
+	sizeSmallMax   = 10
+	sizeMidMax     = 50
+	sizeLargeMax   = 200
+	reportPerm     = 0o600
+
+	sizeLabelSmall = "1–10"
+	sizeLabelMid   = "11–50"
+	sizeLabelLarge = "51–200"
+	sizeLabelHuge  = "201+"
+	reportName     = "git-client-report.md"
 )
 
 // ScopeRequest selects the range Scope reads.
@@ -102,6 +113,58 @@ type ScopeStats struct {
 	Target      string
 	Sides       []MergeSide
 	Shared      []string
+	// Weeks groups the range by ISO week in UTC, oldest week first.
+	// Lines is added plus removed. TestFiles and CodeFiles are distinct
+	// paths touched that week.
+	Weeks []WeekTrend
+	// Hotspots are the files changed in the most commits, capped like HotFiles.
+	// The count is commits, not the line totals in HotFiles.
+	Hotspots []Hotspot
+	// BusFiles are files whose line touches belong at least 80% to one author,
+	// or that have only one author. Share is that percent. Capped like HotFiles.
+	BusFiles []BusFile
+	// Sizes counts commits by lines changed (added plus removed):
+	// 1–10, 11–50, 51–200, 201+. Zero-line commits are left out.
+	// Empty when the range has no commits.
+	Sizes []SizeBucket
+	// Hours counts commits by hour of day in UTC, hour ascending.
+	// Hours with no commits are omitted.
+	Hours []HourCount
+}
+
+// WeekTrend is one ISO week of a scope, in the oldest-first Weeks slice.
+type WeekTrend struct {
+	Week      string
+	Commits   int
+	Lines     int
+	TestFiles int
+	CodeFiles int
+}
+
+// Hotspot is a file ranked by how many commits in the range touch it.
+type Hotspot struct {
+	Path    string
+	Commits int
+}
+
+// BusFile is a file written mostly by one author.
+// Share is that author's percent of the file's line touches.
+type BusFile struct {
+	Path   string
+	Author string
+	Share  int
+}
+
+// SizeBucket is one commit-size band. Label is stable: 1–10, 11–50, 51–200, 201+.
+type SizeBucket struct {
+	Label string
+	Count int
+}
+
+// HourCount is how many commits fall in one UTC hour. Hour is 0 through 23.
+type HourCount struct {
+	Hour  int
+	Count int
 }
 
 type counted struct {
@@ -219,6 +282,8 @@ func (r *Repo) Scope(ctx context.Context, req ScopeRequest) (ScopeStats, error) 
 		stats.LargestDel = largest.Removed
 	}
 
+	applyTrends(&stats, commits)
+
 	if req.Merge {
 		if err := r.attachMergeSides(ctx, &stats); err != nil {
 			return emptyScope(), err
@@ -245,6 +310,11 @@ func emptyScope() ScopeStats {
 		HotFiles:   []ScopePath{},
 		Sides:      []MergeSide{},
 		Shared:     []string{},
+		Weeks:      []WeekTrend{},
+		Hotspots:   []Hotspot{},
+		BusFiles:   []BusFile{},
+		Sizes:      []SizeBucket{},
+		Hours:      []HourCount{},
 	}
 }
 
@@ -372,6 +442,8 @@ func (r *Repo) fillRecent(ctx context.Context, head string, stats *ScopeStats) e
 		stats.LargestAdd = largest.Added
 		stats.LargestDel = largest.Removed
 	}
+
+	applyTrends(stats, commits)
 
 	return nil
 }
