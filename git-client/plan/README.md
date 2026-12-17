@@ -28,14 +28,14 @@ Read next: [features.md](features.md), [themes.md](themes.md),
 
 ### Phase 1: git layer (`gitcli`)
 
-- [ ] Runner: `git` with a timeout, fixed `LC_ALL=C`, no pager, no prompts
-- [ ] Status: branch line, ahead and behind, staged, unstaged, untracked, renames
-- [ ] Log: hash, parents, refs, author, date, subject, with a page size
-- [ ] Branches and tags: local, remote, current, upstream
-- [ ] Diff: unified diff parsed to files, hunks and lines with old and new numbers
-- [ ] Write operations: stage, unstage, discard, commit, checkout
-- [ ] Hunk staging through `git apply --cached`
-- [ ] Tests on temporary repositories, including a merge, a rename and a binary file
+- [x] Runner: `git` with a timeout, fixed `LC_ALL=C`, no pager, no prompts
+- [x] Status: branch line, ahead and behind, staged, unstaged, untracked, renames
+- [x] Log: hash, parents, refs, author, date, subject, with a page size
+- [x] Branches and tags: local, remote, current, upstream
+- [x] Diff: unified diff parsed to files, hunks and lines with old and new numbers
+- [x] Write operations: stage, unstage, discard, commit, checkout
+- [x] Hunk staging through `git apply --cached`
+- [x] Tests on temporary repositories, including a merge, a rename and a binary file
 
 ### Phase 2: graph (`graph`)
 
