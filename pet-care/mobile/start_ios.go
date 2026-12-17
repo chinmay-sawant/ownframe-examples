@@ -2,7 +2,7 @@
 
 package mobile
 
-import "github.com/chinmay-sawant/ownframe/examples/pet-care/store"
+import "github.com/chinmay-sawant/ownframe-examples/pet-care/store"
 
 func init() {
 	path, err := store.DefaultPath()

@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // TestConcurrentReadWrite checks that one connection serializes a writer and

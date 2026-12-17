@@ -3,9 +3,9 @@ package corebackend
 import (
 	"context"
 
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/storage"
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/ui"
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/workbook"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/storage"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/ui"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/workbook"
 )
 
 // CommitCSV applies the whole table in memory and in one storage

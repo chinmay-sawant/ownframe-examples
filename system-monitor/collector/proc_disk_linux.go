@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // diskIO is cumulative byte counts for one block device.

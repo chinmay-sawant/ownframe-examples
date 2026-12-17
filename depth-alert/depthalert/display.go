@@ -1,6 +1,6 @@
 package depthalert
 
-import "github.com/chinmay-sawant/ownframe/examples/depth-alert/alert"
+import "github.com/chinmay-sawant/ownframe-examples/depth-alert/alert"
 
 const displaySamples = 5
 

@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // TestManagerTrackDetail checks that a tracked process receives details and

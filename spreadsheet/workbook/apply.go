@@ -3,7 +3,7 @@ package workbook
 import (
 	"errors"
 
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/formula"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/formula"
 )
 
 // Apply runs the command, recalculates the formulas it affects, and pushes

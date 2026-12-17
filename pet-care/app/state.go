@@ -4,7 +4,7 @@ import (
 	"sync/atomic"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/pet-care/store"
+	"github.com/chinmay-sawant/ownframe-examples/pet-care/store"
 )
 
 type App struct {

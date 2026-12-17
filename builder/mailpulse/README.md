@@ -19,8 +19,8 @@ Reference image: https://x.com/jubayer6910/status/2116970231793058125 (engagemen
 From the repository root:
 
 ```sh
-go run ./examples/builder/mailpulse
-go run ./examples/builder/mailpulse -web
+go run ./builder/mailpulse
+go run ./builder/mailpulse -web
 ```
 
 From the `examples/` module directory:

@@ -5,8 +5,8 @@ import (
 	"errors"
 	"sync"
 
-	"github.com/chinmay-sawant/ownframe/examples/tetris/game"
-	"github.com/chinmay-sawant/ownframe/examples/tetris/store"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/game"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/store"
 )
 
 // ErrWorkerBusy reports a request refused because the worker queue is

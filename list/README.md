@@ -23,8 +23,8 @@ blinkless does not mark sticky as fixed. Pin chrome with
 `Page.SetScrollWindow` and `Page.Scroll().SetViewportPinZ`. Telegram is the worked
 example.
 
-`examples/perf-complex` is the full 480-row fixture.
-`examples/ops-console` is a small ticket list, not a windowed virtualizer.
+`perf-complex` is the full 480-row fixture.
+`ops-console` is a small ticket list, not a windowed virtualizer.
 
 Honest numbers, recorded on the perf-complex machine: 48 of 480 rows redraw
 in about 35 ms, not 16 ms. Teams 500 posts unwindowed is about 7.3 s.

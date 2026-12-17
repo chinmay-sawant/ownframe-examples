@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/perf-benchmarks/benchutil"
+	"github.com/chinmay-sawant/ownframe-examples/perf-benchmarks/benchutil"
 )
 
 // dumpApp is one headless page plus its redraw func.

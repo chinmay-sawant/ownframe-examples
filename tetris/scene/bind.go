@@ -2,7 +2,7 @@ package scene
 
 import (
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/tetris/game"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/game"
 )
 
 // ops caches the display operations the paint step changes. A Redraw or a

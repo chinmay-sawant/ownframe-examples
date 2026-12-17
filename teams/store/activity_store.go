@@ -4,7 +4,7 @@ import (
 	"context"
 	"database/sql"
 
-	"github.com/chinmay-sawant/ownframe/examples/teams/activity"
+	"github.com/chinmay-sawant/ownframe-examples/teams/activity"
 )
 
 // saveActivity replaces the feed with d.

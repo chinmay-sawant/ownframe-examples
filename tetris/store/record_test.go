@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/tetris/game"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/game"
 )
 
 func TestInvalidResultsAreRejected(t *testing.T) {

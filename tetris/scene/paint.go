@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/tetris/game"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/game"
 )
 
 // bitmapEvery throttles full repaints on a page that fell back to the

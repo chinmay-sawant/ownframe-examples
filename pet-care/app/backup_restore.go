@@ -4,8 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/chinmay-sawant/ownframe/examples/pet-care/model"
-	"github.com/chinmay-sawant/ownframe/examples/pet-care/store"
+	"github.com/chinmay-sawant/ownframe-examples/pet-care/model"
+	"github.com/chinmay-sawant/ownframe-examples/pet-care/store"
 	"strings"
 	"time"
 )

@@ -3,7 +3,7 @@ package storage
 import (
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // fixtureSamples builds three labeled fixture samples.

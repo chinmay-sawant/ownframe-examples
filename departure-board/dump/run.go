@@ -9,7 +9,7 @@ import (
 	"runtime/pprof"
 	"strings"
 
-	"github.com/chinmay-sawant/ownframe/examples/departure-board/board"
+	"github.com/chinmay-sawant/ownframe-examples/departure-board/board"
 )
 
 // RunFlag parses the -scenario list and calls Run.

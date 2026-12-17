@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/domain"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/domain"
 )
 
 // ErrUnknownJob reports an ID the engine never saw.

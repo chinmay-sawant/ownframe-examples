@@ -4,7 +4,7 @@ import (
 	"image/color"
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/builder/quarry/store"
+	"github.com/chinmay-sawant/ownframe-examples/builder/quarry/store"
 )
 
 // TestModalScrollbarsArePainted: thumbs inside the palette and dialogs are

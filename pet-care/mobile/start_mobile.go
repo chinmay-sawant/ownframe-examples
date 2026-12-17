@@ -6,7 +6,7 @@ import (
 	"context"
 	"fmt"
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/pet-care/app"
+	"github.com/chinmay-sawant/ownframe-examples/pet-care/app"
 )
 
 func start(path string) error {

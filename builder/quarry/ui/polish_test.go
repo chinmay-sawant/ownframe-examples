@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/builder/quarry/driver"
-	"github.com/chinmay-sawant/ownframe/examples/builder/quarry/store"
+	"github.com/chinmay-sawant/ownframe-examples/builder/quarry/driver"
+	"github.com/chinmay-sawant/ownframe-examples/builder/quarry/store"
 )
 
 func TestCommandPaletteSearchAndRun(t *testing.T) {

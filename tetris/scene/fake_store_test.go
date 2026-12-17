@@ -3,7 +3,7 @@ package scene
 import (
 	"errors"
 
-	"github.com/chinmay-sawant/ownframe/examples/tetris/game"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/game"
 )
 
 // errTest is a store failure the tests inject.

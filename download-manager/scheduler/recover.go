@@ -4,7 +4,7 @@ import (
 	"context"
 	"sort"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/domain"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/domain"
 )
 
 // Recover loads active jobs from the store and enqueues the queued ones.

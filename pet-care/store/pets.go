@@ -2,7 +2,7 @@ package store
 
 import (
 	"context"
-	"github.com/chinmay-sawant/ownframe/examples/pet-care/model"
+	"github.com/chinmay-sawant/ownframe-examples/pet-care/model"
 )
 
 func (s *Store) Pets(ctx context.Context) (_ []model.Pet, err error) {

@@ -15,8 +15,8 @@ import (
 	"github.com/chinmay-sawant/ownframe/ui"
 	"github.com/chinmay-sawant/ownframe/ui/virtual"
 
-	"github.com/chinmay-sawant/ownframe/examples/builder/quarry/driver"
-	"github.com/chinmay-sawant/ownframe/examples/builder/quarry/sqlkit"
+	"github.com/chinmay-sawant/ownframe-examples/builder/quarry/driver"
+	"github.com/chinmay-sawant/ownframe-examples/builder/quarry/sqlkit"
 )
 
 // gridOverscan is zero: rows are whole and snapped, and rows outside the

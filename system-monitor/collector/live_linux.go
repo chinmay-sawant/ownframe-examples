@@ -5,7 +5,7 @@ package collector
 import (
 	"os"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // liveSource returns the /proc source on Linux.

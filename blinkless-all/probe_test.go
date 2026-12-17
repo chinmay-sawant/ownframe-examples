@@ -15,7 +15,7 @@ import (
 // values the engine exported for it, so a new example can be written against
 // what the engine really says. It only runs when OWNFRAME_PROBE_HTML is set:
 //
-//	OWNFRAME_PROBE_HTML='<div id="a" style="block-step:24px">x</div>' go test -run TestProbeExportedValues$ -v ./examples/blinkless-all
+//	OWNFRAME_PROBE_HTML='<div id="a" style="block-step:24px">x</div>' go test -run TestProbeExportedValues$ -v ./blinkless-all
 func TestProbeExportedValues(t *testing.T) {
 	snip := os.Getenv("OWNFRAME_PROBE_HTML")
 	if snip == "" {

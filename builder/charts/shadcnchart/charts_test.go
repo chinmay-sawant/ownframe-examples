@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/builder/charts/shadcnchart"
+	"github.com/chinmay-sawant/ownframe-examples/builder/charts/shadcnchart"
 	"github.com/chinmay-sawant/ownframe/ui"
 )
 

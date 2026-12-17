@@ -9,7 +9,7 @@ import (
 	"os/exec"
 	"strings"
 
-	"github.com/chinmay-sawant/ownframe/examples/desktop-cat/cat"
+	"github.com/chinmay-sawant/ownframe-examples/desktop-cat/cat"
 )
 
 // WSLg does not carry this window's alpha and input regions to Windows.

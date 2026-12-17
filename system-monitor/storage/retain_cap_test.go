@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // TestRetainTrimsRawCap checks that the raw table cap removes the oldest rows

@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 
-	"github.com/chinmay-sawant/ownframe/examples/lg-remote/ws"
+	"github.com/chinmay-sawant/ownframe-examples/lg-remote/ws"
 )
 
 func (c *Client) read(conn *ws.Conn) {

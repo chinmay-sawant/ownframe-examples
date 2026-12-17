@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/tetris/game"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/game"
 )
 
 // feed runs d worth of fixed steps and collects the actions.

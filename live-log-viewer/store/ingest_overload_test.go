@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/entry"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/entry"
 )
 
 func TestIngestOverloadLoss(t *testing.T) {

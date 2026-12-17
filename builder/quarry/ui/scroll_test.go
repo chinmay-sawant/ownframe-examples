@@ -9,8 +9,8 @@ import (
 	"testing"
 
 	"github.com/chinmay-sawant/ownframe/components/chadcn"
-	"github.com/chinmay-sawant/ownframe/examples/builder/quarry/driver"
-	"github.com/chinmay-sawant/ownframe/examples/builder/quarry/store"
+	"github.com/chinmay-sawant/ownframe-examples/builder/quarry/driver"
+	"github.com/chinmay-sawant/ownframe-examples/builder/quarry/store"
 )
 
 // bigGrid loads a 1000-row result so the grid overflows.

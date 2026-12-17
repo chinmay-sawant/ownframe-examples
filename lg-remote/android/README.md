@@ -9,6 +9,6 @@ All Android mobile example APKs are listed in
 files live under the ignored `temp/android-release-signing/` directory. Keep
 a secure backup of the key because updates must use the same signing identity.
 
-The app uses the shared `examples/android-host` module for window insets and
+The app uses the shared `android-host` module for window insets and
 Android lifecycle handling. The generated AAR and Gradle outputs are ignored;
 the release APK is the deliverable.

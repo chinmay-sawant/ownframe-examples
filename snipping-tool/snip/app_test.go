@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/snipping-tool/snip"
+	"github.com/chinmay-sawant/ownframe-examples/snipping-tool/snip"
 )
 
 // TestMain keeps every test off the desktop clipboard.

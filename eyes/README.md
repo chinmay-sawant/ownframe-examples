@@ -6,8 +6,8 @@ happy, worried, focused, excited, shy, nervous, relieved, sad, scared, and
 frustrated. The spiral also reacts to device motion on Android.
 
 ```sh
-go run ./examples/eyes          # desktop window, landscape 960x540
-go run ./examples/eyes -web     # browser on 127.0.0.1:8140
+go run ./eyes          # desktop window, landscape 960x540
+go run ./eyes -web     # browser on 127.0.0.1:8140
 ```
 
 The AUTO button cycles through all 21 expressions. Each holds for 8 seconds;
@@ -40,6 +40,6 @@ ADB=/mnt/c/Users/<you>/platform-tools/adb.exe sh scripts/android-eyes.sh install
 ```
 
 Build the signed arm64 APK with `scripts/android-release.sh eyes`. The checked-in
-artifact is `examples/eyes/android/artifacts/eyes-arm64-release.apk`.
+artifact is `eyes/android/artifacts/eyes-arm64-release.apk`.
 
 The app is `com.chinmaysawant.eyes`.

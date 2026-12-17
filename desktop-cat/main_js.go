@@ -7,7 +7,7 @@ import (
 	"log"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/desktop-cat/cat"
+	"github.com/chinmay-sawant/ownframe-examples/desktop-cat/cat"
 )
 
 func main() {

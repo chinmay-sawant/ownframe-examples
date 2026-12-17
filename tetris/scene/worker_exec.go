@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/tetris/store"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/store"
 )
 
 // exec runs one request against the store with a bounded deadline.

@@ -3,7 +3,7 @@ package workbook
 import (
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/formula"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/formula"
 )
 
 func TestSeedDummy(t *testing.T) {

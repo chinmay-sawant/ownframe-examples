@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/lg-remote/ws"
+	"github.com/chinmay-sawant/ownframe-examples/lg-remote/ws"
 )
 
 func testClient(t *testing.T, payload func(map[string]any) map[string]any) *Client {

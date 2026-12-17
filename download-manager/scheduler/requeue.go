@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/domain"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/domain"
 )
 
 // requeue moves a job from a paused or terminal state back to queued.

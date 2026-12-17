@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/entry"
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/parser"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/entry"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/parser"
 )
 
 // Ingest builds an Ingestor for a stored source. It reads the committed

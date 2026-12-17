@@ -5,7 +5,7 @@
 // reports. Do not call ownframe.Run from this package.
 package mobile
 
-import "github.com/chinmay-sawant/ownframe/examples/lg-remote/bridge"
+import "github.com/chinmay-sawant/ownframe-examples/lg-remote/bridge"
 
 // Dummy exists so ebitenmobile bind will compile this package.
 func Dummy() {}

@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // staleRing is how long a series keeps its points after the source stops

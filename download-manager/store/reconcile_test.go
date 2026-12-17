@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/domain"
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/transfer"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/domain"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/transfer"
 )
 
 // reconcileJob stores one row with a fresh destination directory.

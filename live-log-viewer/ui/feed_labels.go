@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/entry"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/entry"
 )
 
 // setLabel caches a source display name for entry rows.

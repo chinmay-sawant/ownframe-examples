@@ -3,7 +3,7 @@ package reader
 import (
 	"context"
 
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/entry"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/entry"
 )
 
 // Read produces the next bounded batch. A live rate that outran the consumer

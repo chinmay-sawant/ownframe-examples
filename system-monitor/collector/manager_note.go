@@ -4,7 +4,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // recordError stores the latest failure for one step.

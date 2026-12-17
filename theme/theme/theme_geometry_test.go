@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/theme/theme"
+	"github.com/chinmay-sawant/ownframe-examples/theme/theme"
 )
 
 // boxByID returns the box with id.

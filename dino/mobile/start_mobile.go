@@ -7,7 +7,7 @@ import (
 	"fmt"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/dino/dino"
+	"github.com/chinmay-sawant/ownframe-examples/dino/dino"
 )
 
 func start() error {

@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/fixture"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/fixture"
 )
 
 // TestHTTPResumesRange seeds a partial and validates a 206 resume.

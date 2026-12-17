@@ -7,7 +7,7 @@ import (
 	"fmt"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/gpu-bench/bench"
+	"github.com/chinmay-sawant/ownframe-examples/gpu-bench/bench"
 )
 
 // autoSeconds is how long each painter is sampled on the phone. The run starts

@@ -1,6 +1,6 @@
 package depthalert
 
-import "github.com/chinmay-sawant/ownframe/examples/depth-alert/alert"
+import "github.com/chinmay-sawant/ownframe-examples/depth-alert/alert"
 
 func (d *displayFilter) setState(next alert.State) bool {
 	if next == d.state {

@@ -10,7 +10,7 @@ import (
 	"log"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/lg-remote/remote"
+	"github.com/chinmay-sawant/ownframe-examples/lg-remote/remote"
 )
 
 func main() {

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/departure-board/board"
+	"github.com/chinmay-sawant/ownframe-examples/departure-board/board"
 )
 
 // midAction runs the scenario's mid action. "rotate" takes the tick's

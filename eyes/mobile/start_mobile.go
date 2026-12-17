@@ -7,7 +7,7 @@ import (
 	"fmt"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/eyes/eyes"
+	"github.com/chinmay-sawant/ownframe-examples/eyes/eyes"
 )
 
 var app *eyes.App

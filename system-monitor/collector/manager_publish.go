@@ -1,7 +1,7 @@
 package collector
 
 import (
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // publishSample merges one raw sample with the previous one and stores it as

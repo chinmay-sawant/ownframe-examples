@@ -7,7 +7,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/login/login"
+	"github.com/chinmay-sawant/ownframe-examples/login/login"
 )
 
 func TestLoginFillsAndCentersTheFrame(t *testing.T) {

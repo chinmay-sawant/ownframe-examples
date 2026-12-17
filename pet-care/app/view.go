@@ -1,6 +1,6 @@
 package app
 
-import "github.com/chinmay-sawant/ownframe/examples/pet-care/model"
+import "github.com/chinmay-sawant/ownframe-examples/pet-care/model"
 
 type View struct {
 	Screen, Status, Error, Theme, Search, StorageWarning string

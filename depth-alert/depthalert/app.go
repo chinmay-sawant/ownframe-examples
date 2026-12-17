@@ -5,7 +5,7 @@ import (
 	"sync"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/depth-alert/alert"
+	"github.com/chinmay-sawant/ownframe-examples/depth-alert/alert"
 )
 
 // App presents the latest Android depth summary in an OwnFrame page.

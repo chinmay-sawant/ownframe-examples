@@ -3,7 +3,7 @@ package scene
 import (
 	"strconv"
 
-	"github.com/chinmay-sawant/ownframe/examples/tetris/game"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/game"
 )
 
 // boardCells lays out the 10x20 board cells.

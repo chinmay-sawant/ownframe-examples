@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/tetris/game"
-	"github.com/chinmay-sawant/ownframe/examples/tetris/store"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/game"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/store"
 )
 
 // pump ticks until ok holds, or fails after five seconds.

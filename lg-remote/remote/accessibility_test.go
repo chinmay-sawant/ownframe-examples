@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/lg-remote/bridge"
+	"github.com/chinmay-sawant/ownframe-examples/lg-remote/bridge"
 )
 
 func TestNativeAccessibilityTracksViewportAndActions(t *testing.T) {

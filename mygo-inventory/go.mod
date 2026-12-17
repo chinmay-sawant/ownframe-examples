@@ -1,4 +1,4 @@
-module github.com/chinmay-sawant/ownframe/examples/mygo-inventory
+module github.com/chinmay-sawant/ownframe-examples/mygo-inventory
 
 go 1.27.3
 

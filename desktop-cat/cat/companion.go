@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/desktop-cat/assets"
+	"github.com/chinmay-sawant/ownframe-examples/desktop-cat/assets"
 )
 
 // Companion owns the UI. Inbox is safe for concurrent agent requests.

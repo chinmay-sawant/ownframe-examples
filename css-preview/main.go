@@ -13,7 +13,7 @@ func main() {
 	height := flag.Int("height", defaultHeight, "window height in CSS pixels")
 	flag.Parse()
 	if flag.NArg() > 0 || *width <= 0 || *height <= 0 {
-		fmt.Fprintln(os.Stderr, "usage: go run ./examples/css-preview [-perf] [-debug-addr ADDR] [-width N] [-height N]")
+		fmt.Fprintln(os.Stderr, "usage: go run ./css-preview [-perf] [-debug-addr ADDR] [-width N] [-height N]")
 		os.Exit(exitUsage)
 	}
 	if err := run(*perf, *debugAddr, *width, *height); err != nil {

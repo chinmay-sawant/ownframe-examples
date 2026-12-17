@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/entry"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/entry"
 )
 
 // Query selects entries. Nil fields match everything. Cursor is a keyset

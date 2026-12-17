@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/tetris/game"
-	"github.com/chinmay-sawant/ownframe/examples/tetris/store"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/game"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/store"
 )
 
 // TestEndToEndFileStore drives the whole scene against a fresh on-disk

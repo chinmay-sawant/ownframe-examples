@@ -3,7 +3,7 @@ package store
 import (
 	"context"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/domain"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/domain"
 )
 
 // Reconcile repairs the gap between rows and files after a crash. Running

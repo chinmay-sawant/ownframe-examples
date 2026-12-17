@@ -27,7 +27,7 @@ and pasting. Android opens the system document picker to save or choose a JSON
 file. Restore validates the whole backup before asking for confirmation; a
 rejected backup does not change the database.
 
-Run the Windows build with `go run ./examples/pet-care`. See
+Run the Windows build with `go run ./pet-care`. See
 `android/README.md` to build or install the Android debug APK. The APK is
 copied to `temp/pet-care/pet-care-debug.apk`. Build success
 does not verify device input, rotation, keyboard, or Back behavior.

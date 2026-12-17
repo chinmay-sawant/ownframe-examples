@@ -23,14 +23,14 @@ mkdir -p "$OUT"
 echo "out: $OUT"
 
 echo "== ownframe -bench =="
-go run ./examples/compare/ownframe -bench -bench-file "$OUT/ownframe-bench.txt"
+go run ./compare/ownframe -bench -bench-file "$OUT/ownframe-bench.txt"
 
 echo "== ownframe -auto-click =="
-go run ./examples/compare/ownframe -auto-click -auto-clicks 100 > "$OUT/ownframe-auto-click.txt"
+go run ./compare/ownframe -auto-click -auto-clicks 100 > "$OUT/ownframe-auto-click.txt"
 cat "$OUT/ownframe-auto-click.txt"
 
 echo "== ownframe -animate-frames =="
-go run ./examples/compare/ownframe -animate-frames 120 > "$OUT/ownframe-animate.txt"
+go run ./compare/ownframe -animate-frames 120 > "$OUT/ownframe-animate.txt"
 cat "$OUT/ownframe-animate.txt"
 
 echo "== mygo -bench =="

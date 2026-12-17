@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/domain"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/domain"
 )
 
 // TestPauseAndResumeRunning stops mid-flight and finishes after resume.

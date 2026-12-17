@@ -6,7 +6,7 @@ import (
 	"math"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/desktop-cat/assets"
+	"github.com/chinmay-sawant/ownframe-examples/desktop-cat/assets"
 )
 
 type animation struct {

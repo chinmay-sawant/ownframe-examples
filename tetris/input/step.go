@@ -4,7 +4,7 @@ import (
 	"sort"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/tetris/game"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/game"
 )
 
 // Step advances repeat timers and returns this step's actions.

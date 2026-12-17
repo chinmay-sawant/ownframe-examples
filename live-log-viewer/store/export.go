@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"strings"
 
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/entry"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/entry"
 )
 
 // ExportOptions bounds a selection export. With IDs set, exactly those rows

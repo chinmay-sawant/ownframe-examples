@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/store"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/store"
 )
 
 // pickDir returns the storage directory or "" when none is available.

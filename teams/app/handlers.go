@@ -5,10 +5,10 @@ import (
 	"strings"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/teams/calls"
-	"github.com/chinmay-sawant/ownframe/examples/teams/channels"
-	"github.com/chinmay-sawant/ownframe/examples/teams/chat"
-	"github.com/chinmay-sawant/ownframe/examples/teams/files"
+	"github.com/chinmay-sawant/ownframe-examples/teams/calls"
+	"github.com/chinmay-sawant/ownframe-examples/teams/channels"
+	"github.com/chinmay-sawant/ownframe-examples/teams/chat"
+	"github.com/chinmay-sawant/ownframe-examples/teams/files"
 )
 
 // onChange sends a search box keystroke to the menu that owns the list.

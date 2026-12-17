@@ -8,7 +8,7 @@ import (
 	"log"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/wispr-flow-dashboard/app"
+	"github.com/chinmay-sawant/ownframe-examples/wispr-flow-dashboard/app"
 )
 
 func main() {

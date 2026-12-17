@@ -3,7 +3,7 @@ package ui
 import (
 	"context"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/storage"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/storage"
 )
 
 // themeKey is the storage setting that carries the theme toggle.

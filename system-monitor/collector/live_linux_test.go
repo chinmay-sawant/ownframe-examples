@@ -7,7 +7,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // TestProcSourceSmoke reads the real /proc on this host: counters, the own

@@ -1,7 +1,7 @@
 package collector
 
 import (
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // publishDetail stores one tracked process read. A result for a different

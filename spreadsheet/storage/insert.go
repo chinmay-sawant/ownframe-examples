@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/workbook"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/workbook"
 )
 
 // insertWorkbook writes one seeded workbook, its sheets, and its cells.

@@ -3,8 +3,8 @@ package scene
 import (
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/tetris/game"
-	"github.com/chinmay-sawant/ownframe/examples/tetris/input"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/game"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/input"
 )
 
 // Core is the Model backed by the core game and input tracker. It owns

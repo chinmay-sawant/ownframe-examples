@@ -5,7 +5,7 @@ import (
 	"errors"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/lg-remote/ws"
+	"github.com/chinmay-sawant/ownframe-examples/lg-remote/ws"
 )
 
 // Open dials the TV, pairs, and opens the pointer socket.

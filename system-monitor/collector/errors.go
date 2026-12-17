@@ -4,7 +4,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // ErrStarted reports a second Start on one manager.

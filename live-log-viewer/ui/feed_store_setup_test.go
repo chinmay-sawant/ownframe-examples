@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/store"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/store"
 )
 
 // newStoreApp opens a temporary real store with a small dummy fixture and

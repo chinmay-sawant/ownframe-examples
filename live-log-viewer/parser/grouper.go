@@ -3,7 +3,7 @@ package parser
 import (
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/entry"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/entry"
 )
 
 // Options bounds one grouped entry. FlushAfter releases the newest primary

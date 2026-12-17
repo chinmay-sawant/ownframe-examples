@@ -8,7 +8,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // applyStatus fills the values that only /proc/<pid>/status carries.

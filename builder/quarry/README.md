@@ -5,11 +5,11 @@ A local-first database client for SQLite and PostgreSQL, built with the ownframe
 ## Run
 
 ```sh
-go run ./examples/builder/quarry
-go run ./examples/builder/quarry -db /path/to/file.sqlite
-go run ./examples/builder/quarry -db postgres://user:pass@localhost:5432/app?sslmode=disable
-go run ./examples/builder/quarry -db mock:postgres        # offline mock PostgreSQL
-go run ./examples/builder/quarry -web                     # browser preview on 127.0.0.1:8150
+go run ./builder/quarry
+go run ./builder/quarry -db /path/to/file.sqlite
+go run ./builder/quarry -db postgres://user:pass@localhost:5432/app?sslmode=disable
+go run ./builder/quarry -db mock:postgres        # offline mock PostgreSQL
+go run ./builder/quarry -web                     # browser preview on 127.0.0.1:8150
 ```
 
 | Flag | Meaning |

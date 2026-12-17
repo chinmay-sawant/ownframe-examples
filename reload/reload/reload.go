@@ -8,7 +8,7 @@ import "github.com/chinmay-sawant/ownframe"
 
 const (
 	// SourcePath is the file the example window watches.
-	SourcePath = "examples/reload/index.html"
+	SourcePath = "reload/index.html"
 
 	// DefaultWidth and DefaultHeight are the size of a newly opened window.
 	DefaultWidth  = 640

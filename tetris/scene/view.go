@@ -1,6 +1,6 @@
 package scene
 
-import "github.com/chinmay-sawant/ownframe/examples/tetris/game"
+import "github.com/chinmay-sawant/ownframe-examples/tetris/game"
 
 // view is the template data for both screens; each screen uses the fields
 // it needs. It is built only when the page is redrawn.

@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/fixture"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/fixture"
 )
 
 // TestHTTPPartialUnwritable reports a write failure instead of losing the

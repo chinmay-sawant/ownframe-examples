@@ -24,8 +24,8 @@ What you see when you scroll:
 
 Run it:
 
-    go run ./examples/blinkless-scroll
-    go run ./examples/blinkless-scroll -png out.png -scroll 900
+    go run ./blinkless-scroll
+    go run ./blinkless-scroll -png out.png -scroll 900
 
 `-png` lays the page out, applies the timelines at the scroll offset you give,
 and writes one picture of the whole page without opening a window. Flags:
@@ -34,7 +34,7 @@ argument.
 
 Test it:
 
-    go test ./examples/blinkless-scroll
+    go test ./blinkless-scroll
 
 Files: `host.go` is the engine, `progress.go`, `scope.go`, `pointer.go`,
 `trigger.go`, `events.go`, `interest.go` and `inert.go` hold one rule each,

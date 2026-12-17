@@ -10,13 +10,13 @@ the builder added in OwnFrame PR #60.
 From the repository checkout root:
 
 ```bash
-go run ./examples/builder/jmap-mail
+go run ./builder/jmap-mail
 ```
 
 Or open the existing OwnFrame browser preview:
 
 ```bash
-go run ./examples/builder/jmap-mail -web -addr 127.0.0.1:8132
+go run ./builder/jmap-mail -web -addr 127.0.0.1:8132
 ```
 
 ## What it demonstrates

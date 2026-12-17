@@ -4,7 +4,7 @@ import (
 	"context"
 	"database/sql"
 
-	"github.com/chinmay-sawant/ownframe/examples/teams/calendar"
+	"github.com/chinmay-sawant/ownframe-examples/teams/calendar"
 )
 
 // loadCalendar reads every stored event and the state row.

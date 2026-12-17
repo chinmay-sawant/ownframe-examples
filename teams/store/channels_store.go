@@ -4,7 +4,7 @@ import (
 	"context"
 	"database/sql"
 
-	"github.com/chinmay-sawant/ownframe/examples/teams/channels"
+	"github.com/chinmay-sawant/ownframe-examples/teams/channels"
 )
 
 // saveChannels replaces the channels tables with d.

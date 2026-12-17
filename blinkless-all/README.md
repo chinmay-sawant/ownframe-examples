@@ -92,7 +92,7 @@ each row. If none is found the line says what to install and the Play buttons st
 | Windows | **System.Speech (SAPI)** through PowerShell | WPF `MediaPlayer` (`Media.SoundPlayer` as the fallback) | nothing |
 | macOS | **say** | `afplay` | nothing |
 | WSL (no `espeak-ng`) | **Windows SAPI** through `powershell.exe` of the Windows side | Windows WPF `MediaPlayer` | nothing; sound comes out of Windows |
-| Android | not wired: needs the `TextToSpeech` bridge in `examples/android-host` | | |
+| Android | not wired: needs the `TextToSpeech` bridge in `android-host` | | |
 
 The engine only turns words into audio. The demo mixes the rest itself so it sounds the
 same everywhere: pause and rest are silence (a tick marks the clip's start and end when
@@ -113,7 +113,7 @@ name that is not installed falls through to the next entry (such as `female`), n
 default voice. The Play button of a
 skipped element (`speak: never`) is silent on purpose. In `-web` mode the sound plays on
 the machine that runs the server. To speak through this machine's real voice without the
-window, run `OWNFRAME_SPEECH_LIVE=1 go test -run TestSpeechLive -v ./examples/blinkless-all`.
+window, run `OWNFRAME_SPEECH_LIVE=1 go test -run TestSpeechLive -v ./blinkless-all`.
 
 ### Audio player and Video player
 
@@ -122,9 +122,9 @@ player with no audio or video element.
 
 The **Audio player** tab (`tab_audio.go`, `audio_session.go`, `audio_tick.go`) plays one
 bundled clip, "3 AM Echoes" by btahir from the CC0 Open Lo-Fi collection (the file is
-`assets/audio/3-am-echoes.mp3`, 1.1 MB, the same track `examples/spotify-player` ships; the
+`assets/audio/3-am-echoes.mp3`, 1.1 MB, the same track `spotify-player` ships; the
 tab shows the title, creator, license and source). It decodes and plays through
-`examples/music` on the Ebiten audio context. Play and Pause, Stop (rewinds), a volume
+`music` on the Ebiten audio context. Play and Pause, Stop (rewinds), a volume
 control in 10 percent steps, an elapsed and total time, a progress bar and a status line are
 all there. Click the bar to jump, or drag it to scrub: a drag holds the voice and draws the
 bar from the pointer, and the voice is moved once when you let go. While the clip plays the
@@ -143,16 +143,16 @@ Ebiten opens the device on the next frame, and a machine with no sound device en
 window then. In `-web` mode `Serve` creates the context itself. `ownframe` has no audio API:
 `Page.SetAudio` only stores a clip for the `-web` preview and plays nothing in a window.
 
-The **Video player** tab (`tab_video.go`, `video_session.go`, `video_tick.go`, `examples/video`)
+The **Video player** tab (`tab_video.go`, `video_session.go`, `video_tick.go`, `video`)
 plays 16 s of Big Buck Bunny (Blender Foundation, CC BY 3.0; 320x180, 24 fps, MPEG-1 and MP2,
 1.5 MB) decoded in pure Go by `gen2brain/mpeg`. It has Play and Pause, Stop, a seek bar you
 click or drag, mute, a volume bar, the time and the frame count, with sound through the Ebiten
 audio context. Each frame goes in with `SetImage` and one `PatchElements` call. It is
 example-side only, with no `<video>` element. Both tabs end with a card that lists the CSS
 properties the player uses, read from its own stylesheet. See
-[documentation/media-players.md](../../documentation/media-players.md).
+[documentation/media-players.md](https://github.com/chinmay-sawant/ownframe/blob/master/documentation/media-players.md).
 
-`go test -run Audio ./examples/blinkless-all` plays the tab against a fake voice and a fake
+`go test -run Audio ./blinkless-all` plays the tab against a fake voice and a fake
 audio context, so it needs no sound card. It checks the painted fill width in the display
 list: playing moves the bar, pause holds it, stop rewinds it, and a machine with no audio
 context gets a clear status.
@@ -162,16 +162,16 @@ sections are not in the document, so nothing of them is laid out or painted.
 
 Run it:
 
-    go run ./examples/blinkless-all
-    go run ./examples/blinkless-all -tab motion
-    go run ./examples/blinkless-all -tab shapes -png shapes.png
+    go run ./blinkless-all
+    go run ./blinkless-all -tab motion
+    go run ./blinkless-all -tab shapes -png shapes.png
 
 `-png` lays the tab out and writes one picture without opening a window. Flags:
 `-width`, `-height`, `-tab`, `-png`.
 
 Test it:
 
-    go test ./examples/blinkless-all
+    go test ./blinkless-all
 
 The engine stores each property and exports it as `Box.Declared` (or acts on it
 in layout, for border clips, motion path, bookmarks and block-ellipsis). Where
@@ -180,7 +180,7 @@ functions (`nav_focus.go`, `read_order.go`, `motion_host.go`, `frag_host.go`)
 that the tests call without a window. On the Navigation and UI tab the examples are live: arrow keys and on-screen buttons move focus, carets blink, fields take typing, sliders drag, the mock window drags and the image frames cycle (`nav_session.go`, `nav_draw.go`). `-tab nav -demo -demo-out DIR` plays a scripted session without a window and writes one PNG per step. A row stays `partial` in the catalog
 until its behavior is checked by hand in the window.
 
-Files: `app.go`, `catalog.go`, `page.go`, `tabs.go` and `main.go` are the shell. The page chrome (document, title bar, header counts, tab bar, section and rows) is written in `tmpl/*.html` and compiled by `cmd/ownframegen` into `page_gen.go`; after editing a template run `go generate ./examples/blinkless-all`.
+Files: `app.go`, `catalog.go`, `page.go`, `tabs.go` and `main.go` are the shell. The page chrome (document, title bar, header counts, tab bar, section and rows) is written in `tmpl/*.html` and compiled by `cmd/ownframegen` into `page_gen.go`; after editing a template run `go generate ./blinkless-all`.
 Each tab has a `tab_<id>.go` and its own host and test files.
 
 `-web ADDR` also has the live sessions (`web_live.go`): hover, click, key and

@@ -8,7 +8,7 @@ import (
 
 	"github.com/chinmay-sawant/blinkless/layout"
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/theme-studio/studio"
+	"github.com/chinmay-sawant/ownframe-examples/theme-studio/studio"
 )
 
 func must(t *testing.T, err error) {

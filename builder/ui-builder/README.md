@@ -7,7 +7,7 @@ HTML and layout. App-owned components live in `custom/`.
 Run from the repository root:
 
 ```sh
-go run ./examples/builder/ui-builder
+go run ./builder/ui-builder
 ```
 
 Use `-web` for the PNG browser preview, `-dev` to open DevTools, `-perf` to sample

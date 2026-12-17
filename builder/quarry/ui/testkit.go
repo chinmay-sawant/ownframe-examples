@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/builder/quarry/driver"
-	"github.com/chinmay-sawant/ownframe/examples/builder/quarry/monitor"
+	"github.com/chinmay-sawant/ownframe-examples/builder/quarry/driver"
+	"github.com/chinmay-sawant/ownframe-examples/builder/quarry/monitor"
 )
 
 // This file is the small driving surface the root package's pixel and

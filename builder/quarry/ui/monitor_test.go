@@ -8,8 +8,8 @@ import (
 	"time"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/builder/quarry/driver"
-	"github.com/chinmay-sawant/ownframe/examples/builder/quarry/monitor"
+	"github.com/chinmay-sawant/ownframe-examples/builder/quarry/driver"
+	"github.com/chinmay-sawant/ownframe-examples/builder/quarry/monitor"
 )
 
 // openMonitor opens the Monitor tab and waits for the first sample.

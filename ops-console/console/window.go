@@ -1,6 +1,6 @@
 package console
 
-import "github.com/chinmay-sawant/ownframe/examples/list"
+import "github.com/chinmay-sawant/ownframe-examples/list"
 
 // rowH matches .row: 12px padding on top and bottom plus two 16px text
 // lines (12+12+16+16).

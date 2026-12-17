@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/layout/layout"
+	"github.com/chinmay-sawant/ownframe-examples/layout/layout"
 )
 
 func TestClickReportsBoxGeometry(t *testing.T) {

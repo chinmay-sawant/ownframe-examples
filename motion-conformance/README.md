@@ -7,7 +7,7 @@ the three transition class toggles. The example registers no tick callback,
 builds no player, uses no manual animation package, and imports no `internal`
 package. OwnFrame binds the animations at the initial `Redraw`, captures each
 transition when a toggle commits, and samples both from the window tick
-([css-motion.md](../../documentation/css-motion.md)).
+([css-motion.md](https://github.com/chinmay-sawant/ownframe/blob/master/documentation/css-motion.md)).
 
 The three transition cards add one button each. A click flips a boolean and
 publishes the card's class with one `SetData` and `Redraw`, the same class-toggle
@@ -108,13 +108,13 @@ cards here use the default centre origin.
 ## Running
 
 ```sh
-go run ./examples/motion-conformance
+go run ./motion-conformance
 ```
 
 Serve the same picture in a browser:
 
 ```sh
-go run ./examples/motion-conformance -web
+go run ./motion-conformance -web
 ```
 
 `Serve` does not tick, so `-web` shows the committed frame rather than moving
@@ -122,7 +122,7 @@ cards. Use the desktop window to watch the motion. Pass `-addr` to change the
 listen address:
 
 ```sh
-go run ./examples/motion-conformance -web -addr=127.0.0.1:8143
+go run ./motion-conformance -web -addr=127.0.0.1:8143
 ```
 
 ## Testing

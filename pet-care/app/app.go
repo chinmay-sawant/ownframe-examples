@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/pet-care/store"
+	"github.com/chinmay-sawant/ownframe-examples/pet-care/store"
 	"strings"
 )
 

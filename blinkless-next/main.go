@@ -36,7 +36,7 @@ func main() {
 	pngOut := flag.String("png", "", "write one PNG and exit, without opening a window")
 	flag.Parse()
 	if flag.NArg() > 1 || *width <= 0 || *height <= 0 {
-		fmt.Fprintln(os.Stderr, "usage: go run ./examples/blinkless-next [-width N] [-height N] [-png out.png] [page.html]")
+		fmt.Fprintln(os.Stderr, "usage: go run ./blinkless-next [-width N] [-height N] [-png out.png] [page.html]")
 		os.Exit(usageExitCode)
 	}
 

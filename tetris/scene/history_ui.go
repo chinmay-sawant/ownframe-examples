@@ -3,7 +3,7 @@ package scene
 import (
 	"context"
 
-	"github.com/chinmay-sawant/ownframe/examples/tetris/game"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/game"
 )
 
 // openHistory pauses a running game and loads the score screen. The board

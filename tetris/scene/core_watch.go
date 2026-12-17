@@ -1,6 +1,6 @@
 package scene
 
-import "github.com/chinmay-sawant/ownframe/examples/tetris/game"
+import "github.com/chinmay-sawant/ownframe-examples/tetris/game"
 
 // watch resets the recording on a new run and captures a finished one.
 func (c *Core) watch() {

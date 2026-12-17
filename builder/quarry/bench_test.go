@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/builder/quarry/sqlkit"
+	"github.com/chinmay-sawant/ownframe-examples/builder/quarry/sqlkit"
 )
 
 // BenchmarkGridScroll100kRows measures one virtualized scroll step (window

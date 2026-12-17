@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/ui"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/ui"
 )
 
 func TestUICSVImportThroughPicker(t *testing.T) {

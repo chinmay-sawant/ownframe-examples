@@ -12,7 +12,7 @@ import (
 	"testing"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/fetch/fetcher"
+	"github.com/chinmay-sawant/ownframe-examples/fetch/fetcher"
 )
 
 // redImage serves a 2x2 opaque red PNG.

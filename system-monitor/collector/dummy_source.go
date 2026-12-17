@@ -3,7 +3,7 @@ package collector
 import (
 	"context"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // Processes reads the fixture process table. It advances the simulation too,

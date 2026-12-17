@@ -5,7 +5,7 @@ release APK, run `scripts/android-release.sh telegram`; it writes
 `artifacts/telegram-arm64-release.apk`. This README is the fresh-machine
 walkthrough for Linux.
 
-The [runtime guide](../../../documentation/android-runtime.md) describes coordinates,
+The [runtime guide](https://github.com/chinmay-sawant/ownframe/blob/master/documentation/android-runtime.md) describes coordinates,
 input cancellation, IME focus, and lifecycle limits. The
 [validation record](../../../plans/v0.0.2/android-runtime-validation.md) distinguishes
 build verification from device testing.
@@ -79,7 +79,7 @@ without installing:
 
 ```
 sh scripts/android.sh
-adb install -r examples/telegram/android/app/build/outputs/apk/debug/app-debug.apk
+adb install -r telegram/android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
 The debug APK uses package `com.chinmaysawant.telegram.debug` and label "Telegram demo debug", so it can coexist with the signed demo. It is self-signed with the debug key. Use the release command above
@@ -105,7 +105,7 @@ emulator.
 
 Gradle reuses the previous APK file when it repackages, so after switching the
 target the file on disk can keep its old size with the removed libraries left
-as dead space inside. `rm -rf examples/telegram/android/app/build` before the
+as dead space inside. `rm -rf telegram/android/app/build` before the
 rebuild, or `./gradlew clean`, writes it fresh.
 
 ## WSL2 and the phone
@@ -142,8 +142,8 @@ sees the phone after the attach.
 
 ## What runs on the phone
 
-`examples/telegram/mobile` calls `ownframe.BindMobile`, so the phone draws the same
-page `go run ./examples/telegram` shows on the desktop. Taps, drag-to-scroll,
+`telegram/mobile` calls `ownframe.BindMobile`, so the phone draws the same
+page `go run ./telegram` shows on the desktop. Taps, drag-to-scroll,
 the tabs, opening chats, and Send all work.
 
 The demo wires the soft keyboard: tap the Message field and type, and the
@@ -160,7 +160,7 @@ them.
 
 ## How the pieces fit
 
-- `examples/telegram/mobile`: the package `ebitenmobile bind` compiles. The
+- `telegram/mobile`: the package `ebitenmobile bind` compiles. The
   generated `EbitenView` lives in Java package
   `com.chinmaysawant.telegram.mobile`.
 - `telegram/telegram.aar`: the bound Go runtime plus the view classes. The

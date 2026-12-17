@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/domain"
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/transfer"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/domain"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/transfer"
 )
 
 // dummyJob builds row i. The groups cover the demo states.

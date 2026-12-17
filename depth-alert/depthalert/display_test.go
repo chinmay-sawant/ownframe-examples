@@ -3,7 +3,7 @@ package depthalert
 import (
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/depth-alert/alert"
+	"github.com/chinmay-sawant/ownframe-examples/depth-alert/alert"
 )
 
 func TestDisplayFilterRejectsDistanceOutlier(t *testing.T) {

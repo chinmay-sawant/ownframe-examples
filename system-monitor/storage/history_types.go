@@ -4,7 +4,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // Row is one metric value written to history. It matches the collector's

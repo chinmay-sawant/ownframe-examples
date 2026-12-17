@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/formula"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/formula"
 )
 
 // Bounds are the largest A1 address the model accepts.

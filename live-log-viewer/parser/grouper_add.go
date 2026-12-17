@@ -4,7 +4,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/entry"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/entry"
 )
 
 // Add feeds one raw record and returns the entries it completed.

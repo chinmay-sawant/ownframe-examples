@@ -4,7 +4,7 @@ import (
 	"context"
 	"database/sql"
 
-	"github.com/chinmay-sawant/ownframe/examples/teams/chat"
+	"github.com/chinmay-sawant/ownframe-examples/teams/chat"
 )
 
 // saveChat replaces the chat tables with d.

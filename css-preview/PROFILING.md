@@ -11,7 +11,7 @@ the frame border. The example takes the size from flags:
 
 ```sh
 CSS_PREVIEW_WALK=1 CSS_PREVIEW_DEVTOOLS=1 \
-  go run ./examples/css-preview -perf -width 1908 -height 999
+  go run ./css-preview -perf -width 1908 -height 999
 ```
 
 - `-perf` turns on perf sampling and opens the devtools dock. The sampling also

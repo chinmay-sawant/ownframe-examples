@@ -4,7 +4,7 @@ import (
 	"context"
 	"database/sql"
 
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/workbook"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/workbook"
 )
 
 // TrimRevisions deletes old revision rows in bounded batches and reports

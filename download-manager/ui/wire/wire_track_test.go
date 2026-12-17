@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/domain"
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/scheduler"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/domain"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/scheduler"
 )
 
 func TestTrackSpeed(t *testing.T) {

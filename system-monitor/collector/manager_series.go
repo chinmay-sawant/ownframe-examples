@@ -3,7 +3,7 @@ package collector
 import (
 	"sort"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // Series returns a copy of one graph buffer's points, oldest first.

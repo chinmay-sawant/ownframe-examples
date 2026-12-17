@@ -3,7 +3,7 @@ package scene
 import (
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/tetris/game"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/game"
 )
 
 // Model is the game the scene draws and steps. The core game and input

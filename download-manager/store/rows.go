@@ -3,7 +3,7 @@ package store
 import (
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/domain"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/domain"
 )
 
 // timeNow is a seam tests replace.

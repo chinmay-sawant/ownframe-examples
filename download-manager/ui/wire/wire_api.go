@@ -3,7 +3,7 @@ package wire
 import (
 	"errors"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/ui"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/ui"
 )
 
 // errBusy reports a full command queue. Commands are never dropped

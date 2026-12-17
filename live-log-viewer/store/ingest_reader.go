@@ -3,8 +3,8 @@ package store
 import (
 	"fmt"
 
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/entry"
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/reader"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/entry"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/reader"
 )
 
 func openReader(src entry.Source, last Position, pol entry.Policy) (reader.Reader, error) {

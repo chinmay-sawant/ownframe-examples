@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/music"
+	"github.com/chinmay-sawant/ownframe-examples/music"
 )
 
 // App is the player screen.

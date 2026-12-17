@@ -12,7 +12,7 @@ preview pane only.
 From the repo root:
 
 ```
-go run ./examples/theme-studio
+go run ./theme-studio
 ```
 
 That opens the studio in a desktop window. Pass `-web` to serve it instead on
@@ -52,7 +52,7 @@ page picture. Pressing F12 again closes it.
 From the repo root:
 
 ```
-go test -p 1 ./examples/theme-studio/...
+go test -p 1 ./theme-studio/...
 ```
 
 The tests are headless: they build the studio with `XDG_CONFIG_HOME` pointed

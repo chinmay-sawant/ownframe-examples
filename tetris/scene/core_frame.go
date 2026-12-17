@@ -1,6 +1,6 @@
 package scene
 
-import "github.com/chinmay-sawant/ownframe/examples/tetris/game"
+import "github.com/chinmay-sawant/ownframe-examples/tetris/game"
 
 // Frame maps the game state onto the scene frame.
 func (c *Core) Frame() Frame {

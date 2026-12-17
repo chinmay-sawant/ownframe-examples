@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // Seed writes a labeled fixture recording once per fixture version. It

@@ -7,7 +7,7 @@ package workbook
 import (
 	"errors"
 
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/formula"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/formula"
 )
 
 // ID is a stable workbook identifier.

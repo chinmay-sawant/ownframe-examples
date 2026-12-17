@@ -10,7 +10,7 @@ needs no browser, no script tag, and no canvas.
 From the repository root:
 
 ```sh
-go run ./examples/code-view
+go run ./code-view
 ```
 
 The viewer opens the current directory and reads the working-tree diff at
@@ -24,8 +24,8 @@ suite uses.
 Point the viewer at another directory:
 
 ```sh
-go run ./examples/code-view -root /path/to/repo
-go run ./examples/code-view -root /path/to/monorepo -files 25000
+go run ./code-view -root /path/to/repo
+go run ./code-view -root /path/to/monorepo -files 25000
 ```
 
 Source Control runs `git diff HEAD` and lists untracked files. A background
@@ -241,7 +241,7 @@ The fixture has to match the shipped `testdata/sample` tree. To rebuild it:
 
 ```sh
 git -C /tmp/code-view-old add -A
-git -C /tmp/code-view-old diff --cached --no-color --no-ext-diff HEAD > examples/code-view/fixtures/sample.diff
+git -C /tmp/code-view-old diff --cached --no-color --no-ext-diff HEAD > code-view/fixtures/sample.diff
 ```
 
 Keep the paths relative to the workspace root (`backend/probe.go`,
@@ -429,7 +429,7 @@ open D-Bus, so Orca and similar tools cannot attach yet.
 ## Tests
 
 ```sh
-go test -p 1 ./examples/code-view
+go test -p 1 ./code-view
 ```
 
 The suite covers language detection, token text preservation, Go, Python,
@@ -454,7 +454,7 @@ and keyboard routing and activation.
 Capture the review frames:
 
 ```sh
-OWNFRAME_CODE_VIEW_SCREENSHOT=1 go test -run '^TestScreenshot$' ./examples/code-view
+OWNFRAME_CODE_VIEW_SCREENSHOT=1 go test -run '^TestScreenshot$' ./code-view
 ```
 
 PNGs land in `/tmp/opencode/code-view-shots/`: `explorer`, `preview`, `palette`,
@@ -465,7 +465,7 @@ Nothing is added to the repository.
 The size matrix runs five views at 1280x720, 1500x900, and 1920x1080:
 
 ```sh
-OWNFRAME_CODE_VIEW_SCREENSHOT=1 go test -run '^TestScreenshotMatrix$' ./examples/code-view
+OWNFRAME_CODE_VIEW_SCREENSHOT=1 go test -run '^TestScreenshotMatrix$' ./code-view
 ```
 
 It writes `matrix-<width>x<height>-<view>.png` for the explorer, details,

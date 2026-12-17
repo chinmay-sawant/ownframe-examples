@@ -17,7 +17,7 @@ import (
 
 	_ "modernc.org/sqlite" // pure-Go SQLite driver
 
-	"github.com/chinmay-sawant/ownframe/examples/builder/quarry/driver"
+	"github.com/chinmay-sawant/ownframe-examples/builder/quarry/driver"
 )
 
 // Memory is the Open argument that selects a private in-memory store (tests).

@@ -3,7 +3,7 @@ package store
 import (
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/entry"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/entry"
 )
 
 const entryColumns = `SELECT id, session_id, source_id, source_seq, position,

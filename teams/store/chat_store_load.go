@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"errors"
 
-	"github.com/chinmay-sawant/ownframe/examples/teams/chat"
+	"github.com/chinmay-sawant/ownframe-examples/teams/chat"
 )
 
 // loadChat reads every chat and thread, then rebuilds the view state. The

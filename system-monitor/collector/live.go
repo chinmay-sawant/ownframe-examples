@@ -1,7 +1,7 @@
 package collector
 
 import (
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // NewLive returns the platform's live source. Platforms without an adapter

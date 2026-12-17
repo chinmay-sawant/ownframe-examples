@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/pet-care/model"
+	"github.com/chinmay-sawant/ownframe-examples/pet-care/model"
 )
 
 // demoDate offsets keep the seeded rows spread across this week.

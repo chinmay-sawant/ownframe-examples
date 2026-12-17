@@ -8,7 +8,7 @@ import (
 	"github.com/chinmay-sawant/ownframe"
 	"github.com/chinmay-sawant/ownframe/ui"
 
-	"github.com/chinmay-sawant/ownframe/examples/builder/quarry/driver"
+	"github.com/chinmay-sawant/ownframe-examples/builder/quarry/driver"
 )
 
 func nodeGlyph(k driver.SchemaNodeKind) string {

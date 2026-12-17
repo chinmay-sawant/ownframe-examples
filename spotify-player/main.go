@@ -10,7 +10,7 @@ import (
 	"log"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/spotify-player/player"
+	"github.com/chinmay-sawant/ownframe-examples/spotify-player/player"
 )
 
 func main() {

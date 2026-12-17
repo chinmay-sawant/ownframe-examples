@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/formula"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/formula"
 )
 
 func TestWriteCSV(t *testing.T) {

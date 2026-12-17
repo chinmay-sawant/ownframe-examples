@@ -1,8 +1,8 @@
 package scheduler
 
 import (
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/domain"
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/transfer"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/domain"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/transfer"
 )
 
 // request builds the transport request for a job. Attempt is zero-based,

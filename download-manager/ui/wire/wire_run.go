@@ -1,6 +1,6 @@
 package wire
 
-import "github.com/chinmay-sawant/ownframe/examples/download-manager/ui"
+import "github.com/chinmay-sawant/ownframe-examples/download-manager/ui"
 
 // run executes one command on the worker goroutine.
 func (b *Backend) run(c command) {

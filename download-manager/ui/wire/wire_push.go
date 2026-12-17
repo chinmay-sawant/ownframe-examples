@@ -1,6 +1,6 @@
 package wire
 
-import "github.com/chinmay-sawant/ownframe/examples/download-manager/ui"
+import "github.com/chinmay-sawant/ownframe-examples/download-manager/ui"
 
 // push queues one result. A full results channel drops it, and every kind
 // that travels here is a snapshot the UI re-requests. State transitions

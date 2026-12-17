@@ -5,7 +5,7 @@ import (
 	"image"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/departure-board/board"
+	"github.com/chinmay-sawant/ownframe-examples/departure-board/board"
 )
 
 // Frame kinds, named as the window picks them.

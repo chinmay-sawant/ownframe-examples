@@ -3,7 +3,7 @@ package collector
 import (
 	"math/rand"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // sampleTemps builds the three fixture sensors; two stay deliberately

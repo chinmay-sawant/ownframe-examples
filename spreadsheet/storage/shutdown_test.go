@@ -8,7 +8,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/workbook"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/workbook"
 )
 
 // TestCloseWithWriteInFlight checks that Close and an in-flight save never

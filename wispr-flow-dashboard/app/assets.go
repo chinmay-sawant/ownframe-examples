@@ -2,7 +2,7 @@ package app
 
 import (
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/wispr-flow-dashboard/insights"
+	"github.com/chinmay-sawant/ownframe-examples/wispr-flow-dashboard/insights"
 )
 
 // assetNames are the SVG files the template refers to by name.

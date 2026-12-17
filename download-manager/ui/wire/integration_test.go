@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/ui"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/ui"
 )
 
 // TestEndToEndDummy runs the example headless against the real store,

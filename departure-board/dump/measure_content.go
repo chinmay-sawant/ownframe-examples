@@ -4,7 +4,7 @@ import (
 	"image"
 
 	"github.com/chinmay-sawant/blinkless/layout"
-	"github.com/chinmay-sawant/ownframe/examples/departure-board/board"
+	"github.com/chinmay-sawant/ownframe-examples/departure-board/board"
 )
 
 // contentRect mirrors the page's contentRect and the window's contentSize:

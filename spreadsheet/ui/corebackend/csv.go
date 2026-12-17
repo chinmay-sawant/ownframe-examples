@@ -3,8 +3,8 @@ package corebackend
 import (
 	"fmt"
 
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/ui"
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/workbook"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/ui"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/workbook"
 )
 
 // previewRows is how many rows the import dialog shows.

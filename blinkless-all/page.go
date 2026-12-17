@@ -16,9 +16,9 @@ import (
 // The markup lives in tmpl/*.html and is compiled by cmd/ownframegen into
 // page_gen.go, so building a page writes the static HTML straight into one
 // strings.Builder with no formatting and no reflection. After editing a
-// template, run: go generate ./examples/blinkless-all
+// template, run: go generate ./blinkless-all
 
-//go:generate go run ../../cmd/ownframegen -in tmpl -out page_gen.go -pkg main
+//go:generate go run github.com/chinmay-sawant/ownframe/cmd/ownframegen -in tmpl -out page_gen.go -pkg main
 
 const actionPrefix = "tab-"
 

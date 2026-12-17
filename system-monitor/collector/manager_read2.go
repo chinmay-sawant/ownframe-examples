@@ -4,7 +4,7 @@ import (
 	"sort"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // Runtime returns this process's own metrics, sampled with each summary.

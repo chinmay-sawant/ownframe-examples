@@ -3,7 +3,7 @@ package reader
 import (
 	"os"
 
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/entry"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/entry"
 )
 
 // checkPath notices truncation and replacement before new bytes are read.

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/builder/quarry/driver"
+	"github.com/chinmay-sawant/ownframe-examples/builder/quarry/driver"
 )
 
 func TestValidateConnSQLite(t *testing.T) {

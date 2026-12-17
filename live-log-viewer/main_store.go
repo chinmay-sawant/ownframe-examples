@@ -4,7 +4,7 @@ import (
 	"errors"
 	"log"
 
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/store"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/store"
 )
 
 // openStore opens the database, falling back to a temporary directory when

@@ -3,7 +3,7 @@ package collector
 import (
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // SeedVersion is the fixture version written to storage. A bump replaces the

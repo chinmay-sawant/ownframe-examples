@@ -7,7 +7,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // Sample reads CPU, memory, uptime, and disk space. GetSystemTimes reports

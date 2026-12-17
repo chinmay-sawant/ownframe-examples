@@ -1,7 +1,7 @@
 package store
 
 import (
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/entry"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/entry"
 )
 
 // Source returns the stored source row this Ingestor follows.

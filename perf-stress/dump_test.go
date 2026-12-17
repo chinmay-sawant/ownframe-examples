@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/perf-benchmarks/benchutil"
+	"github.com/chinmay-sawant/ownframe-examples/perf-benchmarks/benchutil"
 )
 
 // TestDump redraws the stress app and every bench app headless and writes

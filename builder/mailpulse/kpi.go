@@ -1,7 +1,7 @@
 package main
 
 import (
-	"github.com/chinmay-sawant/ownframe/examples/builder/mailpulse/components"
+	"github.com/chinmay-sawant/ownframe-examples/builder/mailpulse/components"
 	"github.com/chinmay-sawant/ownframe/ui"
 )
 

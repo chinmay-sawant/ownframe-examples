@@ -1,6 +1,6 @@
 package storage
 
-import "github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+import "github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 
 // RecordSample converts one sample to rows and enqueues them. It reports
 // whether the sample was queued.

@@ -9,10 +9,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/builder/quarry/driver"
-	"github.com/chinmay-sawant/ownframe/examples/builder/quarry/monitor"
-	"github.com/chinmay-sawant/ownframe/examples/builder/quarry/sqlkit"
-	"github.com/chinmay-sawant/ownframe/examples/builder/quarry/store"
+	"github.com/chinmay-sawant/ownframe-examples/builder/quarry/driver"
+	"github.com/chinmay-sawant/ownframe-examples/builder/quarry/monitor"
+	"github.com/chinmay-sawant/ownframe-examples/builder/quarry/sqlkit"
+	"github.com/chinmay-sawant/ownframe-examples/builder/quarry/store"
 )
 
 // initPrefs opens the config store. A failure degrades to an in-memory store

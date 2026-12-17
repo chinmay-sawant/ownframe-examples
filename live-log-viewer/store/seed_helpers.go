@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/entry"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/entry"
 )
 
 func sessionByNameTx(ctx context.Context, tx *sql.Tx, name string) (entry.Session, error) {

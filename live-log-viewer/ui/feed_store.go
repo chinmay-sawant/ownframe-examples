@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"sync"
 
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/entry"
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/store"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/entry"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/store"
 )
 
 // StoreFeed adapts the core store to the Feed interface. It runs on the

@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/collector"
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/storage"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/collector"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/storage"
 )
 
 func TestStoreSeedsOnceAndPersistsTheme(t *testing.T) {

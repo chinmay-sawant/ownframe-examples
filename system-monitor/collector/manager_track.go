@@ -1,7 +1,7 @@
 package collector
 
 import (
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // Tracked is the state of the tracked process detail view.

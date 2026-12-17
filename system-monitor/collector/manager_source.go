@@ -3,7 +3,7 @@ package collector
 import (
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // buildSource returns the source for a mode. Callers hold m.mu.

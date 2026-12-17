@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"context"
 
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/workbook"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/workbook"
 )
 
 // maxExportCells bounds one CSV export.

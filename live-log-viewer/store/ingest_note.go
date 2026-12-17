@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/entry"
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/reader"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/entry"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/reader"
 )
 
 func (in *Ingestor) note(b reader.Batch, entries []entry.Entry) {

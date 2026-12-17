@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // Processes lists /proc. A PID that exits between the directory read and the

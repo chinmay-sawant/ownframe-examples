@@ -1,7 +1,7 @@
 package collector
 
 import (
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // Reading returns the latest merged sample. Its slices are shared with the

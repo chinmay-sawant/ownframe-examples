@@ -3,7 +3,7 @@ package collector
 import (
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // ringLocked returns the ring for key, creating it and marking it fresh.

@@ -3,7 +3,7 @@ package collector
 import (
 	"context"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // Capabilities reports the fixture surface. Handle counts are the one thing

@@ -3,7 +3,7 @@ package corebackend
 import (
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/ui"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/ui"
 )
 
 func TestApplyUndoRedoPersist(t *testing.T) {

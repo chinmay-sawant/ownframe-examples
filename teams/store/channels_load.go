@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"errors"
 
-	"github.com/chinmay-sawant/ownframe/examples/teams/channels"
+	"github.com/chinmay-sawant/ownframe-examples/teams/channels"
 )
 
 // loadChannels reads every table back and rebuilds the view state.

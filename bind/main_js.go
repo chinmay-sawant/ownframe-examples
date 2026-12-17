@@ -8,7 +8,7 @@ import (
 	"log"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/bind/bind"
+	"github.com/chinmay-sawant/ownframe-examples/bind/bind"
 )
 
 func main() {

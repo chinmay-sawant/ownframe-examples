@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/fixture"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/fixture"
 )
 
 // TestHTTPOK downloads the stable route and a redirect to it.

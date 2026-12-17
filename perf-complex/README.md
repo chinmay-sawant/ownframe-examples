@@ -5,21 +5,21 @@ This command executes a dashboard template, prepares CSS, and creates the page's
 Run the desktop example from the repository root:
 
 ```sh
-go run ./examples/perf-complex
+go run ./perf-complex
 ```
 
 Row windowing is enabled by default. Compare the full layout:
 
 ```sh
-go run ./examples/perf-complex -windowed=false
+go run ./perf-complex -windowed=false
 ```
 
-The mouse wheel scrolls through the services. F12 opens DevTools. The form controls are sample inputs; the Apply filters button has no filtering handler. For a browser picture, run `go run ./examples/perf-complex -web` and open `http://127.0.0.1:8135`. Web mode serves a picture rather than the desktop scroll observer.
+The mouse wheel scrolls through the services. F12 opens DevTools. The form controls are sample inputs; the Apply filters button has no filtering handler. For a browser picture, run `go run ./perf-complex -web` and open `http://127.0.0.1:8135`. Web mode serves a picture rather than the desktop scroll observer.
 
 Capture the headless baseline:
 
 ```sh
-sh examples/perf-complex/run.sh
+sh perf-complex/run.sh
 ```
 
 The script compiles one named command into a temporary file outside the checkout, runs five scenarios in three separate processes each, captures profiles, and runs geometry checks. Measurements run sequentially. Go files obey the repository's 2000-character limit.
@@ -27,7 +27,7 @@ The script compiles one named command into a temporary file outside the checkout
 For a single scenario:
 
 ```sh
-go run ./examples/perf-complex -dump -mode cached -out /tmp/ownframe-complex-sample
+go run ./perf-complex -dump -mode cached -out /tmp/ownframe-complex-sample
 ```
 
 Modes are `initial`, `cached`, `data`, `resize`, and `windowed`. The initial mode creates a fresh page for each redraw; the other modes warm one page first. Data changes only the revision label through `SetData`. Resize alternates 1440 and 1520 pixels. Windowed retains 48 of 480 fixed-height rows with a bottom spacer. The dump measures the top window. The default desktop mode follows the scroll position with row windowing; `-windowed=false` displays the full 480-row layout.

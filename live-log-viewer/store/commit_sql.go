@@ -3,7 +3,7 @@ package store
 import (
 	"strings"
 
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/entry"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/entry"
 )
 
 const insertEntryTail = ` ON CONFLICT(source_id, generation, position) DO UPDATE SET

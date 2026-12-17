@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/music"
+	"github.com/chinmay-sawant/ownframe-examples/music"
 )
 
 // manualClock is a Clock the test moves.

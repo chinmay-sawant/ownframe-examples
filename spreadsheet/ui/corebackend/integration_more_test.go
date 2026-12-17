@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/ui"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/ui"
 )
 
 func TestUITypeCommitUndoOverStore(t *testing.T) {

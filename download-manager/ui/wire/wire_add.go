@@ -3,9 +3,9 @@ package wire
 import (
 	"path/filepath"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/scheduler"
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/transfer"
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/ui"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/scheduler"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/transfer"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/ui"
 )
 
 // runAdd stores the job and refreshes the active set.

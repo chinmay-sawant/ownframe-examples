@@ -1,7 +1,7 @@
 package wire
 
 import (
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/ui"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/ui"
 )
 
 // runControl applies one job command. The engine's state event carries the

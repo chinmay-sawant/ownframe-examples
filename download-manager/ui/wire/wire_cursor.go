@@ -4,7 +4,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/store"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/store"
 )
 
 // encodeCursor writes the opaque keyset cursor: RFC 3339 time, a bar, and

@@ -1,6 +1,6 @@
 package scene
 
-import "github.com/chinmay-sawant/ownframe/examples/tetris/game"
+import "github.com/chinmay-sawant/ownframe-examples/tetris/game"
 
 // Frame is everything the scene draws for one frame. It is a value, so
 // the scene compares frames and repaints only when one changed.

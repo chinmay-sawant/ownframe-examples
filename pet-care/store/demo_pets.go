@@ -1,6 +1,6 @@
 package store
 
-import "github.com/chinmay-sawant/ownframe/examples/pet-care/model"
+import "github.com/chinmay-sawant/ownframe-examples/pet-care/model"
 
 var demoPets = []model.Pet{
 	{ID: "demo-maple", Name: "Maple", Species: "Dog", Breed: "Golden retriever", BirthDate: "2021-04-12", Notes: "Loves slow morning walks and tennis balls."},

@@ -10,7 +10,7 @@ that changed flap through random glyphs before settling.
 From the repo root:
 
 ```
-go run ./examples/departure-board
+go run ./departure-board
 ```
 
 That opens the board in a desktop window. Pass `-web` to serve it instead on
@@ -44,7 +44,7 @@ after dump numbers, how to read them, and the open follow-ups. To measure it
 yourself:
 
 ```
-go run ./examples/departure-board -dump -pace 16ms -out /tmp/board-dump
+go run ./departure-board -dump -pace 16ms -out /tmp/board-dump
 ```
 
 The `-pace 16ms` flag reproduces the window's 60 ticks per second. Without it
@@ -60,5 +60,5 @@ the dump runs flat out, and the wall-clock driven refresh bar barely moves.
 From the repo root:
 
 ```
-go test -p 1 ./examples/departure-board/...
+go test -p 1 ./departure-board/...
 ```

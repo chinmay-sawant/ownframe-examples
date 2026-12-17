@@ -29,7 +29,7 @@ cd "$root"
 ebitenmobile bind -target "$target" \
 	-ldflags "-s -w -extldflags '-Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384'" \
 	-javapkg com.chinmaysawant.digitalwellbeing \
-	-o "$aar" ./examples/digital-wellbeing/mobile
+	-o "$aar" ./digital-wellbeing/mobile
 (cd "$android" && ./gradlew --no-daemon :app:assembleDebug)
 echo "APK: $apk"
 

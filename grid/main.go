@@ -8,7 +8,7 @@ import (
 	"log"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/grid/grid"
+	"github.com/chinmay-sawant/ownframe-examples/grid/grid"
 )
 
 func main() {

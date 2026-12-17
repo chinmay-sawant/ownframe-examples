@@ -9,8 +9,8 @@ import (
 	"testing"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/builder/quarry/store"
-	quarryui "github.com/chinmay-sawant/ownframe/examples/builder/quarry/ui"
+	"github.com/chinmay-sawant/ownframe-examples/builder/quarry/store"
+	quarryui "github.com/chinmay-sawant/ownframe-examples/builder/quarry/ui"
 )
 
 func newApp(ctx context.Context, t testing.TB, w, h int) *quarryui.App {

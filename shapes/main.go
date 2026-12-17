@@ -10,7 +10,7 @@ import (
 	"log"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/shapes/shapes"
+	"github.com/chinmay-sawant/ownframe-examples/shapes/shapes"
 )
 
 func main() {

@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/chinmay-sawant/ownframe/examples/desktop-cat/cat"
+	"github.com/chinmay-sawant/ownframe-examples/desktop-cat/cat"
 )
 
 // startNotifications serves the loopback agent API. The default "auto"

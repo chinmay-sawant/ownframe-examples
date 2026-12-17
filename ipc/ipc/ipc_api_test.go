@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/ipc/ipc"
+	"github.com/chinmay-sawant/ownframe-examples/ipc/ipc"
 )
 
 // TestIPCExampleAPI calls Send and Request directly, then cancels.

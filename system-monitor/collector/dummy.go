@@ -5,7 +5,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // DummyOptions configures the reproducible dummy source. The same seed and

@@ -3,7 +3,7 @@ package dump
 import (
 	"runtime"
 
-	"github.com/chinmay-sawant/ownframe/examples/departure-board/board"
+	"github.com/chinmay-sawant/ownframe-examples/departure-board/board"
 )
 
 // summarize fills the histogram, the tick percentiles, the bounding-box and

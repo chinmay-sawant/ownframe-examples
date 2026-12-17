@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/entry"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/entry"
 )
 
 func commitTx(ctx context.Context, db *sql.DB, src entry.SourceID, m CommitMeta, entries []entry.Entry) (int, error) {

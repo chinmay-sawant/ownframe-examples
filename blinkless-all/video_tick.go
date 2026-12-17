@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/video"
+	"github.com/chinmay-sawant/ownframe-examples/video"
 )
 
 // This file keeps the Video player tab in step with the player. The page tick

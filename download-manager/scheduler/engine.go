@@ -9,8 +9,8 @@ import (
 	"errors"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/domain"
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/transfer"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/domain"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/transfer"
 )
 
 // Engine errors.

@@ -17,7 +17,7 @@ so it is a second full-rebuild benchmark next to row selection.
   `View.Update`, the same builder pattern as `builder/ui-builder`.
 - `mygo/` is an isolated module. MyGo `v0.7.4` needs Go `>= 1.27.3` while
   this repo pins Go `1.26.10` with `GOTOOLCHAIN=local`, so it cannot share
-  `examples/go.mod`. It stays out of `make build`, `make test`, and
+  `go.mod`. It stays out of `make build`, `make test`, and
   `make lint` until the repo moves to a newer Go.
 
 Both open a native GUI window. Neither uses a webview: the mygo table is a
@@ -28,14 +28,14 @@ serves the same picture in a browser with `-web`.
 ## Run
 
 ```sh
-go run ./examples/testing/ownframe
-go run ./examples/testing/ownframe -web
+go run ./testing/ownframe
+go run ./testing/ownframe -web
 ```
 
 MyGo needs Go 1.27.3 or newer and runs from its own module:
 
 ```sh
-cd examples/testing/mygo && GOWORK=off go run .
+cd testing/mygo && GOWORK=off go run .
 ```
 
 ## Benchmarks
@@ -48,10 +48,10 @@ paint, other) and the HTML/box/op counts, which is where the MyGo gap
 comes from.
 
 ```sh
-go run ./examples/testing/ownframe -bench
-go test ./examples/testing/ownframe/ -run '^$' -bench . -benchmem
-cd examples/testing/mygo && GOWORK=off go run . -bench
-cd examples/testing/mygo && GOWORK=off go test -run '^$' -bench . -benchmem
+go run ./testing/ownframe -bench
+go test ./testing/ownframe/ -run '^$' -bench . -benchmem
+cd testing/mygo && GOWORK=off go run . -bench
+cd testing/mygo && GOWORK=off go test -run '^$' -bench . -benchmem
 ```
 
 `redraw-same-data` (ownframe) is the cache-hit floor: the page skips layout

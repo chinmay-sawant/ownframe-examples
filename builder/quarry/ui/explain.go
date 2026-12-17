@@ -7,7 +7,7 @@ import (
 
 	"github.com/chinmay-sawant/ownframe/ui"
 
-	"github.com/chinmay-sawant/ownframe/examples/builder/quarry/driver"
+	"github.com/chinmay-sawant/ownframe-examples/builder/quarry/driver"
 )
 
 // explainView renders an ExplainPlan as an indented tree of cards or, when raw

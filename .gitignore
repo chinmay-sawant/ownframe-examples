@@ -1,0 +1,30 @@
+# Local workspace against a checkout of the library
+go.work
+go.work.sum
+
+# Built binaries and WebAssembly output
+*.exe
+*.wasm
+*.wasm.gz
+*.apk
+*.aar
+*.xcframework
+/spotify-player/spotify-player
+
+# Go test, profile, and editor leftovers
+*.test
+*.out
+*.prof
+.DS_Store
+temp
+
+# Android and Gradle build state
+**/.gradle/
+**/build/
+**/local.properties
+*/android/artifacts/*.json
+*/android/artifacts/*.apk.cert.txt
+
+# Not tracked
+/AI/
+/builder/loglens-rust

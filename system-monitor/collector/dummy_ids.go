@@ -3,7 +3,7 @@ package collector
 import (
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // newStart returns the next start value used for process identity.

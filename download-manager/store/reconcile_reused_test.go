@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/domain"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/domain"
 )
 
 // TestReconcileRenamesReusedDestination moves an active job aside when an

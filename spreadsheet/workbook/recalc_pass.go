@@ -1,7 +1,7 @@
 package workbook
 
 import (
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/formula"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/formula"
 )
 
 // recalc evaluates every formula that transitively depends on changed,

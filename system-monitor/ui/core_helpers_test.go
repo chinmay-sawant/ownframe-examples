@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/collector"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/collector"
 )
 
 // waitFor polls cond until it holds or the deadline passes.

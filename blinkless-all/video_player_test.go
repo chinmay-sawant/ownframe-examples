@@ -11,8 +11,8 @@ import (
 	"time"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/music"
-	"github.com/chinmay-sawant/ownframe/examples/video"
+	"github.com/chinmay-sawant/ownframe-examples/music"
+	"github.com/chinmay-sawant/ownframe-examples/video"
 )
 
 // These tests play the Video player tab headless: a manual clock moves the

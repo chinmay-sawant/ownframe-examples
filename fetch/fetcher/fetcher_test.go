@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/fetch/fetcher"
+	"github.com/chinmay-sawant/ownframe-examples/fetch/fetcher"
 )
 
 func TestFetchExample(t *testing.T) {

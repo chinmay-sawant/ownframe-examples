@@ -12,8 +12,8 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/tetris/scene"
-	"github.com/chinmay-sawant/ownframe/examples/tetris/store"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/scene"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/store"
 )
 
 func main() {

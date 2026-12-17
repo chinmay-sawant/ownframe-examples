@@ -3,7 +3,7 @@ package collector
 import (
 	"context"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // collectDetail submits one read of the tracked process. Nothing is read when

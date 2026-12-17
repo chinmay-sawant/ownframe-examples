@@ -3,7 +3,7 @@ package main
 
 import (
 	"github.com/chinmay-sawant/ownframe/components/chadcn"
-	"github.com/chinmay-sawant/ownframe/examples/builder/mailpulse/components"
+	"github.com/chinmay-sawant/ownframe-examples/builder/mailpulse/components"
 	"github.com/chinmay-sawant/ownframe/ui"
 )
 

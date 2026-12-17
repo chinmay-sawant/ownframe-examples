@@ -1,9 +1,9 @@
 package scene
 
 import (
-	"github.com/chinmay-sawant/ownframe/examples/tetris/game"
-	"github.com/chinmay-sawant/ownframe/examples/tetris/input"
-	"github.com/chinmay-sawant/ownframe/examples/tetris/store"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/game"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/input"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/store"
 )
 
 // Configure rebuilds the tracker with the saved keymap.

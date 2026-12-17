@@ -11,7 +11,7 @@ import (
 	"log"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/reload/reload"
+	"github.com/chinmay-sawant/ownframe-examples/reload/reload"
 )
 
 func main() {

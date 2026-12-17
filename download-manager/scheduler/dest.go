@@ -6,7 +6,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/transfer"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/transfer"
 )
 
 // reserveDestinationLocked picks a path no active in-memory job holds.

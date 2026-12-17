@@ -3,7 +3,7 @@ package scheduler
 import (
 	"context"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/transfer"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/transfer"
 )
 
 // burstTransport reports many progress steps and then completes.

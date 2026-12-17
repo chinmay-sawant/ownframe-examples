@@ -1,6 +1,6 @@
 package scene
 
-import "github.com/chinmay-sawant/ownframe/examples/tetris/game"
+import "github.com/chinmay-sawant/ownframe-examples/tetris/game"
 
 // previewShapes are the four cells of each kind inside a 4x4 preview box,
 // top-left aligned. The core game owns rotation and wall kicks; this is

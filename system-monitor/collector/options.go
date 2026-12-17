@@ -3,7 +3,7 @@ package collector
 import (
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // Options configures a Manager. Zero fields take the defaults in defaults.go.

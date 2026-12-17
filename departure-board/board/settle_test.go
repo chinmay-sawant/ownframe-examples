@@ -2,7 +2,7 @@ package board_test
 
 import (
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/departure-board/board"
+	"github.com/chinmay-sawant/ownframe-examples/departure-board/board"
 )
 
 // tileOp finds a tile's text op the way the board does. The 14px gap tiles

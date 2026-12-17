@@ -4,8 +4,8 @@ import (
 	_ "embed"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/lg-remote/bridge"
-	"github.com/chinmay-sawant/ownframe/examples/lg-remote/tv"
+	"github.com/chinmay-sawant/ownframe-examples/lg-remote/bridge"
+	"github.com/chinmay-sawant/ownframe-examples/lg-remote/tv"
 )
 
 //go:embed remote.html

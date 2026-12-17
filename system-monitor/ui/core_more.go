@@ -3,7 +3,7 @@ package ui
 import (
 	"context"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/collector"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/collector"
 )
 
 // problemErrLen caps the error text in the problems list.

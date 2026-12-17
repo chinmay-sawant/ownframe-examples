@@ -3,8 +3,8 @@ package corebackend
 import (
 	"context"
 
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/storage"
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/workbook"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/storage"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/workbook"
 )
 
 // Seed writes the shipped fixtures once and loads one workbook: the one

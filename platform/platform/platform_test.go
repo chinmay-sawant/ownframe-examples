@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/platform/platform"
+	"github.com/chinmay-sawant/ownframe-examples/platform/platform"
 )
 
 func newApp(t *testing.T, ctx context.Context) *platform.App {

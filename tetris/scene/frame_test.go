@@ -3,7 +3,7 @@ package scene
 import (
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/tetris/game"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/game"
 )
 
 func TestCellKindPriority(t *testing.T) {

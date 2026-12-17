@@ -1,6 +1,6 @@
 package mobile
 
-import "github.com/chinmay-sawant/ownframe/examples/lg-remote/bridge"
+import "github.com/chinmay-sawant/ownframe-examples/lg-remote/bridge"
 
 // CommandListener wakes the Android UI thread when Bluetooth work arrives.
 type CommandListener interface{ Ready() }

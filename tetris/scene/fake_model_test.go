@@ -3,7 +3,7 @@ package scene
 import (
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/tetris/game"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/game"
 )
 
 // fakeModel records what the scene asked of the game.

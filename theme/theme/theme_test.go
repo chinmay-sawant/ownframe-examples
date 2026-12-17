@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/chinmay-sawant/blinkless/layout"
-	"github.com/chinmay-sawant/ownframe/examples/theme/theme"
+	"github.com/chinmay-sawant/ownframe-examples/theme/theme"
 )
 
 // clickBox clicks the centre of the box with id.

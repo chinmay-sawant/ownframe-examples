@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/chinmay-sawant/ownframe/examples/music"
+	"github.com/chinmay-sawant/ownframe-examples/music"
 )
 
 type bundleResolver struct{}

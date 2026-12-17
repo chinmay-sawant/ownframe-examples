@@ -1,6 +1,6 @@
 package reader
 
-import "github.com/chinmay-sawant/ownframe/examples/live-log-viewer/entry"
+import "github.com/chinmay-sawant/ownframe-examples/live-log-viewer/entry"
 
 // Flush emits the buffered unterminated record, if any.
 func (r *File) Flush() []entry.RawRecord { return r.flushRaw() }

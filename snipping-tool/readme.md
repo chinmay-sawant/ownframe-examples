@@ -5,11 +5,11 @@ Desktop screen capture example for Windows and Linux. It takes a full-screen sho
 ## Run
 
 ```sh
-go run ./examples/snipping-tool          # desktop window
-go run ./examples/snipping-tool -web     # still preview on 127.0.0.1:8136
+go run ./snipping-tool          # desktop window
+go run ./snipping-tool -web     # still preview on 127.0.0.1:8136
 ```
 
-Port 8136 is the first free port after the table in `examples/readme.md`. Port 8134 looks free in that table but `examples/perf-stress` already serves on it, and 8135 belongs to `perf-complex`.
+Port 8136 is the first free port after the table in `readme.md`. Port 8134 looks free in that table but `perf-stress` already serves on it, and 8135 belongs to `perf-complex`.
 
 ## Toolbar
 
@@ -57,7 +57,7 @@ Desktop Windows and Linux through `ownframe.Run`. macOS capture is best effort t
 Headless, no window and no OS capture tool needed. The tests inject a fake capturer and a memory clipboard.
 
 ```sh
-go test -p 1 ./examples/snipping-tool/...
+go test -p 1 ./snipping-tool/...
 ```
 
 ## Layout

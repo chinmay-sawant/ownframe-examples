@@ -8,7 +8,7 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // Capabilities reports what this kernel exposes.

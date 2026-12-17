@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/builder/quarry/store"
+	"github.com/chinmay-sawant/ownframe-examples/builder/quarry/store"
 )
 
 // rig drives a headless Quarry: manual clock, memory clipboard, memory store.

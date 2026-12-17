@@ -11,7 +11,7 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2/audio"
 
-	"github.com/chinmay-sawant/ownframe/examples/music"
+	"github.com/chinmay-sawant/ownframe-examples/music"
 )
 
 // This file is the player behind the "Audio player" tab. It drives one

@@ -4,7 +4,7 @@ import (
 	"context"
 	"sync"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/transfer"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/transfer"
 )
 
 // gateTransport blocks every download until open runs, so tests can pause,

@@ -3,7 +3,7 @@ package ui
 import (
 	"context"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/collector"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/collector"
 )
 
 // Collector adapts a collector.Manager to the Source the UI polls. The

@@ -3,9 +3,9 @@ package scene
 import (
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/tetris/game"
-	"github.com/chinmay-sawant/ownframe/examples/tetris/input"
-	"github.com/chinmay-sawant/ownframe/examples/tetris/store"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/game"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/input"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/store"
 )
 
 func TestCoreSavePointAndRestore(t *testing.T) {

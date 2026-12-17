@@ -5,7 +5,7 @@ import (
 	"io"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/entry"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/entry"
 )
 
 // open opens the path with the platform sharing flags and records the file

@@ -1,7 +1,7 @@
 package scene
 
 import (
-	"github.com/chinmay-sawant/ownframe/examples/tetris/game"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/game"
 )
 
 // Settings asks for the saved configuration and resume snapshot.

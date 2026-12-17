@@ -12,7 +12,7 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/desktop-cat/cat"
+	"github.com/chinmay-sawant/ownframe-examples/desktop-cat/cat"
 )
 
 // mediaTimeout bounds post I/O; mediaHeaderBytes caps response headers.

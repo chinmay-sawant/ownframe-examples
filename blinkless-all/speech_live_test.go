@@ -13,7 +13,7 @@ import (
 // TestSpeechLive speaks through the real voice of the machine. It makes sound
 // and takes a few seconds, so it only runs when OWNFRAME_SPEECH_LIVE is set:
 //
-//	OWNFRAME_SPEECH_LIVE=1 go test -run TestSpeechLive$ -v ./examples/blinkless-all
+//	OWNFRAME_SPEECH_LIVE=1 go test -run TestSpeechLive$ -v ./blinkless-all
 func TestSpeechLive(t *testing.T) {
 	if os.Getenv("OWNFRAME_SPEECH_LIVE") == "" {
 		t.Skip("set OWNFRAME_SPEECH_LIVE=1 to speak through this machine's voice")
@@ -67,7 +67,7 @@ func TestSpeechLive(t *testing.T) {
 // the file named by OWNFRAME_SPEECH_WAV_OUT, so a silent machine can be told from
 // a silent file:
 //
-//	OWNFRAME_SPEECH_WAV_OUT=/tmp/clip.wav go test -run TestSpeechLiveWAV$ -v ./examples/blinkless-all
+//	OWNFRAME_SPEECH_WAV_OUT=/tmp/clip.wav go test -run TestSpeechLiveWAV$ -v ./blinkless-all
 func TestSpeechLiveWAV(t *testing.T) {
 	out := os.Getenv("OWNFRAME_SPEECH_WAV_OUT")
 	if out == "" {
@@ -124,8 +124,8 @@ func (m *memoRenderer) Render(ctx context.Context, text string, v speechVoicePar
 // child, through the real voice and checks the audio. With OWNFRAME_SPEECH_LIVE=play
 // it also plays each one, which takes several minutes:
 //
-//	OWNFRAME_SPEECH_LIVE=1 go test -run TestSpeechLiveAllExamples -v ./examples/blinkless-all
-//	OWNFRAME_SPEECH_LIVE=play go test -run TestSpeechLiveAllExamples -timeout 30m -v ./examples/blinkless-all
+//	OWNFRAME_SPEECH_LIVE=1 go test -run TestSpeechLiveAllExamples -v ./blinkless-all
+//	OWNFRAME_SPEECH_LIVE=play go test -run TestSpeechLiveAllExamples -timeout 30m -v ./blinkless-all
 func TestSpeechLiveAllExamples(t *testing.T) {
 	mode := os.Getenv("OWNFRAME_SPEECH_LIVE")
 	if mode == "" {
@@ -272,7 +272,7 @@ func peakOf(out []int16, channel int) float64 {
 // the playhead thinks the sound starts and ends, so the times can be set beside
 // what an output meter on the machine saw:
 //
-//	OWNFRAME_SPEECH_SYNC=sp-cue-1 go test -run TestSpeechLiveSync$ -v ./examples/blinkless-all
+//	OWNFRAME_SPEECH_SYNC=sp-cue-1 go test -run TestSpeechLiveSync$ -v ./blinkless-all
 func TestSpeechLiveSync(t *testing.T) {
 	id := os.Getenv("OWNFRAME_SPEECH_SYNC")
 	if id == "" {

@@ -3,7 +3,7 @@ package input
 import (
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/tetris/game"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/game"
 )
 
 // heldKey is one held repeating action.

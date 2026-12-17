@@ -3,7 +3,7 @@ package wire
 import (
 	"log"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/fixture"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/fixture"
 )
 
 // startFixture opens the local HTTP fixture service and logs the paths the

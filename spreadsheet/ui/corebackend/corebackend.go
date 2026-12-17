@@ -7,8 +7,8 @@ package corebackend
 import (
 	"path/filepath"
 
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/storage"
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/workbook"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/storage"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/workbook"
 )
 
 // Backend is one open store and the workbook the screen edits.

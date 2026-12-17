@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/drop/drop"
+	"github.com/chinmay-sawant/ownframe-examples/drop/drop"
 )
 
 func TestDroppedPathsPrint(t *testing.T) {

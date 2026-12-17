@@ -3,9 +3,9 @@ package wire
 import (
 	"context"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/domain"
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/store"
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/ui"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/domain"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/store"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/ui"
 )
 
 // runPage answers one history request.

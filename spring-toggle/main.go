@@ -10,7 +10,7 @@ import (
 	"log"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/spring-toggle/toggle"
+	"github.com/chinmay-sawant/ownframe-examples/spring-toggle/toggle"
 )
 
 func main() {

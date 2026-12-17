@@ -4,7 +4,7 @@ import (
 	"context"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/tetris/game"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/game"
 )
 
 // togglePause flips the paused state of a running or paused game.

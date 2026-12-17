@@ -6,10 +6,10 @@
 // header shows the live frame rate. Press B or click the mode button to switch
 // between the batched painter and the legacy per-op painters.
 //
-//	go run ./examples/gpu-bench                  # 240 elements
-//	go run ./examples/gpu-bench -elements 1200   # 1,200 elements
-//	go run ./examples/gpu-bench -auto            # alternate modes and print the averages
-//	go run ./examples/gpu-bench -maxfps -1       # uncapped: the highest frame rate the painter reaches
+//	go run ./gpu-bench                  # 240 elements
+//	go run ./gpu-bench -elements 1200   # 1,200 elements
+//	go run ./gpu-bench -auto            # alternate modes and print the averages
+//	go run ./gpu-bench -maxfps -1       # uncapped: the highest frame rate the painter reaches
 //
 // The default -maxfps 0 paces the window to the monitor's refresh rate, so a
 // 60 Hz screen reads at most 60 FPS however fast the painter is.
@@ -23,7 +23,7 @@ import (
 	"os/signal"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/gpu-bench/bench"
+	"github.com/chinmay-sawant/ownframe-examples/gpu-bench/bench"
 )
 
 const defaultSeconds = 6

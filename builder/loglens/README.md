@@ -24,10 +24,10 @@ row.
 From the repository root:
 
 ```sh
-go run ./examples/builder/loglens
-go run ./examples/builder/loglens -web
-go run ./examples/builder/loglens -headless
-go run ./examples/builder/loglens -dev
+go run ./builder/loglens
+go run ./builder/loglens -web
+go run ./builder/loglens -headless
+go run ./builder/loglens -dev
 ```
 
 | Flag | Default | Effect |
@@ -291,11 +291,11 @@ with every other overlay. The ⌘K label is a hint, not a global keybinding.
 From the repository root:
 
 ```sh
-gofmt -l examples/builder/loglens
-go vet -p 1 ./examples/builder/loglens
-go test -p 1 ./examples/builder/loglens
-go run ./examples/builder/loglens -dev
-go run ./examples/builder/loglens -web -addr 127.0.0.1:8132
+gofmt -l builder/loglens
+go vet -p 1 ./builder/loglens
+go test -p 1 ./builder/loglens
+go run ./builder/loglens -dev
+go run ./builder/loglens -web -addr 127.0.0.1:8132
 make build
 make test
 make lint
@@ -309,7 +309,7 @@ all 64 rendered `.of-` component roots as whole class tokens. The `screen` rende
 contributes `.of-sidebar`, `.of-breadcrumb`, and `.of-tabs`; `chadcn.Screen`
 itself has no `.of-screen` class. The test needs no window and no running app.
 
-`make build` runs `go vet -p 1 ./... ./examples/...`, which compiles every
+`make build` runs `go vet -p 1 ./... ./...`, which compiles every
 example without linking binaries. `make test` runs both Go modules. `make lint`
 runs the pinned `golangci-lint` over both modules plus the documentation, plan,
 and website checks.

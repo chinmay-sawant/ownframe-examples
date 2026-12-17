@@ -18,7 +18,7 @@ notes, not in this file.)
   `View.Update`, the same builder pattern as `builder/ui-builder`.
 - `mygo/` is an isolated module. MyGo `v0.7.4` needs Go `>= 1.27.3` while
   this repo pins Go `1.26.10` with `GOTOOLCHAIN=local`, so it cannot share
-  `examples/go.mod`. It stays out of `make build`, `make test`, and
+  `go.mod`. It stays out of `make build`, `make test`, and
   `make lint` until the repo moves to a newer Go.
 
 Both open a native GUI window. Neither uses a webview: the mygo table is a
@@ -29,16 +29,16 @@ serves the same picture in a browser with `-web`.
 ## Run
 
 ```sh
-go run ./examples/compare/ownframe
-go run ./examples/compare/ownframe -web
-go run ./examples/compare/ownframe -dev
-go run ./examples/compare/ownframe -dev -perf
+go run ./compare/ownframe
+go run ./compare/ownframe -web
+go run ./compare/ownframe -dev
+go run ./compare/ownframe -dev -perf
 ```
 
 MyGo needs Go 1.27.3 or newer and runs from its own module:
 
 ```sh
-cd examples/compare/mygo && GOWORK=off go run .
+cd compare/mygo && GOWORK=off go run .
 ```
 
 ## Benchmarks
@@ -50,8 +50,8 @@ its click benchmark uses a visible row, while the ownframe dispatcher
 accepts any row by action id.
 
 ```sh
-go test ./examples/compare/ownframe/ -run '^$' -bench . -benchmem
-cd examples/compare/mygo && GOWORK=off go test -run '^$' -bench . -benchmem
+go test ./compare/ownframe/ -run '^$' -bench . -benchmem
+cd compare/mygo && GOWORK=off go test -run '^$' -bench . -benchmem
 ```
 
 `BenchmarkListRedraw` times a warm ownframe redraw with unchanged data.

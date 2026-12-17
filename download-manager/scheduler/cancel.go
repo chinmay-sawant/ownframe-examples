@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/domain"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/domain"
 )
 
 // Cancel stops an active job and marks it cancelled. A running transfer is

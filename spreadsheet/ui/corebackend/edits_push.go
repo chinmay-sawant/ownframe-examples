@@ -1,6 +1,6 @@
 package corebackend
 
-import "github.com/chinmay-sawant/ownframe/examples/spreadsheet/workbook"
+import "github.com/chinmay-sawant/ownframe-examples/spreadsheet/workbook"
 
 // push records a saved step and drops the redo stack.
 func (b *Backend) push(s step) {

@@ -6,7 +6,7 @@ import (
 	"errors"
 	"strconv"
 
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/workbook"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/workbook"
 )
 
 // SeedVersion is the fixture version SeedDummy writes.

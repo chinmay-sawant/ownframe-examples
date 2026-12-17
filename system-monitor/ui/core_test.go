@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/collector"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/collector"
 )
 
 func TestCollectorFeedsOverviewAndTable(t *testing.T) {

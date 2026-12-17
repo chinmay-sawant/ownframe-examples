@@ -1,6 +1,6 @@
 package input
 
-import "github.com/chinmay-sawant/ownframe/examples/tetris/game"
+import "github.com/chinmay-sawant/ownframe-examples/tetris/game"
 
 // Tracker owns held-key state and repeat timers.
 type Tracker struct {

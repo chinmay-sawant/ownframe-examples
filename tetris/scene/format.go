@@ -3,7 +3,7 @@ package scene
 import (
 	"fmt"
 
-	"github.com/chinmay-sawant/ownframe/examples/tetris/game"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/game"
 )
 
 // padScore prints nine digits, the width of game.MaxScore, so a value

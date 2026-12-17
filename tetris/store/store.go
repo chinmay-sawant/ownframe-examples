@@ -12,7 +12,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/tetris/input"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/input"
 )
 
 // Storage layout and versions.

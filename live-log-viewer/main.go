@@ -13,7 +13,7 @@ import (
 	"strings"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/ui"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/ui"
 )
 
 // files collects repeated -file flags.

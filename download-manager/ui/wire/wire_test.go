@@ -4,9 +4,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/domain"
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/store"
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/ui"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/domain"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/store"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/ui"
 )
 
 func TestCursorRoundTrip(t *testing.T) {

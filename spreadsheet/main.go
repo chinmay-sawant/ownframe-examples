@@ -7,8 +7,8 @@ import (
 	"log"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/ui"
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/ui/corebackend"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/ui"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/ui/corebackend"
 )
 
 func main() {

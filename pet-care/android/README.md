@@ -14,6 +14,6 @@ scripts/pet-care-android.sh install
 To target only an arm64 phone, set `ANDROID_TARGET=android/arm64`. Do not
 export `GOWORK` for the bind step. The generated AAR is a build artifact.
 
-The Activity uses `examples/android-host` for system insets, lifecycle, and
+The Activity uses `android-host` for system insets, lifecycle, and
 Back dispatch. Backup import and export use Android's system document picker.
 APK compilation does not establish picker or other physical-device behavior.

@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // TestDummyDetailGone checks that a detail read for a process that is not in

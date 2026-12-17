@@ -11,7 +11,7 @@ import (
 	"testing"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/login/login"
+	"github.com/chinmay-sawant/ownframe-examples/login/login"
 )
 
 var (

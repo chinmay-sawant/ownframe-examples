@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	"github.com/chinmay-sawant/ownframe/components/chadcn"
-	"github.com/chinmay-sawant/ownframe/examples/builder/ui-builder/custom"
+	"github.com/chinmay-sawant/ownframe-examples/builder/ui-builder/custom"
 	"github.com/chinmay-sawant/ownframe/ui"
 	"github.com/chinmay-sawant/ownframe/ui/theme"
 )

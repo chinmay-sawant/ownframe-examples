@@ -9,8 +9,8 @@ import (
 
 	"github.com/chinmay-sawant/ownframe/ui"
 
-	"github.com/chinmay-sawant/ownframe/examples/builder/quarry/driver"
-	"github.com/chinmay-sawant/ownframe/examples/builder/quarry/monitor"
+	"github.com/chinmay-sawant/ownframe-examples/builder/quarry/driver"
+	"github.com/chinmay-sawant/ownframe-examples/builder/quarry/monitor"
 )
 
 const monitorHistory = 120

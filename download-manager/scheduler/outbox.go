@@ -4,7 +4,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/domain"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/domain"
 )
 
 // Kind labels an event.

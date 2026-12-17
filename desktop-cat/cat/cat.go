@@ -7,7 +7,7 @@ import (
 	"io/fs"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/desktop-cat/assets"
+	"github.com/chinmay-sawant/ownframe-examples/desktop-cat/assets"
 )
 
 //go:embed cat.html

@@ -8,7 +8,7 @@ import (
 	"log"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/flappy-bird/flappy"
+	"github.com/chinmay-sawant/ownframe-examples/flappy-bird/flappy"
 )
 
 func main() {

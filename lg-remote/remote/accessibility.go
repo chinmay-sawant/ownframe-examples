@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/chinmay-sawant/ownframe/examples/lg-remote/bridge"
+	"github.com/chinmay-sawant/ownframe-examples/lg-remote/bridge"
 )
 
 func (a *App) publishAccessibility() {

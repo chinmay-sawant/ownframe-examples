@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/drop/drop"
+	"github.com/chinmay-sawant/ownframe-examples/drop/drop"
 )
 
 func TestPickedPathPrints(t *testing.T) {

@@ -6,7 +6,7 @@ A gallery of 33 animation cards. Every card's motion is a CSS declaration in
 switch and one click handler. The page registers no tick callback, builds no
 player, and imports no `internal` package. OwnFrame's automatic CSS driver binds
 each target at the initial `Redraw` and samples it on every window tick
-([css-motion.md](../../documentation/css-motion.md)).
+([css-motion.md](https://github.com/chinmay-sawant/ownframe/blob/master/documentation/css-motion.md)).
 
 ## Sections
 
@@ -52,7 +52,7 @@ where it stopped.
 Run as a native desktop window:
 
 ```sh
-go run ./examples/animations
+go run ./animations
 ```
 
 The developer tools dock is open by default. It starts on the Frame tab, and
@@ -64,7 +64,7 @@ with `-tags ownframe_debug`, `-debug-addr 127.0.0.1:8142` serves the Frame
 tab counters and Go profiles beside the window. Close the dock with:
 
 ```sh
-go run ./examples/animations -dev=false
+go run ./animations -dev=false
 ```
 
 OwnFrame disables VSync and draws active pages without a frame-rate cap.
@@ -73,7 +73,7 @@ rendering. `-width` and
 `-height` set the window size and `-monitor` chooses the display index:
 
 ```sh
-go run ./examples/animations -width=1920 -height=1080 -monitor=1
+go run ./animations -width=1920 -height=1080 -monitor=1
 ```
 
 To measure without watching the dock, run a fixed window of time. The summary
@@ -81,7 +81,7 @@ prints the frame rate, the page pipeline, the motion counters, and memory, then
 closes the window:
 
 ```sh
-go run ./examples/animations -profile-seconds=30
+go run ./animations -profile-seconds=30
 ```
 
 The samplers wait for the first drawn frame and then for a two second warmup,
@@ -95,7 +95,7 @@ sprite atlas.
 Serve the picture page in a browser:
 
 ```sh
-go run ./examples/animations -web
+go run ./animations -web
 ```
 
 `Serve` does not tick, so `-web` shows the committed frame rather than moving
@@ -103,13 +103,13 @@ cards. Use the desktop window or the WebAssembly canvas build to watch the
 motion. Optionally specify a custom listen address with `-addr`:
 
 ```sh
-go run ./examples/animations -web -addr=127.0.0.1:8142
+go run ./animations -web -addr=127.0.0.1:8142
 ```
 
 ## Running tests
 
 ```sh
-go test -v -p 1 ./examples/animations/...
+go test -v -p 1 ./animations/...
 ```
 
 The tests assert that every card declares an animation and binds with no tick
@@ -123,7 +123,7 @@ root. It opens a 1908 by 999 window, scrolls to the bottom and back, then repeat
 the downward pass:
 
 ```sh
-OWNFRAME_ANIMATIONS_GPU_TEST=1 go test -p 1 -count=1 -run '^TestNativeScrollProfile$' ./examples/animations
+OWNFRAME_ANIMATIONS_GPU_TEST=1 go test -p 1 -count=1 -run '^TestNativeScrollProfile$' ./animations
 ```
 
 The test writes `frames.json` and `bottom.png` under
@@ -147,7 +147,7 @@ For a focused native Play/Replay check of positive delay, fill none, fill forwar
 and fill both, run:
 
 ```sh
-OWNFRAME_ANIMATIONS_GPU_TEST=1 go test -p 1 -count=1 -timeout=45s -run '^TestNativeDelayAndFillReplay$' ./examples/animations
+OWNFRAME_ANIMATIONS_GPU_TEST=1 go test -p 1 -count=1 -timeout=45s -run '^TestNativeDelayAndFillReplay$' ./animations
 ```
 
 This test uses native click batching with the dock open, plays each card twice,

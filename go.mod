@@ -1,4 +1,4 @@
-module github.com/chinmay-sawant/ownframe/examples
+module github.com/chinmay-sawant/ownframe-examples
 
 go 1.26.12
 

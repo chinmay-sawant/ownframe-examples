@@ -7,7 +7,7 @@ import (
 	"sort"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/departure-board/board"
+	"github.com/chinmay-sawant/ownframe-examples/departure-board/board"
 )
 
 // Scenarios lists the scenario names Measure accepts, in report order.

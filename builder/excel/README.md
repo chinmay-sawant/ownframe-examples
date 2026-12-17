@@ -5,12 +5,12 @@ A spreadsheet in the style of Excel, built with the ownframe `ui` builder API an
 ## Run
 
 ```sh
-go run ./examples/builder/excel                 # desktop window
-go run ./examples/builder/excel -web            # browser preview on 127.0.0.1:8149
-go run ./examples/builder/excel -web-op         # same as -web
-go run ./examples/builder/excel -headless -addr 127.0.0.1:8149
-go run ./examples/builder/excel -performance    # perf sampling; with -web also enables pprof
-go run ./examples/builder/excel -dev            # DevTools dock at startup
+go run ./builder/excel                 # desktop window
+go run ./builder/excel -web            # browser preview on 127.0.0.1:8149
+go run ./builder/excel -web-op         # same as -web
+go run ./builder/excel -headless -addr 127.0.0.1:8149
+go run ./builder/excel -performance    # perf sampling; with -web also enables pprof
+go run ./builder/excel -dev            # DevTools dock at startup
 ```
 
 | Flag | Meaning |

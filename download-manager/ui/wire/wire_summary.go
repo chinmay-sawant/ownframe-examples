@@ -1,8 +1,8 @@
 package wire
 
 import (
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/domain"
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/ui"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/domain"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/ui"
 )
 
 // runSummary answers one summary request. The UI asks at a bounded rate,

@@ -1,6 +1,6 @@
 package reader
 
-import "github.com/chinmay-sawant/ownframe/examples/live-log-viewer/entry"
+import "github.com/chinmay-sawant/ownframe-examples/live-log-viewer/entry"
 
 func (r *File) buildRecord(line []byte, start int64, size int, partial bool) entry.RawRecord {
 	rec := entry.RawRecord{

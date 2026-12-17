@@ -9,7 +9,7 @@ import (
 
 	"github.com/gen2brain/mpeg"
 
-	"github.com/chinmay-sawant/ownframe/examples/music"
+	"github.com/chinmay-sawant/ownframe-examples/music"
 )
 
 // PCM is the whole sound of a clip, decoded: 16-bit little-endian samples,

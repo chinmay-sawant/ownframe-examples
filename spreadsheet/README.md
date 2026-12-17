@@ -7,7 +7,7 @@ The screen is an ownframe page; the core lives in `workbook/`, `formula/`,
 and `storage/`.
 
 ```sh
-go run ./examples/spreadsheet
+go run ./spreadsheet
 ```
 
 ## Flags

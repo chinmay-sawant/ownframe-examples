@@ -6,7 +6,7 @@ import (
 
 	"github.com/chinmay-sawant/blinkless/layout"
 
-	"github.com/chinmay-sawant/ownframe/examples/devtools/devtools"
+	"github.com/chinmay-sawant/ownframe-examples/devtools/devtools"
 )
 
 // TestDevToolsExampleHasEveryKind checks the example's reason to exist: one

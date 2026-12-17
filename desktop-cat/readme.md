@@ -1,7 +1,7 @@
 # Desktop cat
 
 ```sh
-go run ./examples/desktop-cat
+go run ./desktop-cat
 ```
 
 The orange backpack cat sits at the bottom right of the current monitor.
@@ -18,11 +18,11 @@ running while you work in another application. Press Ctrl+C in the terminal
 that launched it to close it.
 
 ```sh
-go run ./examples/desktop-cat -variant 1   # approved happy soft smile
-go run ./examples/desktop-cat -variant 19  # sad pout
-go run ./examples/desktop-cat -variant 9   # angry frown
-go run ./examples/desktop-cat -margin 80
-go run ./examples/desktop-cat -random-behavior
+go run ./desktop-cat -variant 1   # approved happy soft smile
+go run ./desktop-cat -variant 19  # sad pout
+go run ./desktop-cat -variant 9   # angry frown
+go run ./desktop-cat -margin 80
+go run ./desktop-cat -random-behavior
 ```
 
 `-variant 0` cycles through every expression. Other numbers select one image.
@@ -58,7 +58,7 @@ its temporary executable when the cat exits.
 ## Browser previews
 
 ```sh
-go run ./examples/desktop-cat -web -variant 19
+go run ./desktop-cat -web -variant 19
 ```
 
 `-web` serves a picture preview at `http://127.0.0.1:8128`. `Serve` does not

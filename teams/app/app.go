@@ -6,7 +6,7 @@ package app
 
 import (
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/teams/store"
+	"github.com/chinmay-sawant/ownframe-examples/teams/store"
 )
 
 // App is the Teams app screen.

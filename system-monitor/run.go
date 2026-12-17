@@ -9,9 +9,9 @@ import (
 	"time"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/collector"
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/storage"
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/ui"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/collector"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/storage"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/ui"
 )
 
 // run opens storage, starts the collector, and blocks in the window.

@@ -3,7 +3,7 @@ package reader
 import (
 	"os"
 
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/entry"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/entry"
 )
 
 // rotate switches to a new file at the same path after the old handle is

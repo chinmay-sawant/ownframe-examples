@@ -6,7 +6,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/domain"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/domain"
 )
 
 // TestConcurrentAddsReserveDistinctDestinations gives two adds the same

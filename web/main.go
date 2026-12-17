@@ -10,7 +10,7 @@ import (
 	"log"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/web/web"
+	"github.com/chinmay-sawant/ownframe-examples/web/web"
 )
 
 func main() {

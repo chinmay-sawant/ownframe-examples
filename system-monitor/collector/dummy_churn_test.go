@@ -3,7 +3,7 @@ package collector
 import (
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // TestDummyChurn checks that processes exit and that a reused PID comes back

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/tetris/input"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/input"
 )
 
 func TestSettingsDefaultWhenEmpty(t *testing.T) {

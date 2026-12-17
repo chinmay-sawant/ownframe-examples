@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/fixture"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/fixture"
 )
 
 // TestHTTPStall fails a slow trickle under a short window.

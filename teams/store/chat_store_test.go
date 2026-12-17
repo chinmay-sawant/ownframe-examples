@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/teams/chat"
+	"github.com/chinmay-sawant/ownframe-examples/teams/chat"
 )
 
 // TestChatRoundTrip checks sent messages, the open chat, and the pin survive.

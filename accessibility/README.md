@@ -8,7 +8,7 @@ you try text editing and desktop IME composition.
 From the repository root, run:
 
 ```sh
-go run ./examples/accessibility
+go run ./accessibility
 ```
 
 ## Inspect the accessibility tree
@@ -27,7 +27,7 @@ go run ./examples/accessibility
 The example tests this coverage with:
 
 ```sh
-go test -p 1 ./examples/accessibility/...
+go test -p 1 ./accessibility/...
 ```
 
 Run that command from the repository root.
@@ -73,5 +73,5 @@ The tree preview checks the page API. Linux also serves that tree over the
 AT-SPI accessibility bus, so Accerciser and Orca can inspect the demo. UI
 Automation, VoiceOver, and TalkBack are not shipped. CSS-hidden elements may
 also remain in the tree because Blinkless does not expose computed visibility.
-See [atspi.md](../../documentation/atspi.md) and the
-[native accessibility status](../../documentation/accessibility-native.md).
+See [atspi.md](https://github.com/chinmay-sawant/ownframe/blob/master/documentation/atspi.md) and the
+[native accessibility status](https://github.com/chinmay-sawant/ownframe/blob/master/documentation/accessibility-native.md).

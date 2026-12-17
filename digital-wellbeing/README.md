@@ -16,7 +16,7 @@ totals stay on the phone. The app has no network permission. Mochi's
 illustration was created for this example.
 
 Its Back screens share a centered-title header with a fixed Back control. See
-the [Android app creation guide](../../documentation/android-app-creation.md#lay-out-mobile-screen-headers)
+the [Android app creation guide](https://github.com/chinmay-sawant/ownframe/blob/master/documentation/android-app-creation.md#lay-out-mobile-screen-headers)
 for this layout pattern and the narrow-screen checks.
 
 ## Build and install
@@ -24,7 +24,7 @@ for this layout pattern and the narrow-screen checks.
 From WSL2, set `ADB` to your Windows `platform-tools/adb.exe` path:
 
 ```sh
-ADB=/mnt/c/Users/your-windows-user/platform-tools/adb.exe sh examples/digital-wellbeing/android/build.sh install
+ADB=/mnt/c/Users/your-windows-user/platform-tools/adb.exe sh digital-wellbeing/android/build.sh install
 ```
 
 The script binds the Go page, assembles a debug APK, and installs it with

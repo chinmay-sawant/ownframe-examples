@@ -33,7 +33,7 @@ editable source. To regenerate the PNG files with ImageMagick, run this command
 from the repository root:
 
 ```sh
-for src in examples/spotify-player/player/assets/*.svg; do
+for src in spotify-player/player/assets/*.svg; do
   convert -background none -density 384 "$src" -strip "${src%.svg}.png"
 done
 ```
@@ -52,7 +52,7 @@ The benchmark lives in `player/render_bench_test.go`. Run it from the repository
 root:
 
 ```sh
-go test -p 1 -run '^$' -bench '^BenchmarkScreenSetDataRedraw$' -benchmem -benchtime=3x -count=3 ./examples/spotify-player/player
+go test -p 1 -run '^$' -bench '^BenchmarkScreenSetDataRedraw$' -benchmem -benchtime=3x -count=3 ./spotify-player/player
 ```
 
 The before run used the same Go sources with `SetData` cache invalidation and

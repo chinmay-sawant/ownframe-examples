@@ -1,8 +1,8 @@
 package ui
 
 import (
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/collector"
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/collector"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // toProcess converts one table row. A value the source could not read keeps

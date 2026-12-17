@@ -3,7 +3,7 @@ package scheduler
 import (
 	"strings"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/domain"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/domain"
 )
 
 // cleanError redacts the job URL from a transport error before it reaches

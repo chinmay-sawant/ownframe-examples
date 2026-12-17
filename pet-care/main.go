@@ -7,8 +7,8 @@ import (
 	"errors"
 	"flag"
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/pet-care/app"
-	"github.com/chinmay-sawant/ownframe/examples/pet-care/store"
+	"github.com/chinmay-sawant/ownframe-examples/pet-care/app"
+	"github.com/chinmay-sawant/ownframe-examples/pet-care/store"
 	"log"
 )
 

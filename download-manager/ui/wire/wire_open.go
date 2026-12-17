@@ -4,10 +4,10 @@ import (
 	"context"
 	"log"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/scheduler"
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/store"
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/transfer"
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/ui"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/scheduler"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/store"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/transfer"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/ui"
 )
 
 // New opens the store and builds the engine.

@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // percentScale turns a 0..1 ratio into a percentage.

@@ -11,7 +11,7 @@ import (
 	"strings"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/springs/springs"
+	"github.com/chinmay-sawant/ownframe-examples/springs/springs"
 	"github.com/hajimehoshi/ebiten/v2"
 )
 

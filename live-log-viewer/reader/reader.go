@@ -8,7 +8,7 @@ package reader
 import (
 	"context"
 
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/entry"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/entry"
 )
 
 // Batch is one bounded read. Position is the source's next unread offset or

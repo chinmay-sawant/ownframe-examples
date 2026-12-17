@@ -1,6 +1,6 @@
 package remote
 
-import "github.com/chinmay-sawant/ownframe/examples/lg-remote/bridge"
+import "github.com/chinmay-sawant/ownframe-examples/lg-remote/bridge"
 
 func (a *App) toggleMode() {
 	if !a.view.ShowBluetooth {

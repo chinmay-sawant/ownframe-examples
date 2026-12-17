@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/lg-remote/bridge"
+	"github.com/chinmay-sawant/ownframe-examples/lg-remote/bridge"
 )
 
 func TestRapidCommandsKeepOrder(t *testing.T) {

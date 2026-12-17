@@ -6,7 +6,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/entry"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/entry"
 )
 
 // ErrClosed is returned once a reader has been closed.

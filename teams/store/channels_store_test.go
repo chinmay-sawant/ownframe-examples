@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/teams/channels"
+	"github.com/chinmay-sawant/ownframe-examples/teams/channels"
 )
 
 // TestChannelsRoundTrip seeds an empty database, sends a reply, toggles a

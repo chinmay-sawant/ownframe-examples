@@ -3,7 +3,7 @@ package ui
 import (
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/builder/quarry/store"
+	"github.com/chinmay-sawant/ownframe-examples/builder/quarry/store"
 )
 
 // TestModalPaneBarSitsBesideContent: in a dialog the bar column never overlaps

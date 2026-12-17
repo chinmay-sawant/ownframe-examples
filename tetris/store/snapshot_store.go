@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/tetris/game"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/game"
 )
 
 // SaveSnapshot atomically stores one validated resumable snapshot in the

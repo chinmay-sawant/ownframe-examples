@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"errors"
 
-	"github.com/chinmay-sawant/ownframe/examples/teams/activity"
+	"github.com/chinmay-sawant/ownframe-examples/teams/activity"
 )
 
 // loadActivity reads the feed and the filter state.

@@ -10,8 +10,8 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2/audio"
 
-	"github.com/chinmay-sawant/ownframe/examples/music"
-	"github.com/chinmay-sawant/ownframe/examples/video"
+	"github.com/chinmay-sawant/ownframe-examples/music"
+	"github.com/chinmay-sawant/ownframe-examples/video"
 )
 
 // This file is the player behind the "Video player" tab: one video.Player over

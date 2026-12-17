@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/list"
+	"github.com/chinmay-sawant/ownframe-examples/list"
 )
 
 const (

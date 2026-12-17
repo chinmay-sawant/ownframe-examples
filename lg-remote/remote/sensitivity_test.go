@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/lg-remote/bridge"
+	"github.com/chinmay-sawant/ownframe-examples/lg-remote/bridge"
 )
 
 func TestSensitivityDragKeyboardAndAccessibility(t *testing.T) {

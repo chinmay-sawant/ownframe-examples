@@ -14,7 +14,7 @@ import (
 
 	"github.com/chinmay-sawant/ownframe"
 
-	quarryui "github.com/chinmay-sawant/ownframe/examples/builder/quarry/ui"
+	quarryui "github.com/chinmay-sawant/ownframe-examples/builder/quarry/ui"
 )
 
 func main() {

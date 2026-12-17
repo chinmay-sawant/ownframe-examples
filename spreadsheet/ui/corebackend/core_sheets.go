@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"strconv"
 
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/storage"
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/ui"
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/workbook"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/storage"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/ui"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/workbook"
 )
 
 // pick walks the workbook pages until it finds the name, or the first

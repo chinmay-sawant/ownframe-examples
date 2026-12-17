@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/tetris/game"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/game"
 )
 
 // rulesetName and fixtureVersion stamp every stored row, so a score or a

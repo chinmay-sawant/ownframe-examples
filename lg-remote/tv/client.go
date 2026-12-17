@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/lg-remote/ws"
+	"github.com/chinmay-sawant/ownframe-examples/lg-remote/ws"
 )
 
 // Client is one paired SSAP connection and its pointer socket.

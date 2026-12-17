@@ -3,7 +3,7 @@ package scene
 import (
 	"context"
 
-	"github.com/chinmay-sawant/ownframe/examples/tetris/game"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/game"
 )
 
 // frameTick diffs the frame, applies worker results, and paints.

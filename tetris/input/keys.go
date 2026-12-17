@@ -1,6 +1,6 @@
 package input
 
-import "github.com/chinmay-sawant/ownframe/examples/tetris/game"
+import "github.com/chinmay-sawant/ownframe-examples/tetris/game"
 
 // keyGroup maps a set of key names to one action.
 type keyGroup struct {

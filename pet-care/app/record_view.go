@@ -1,7 +1,7 @@
 package app
 
 import (
-	"github.com/chinmay-sawant/ownframe/examples/pet-care/model"
+	"github.com/chinmay-sawant/ownframe-examples/pet-care/model"
 	"strings"
 )
 

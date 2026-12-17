@@ -1,6 +1,6 @@
 package mobile
 
-import "github.com/chinmay-sawant/ownframe/examples/depth-alert/depthalert"
+import "github.com/chinmay-sawant/ownframe-examples/depth-alert/depthalert"
 
 // app is set by start on mobile platforms.
 var app *depthalert.App

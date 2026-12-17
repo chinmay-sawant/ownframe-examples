@@ -12,8 +12,8 @@ import (
 	"log"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/departure-board/board"
-	"github.com/chinmay-sawant/ownframe/examples/departure-board/dump"
+	"github.com/chinmay-sawant/ownframe-examples/departure-board/board"
+	"github.com/chinmay-sawant/ownframe-examples/departure-board/dump"
 )
 
 func main() {

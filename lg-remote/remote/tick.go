@@ -3,7 +3,7 @@ package remote
 import (
 	"context"
 
-	"github.com/chinmay-sawant/ownframe/examples/lg-remote/bridge"
+	"github.com/chinmay-sawant/ownframe-examples/lg-remote/bridge"
 )
 
 func (a *App) onTick(ctx context.Context) error {

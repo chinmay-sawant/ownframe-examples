@@ -1,7 +1,7 @@
 package player
 
 //go:generate go run ./gen_template
-//go:generate go run ../../../cmd/ownframegen -in temp/spotify-view.html -out view_gen.go -pkg player -bind View -func RenderSpotify
+//go:generate go run github.com/chinmay-sawant/ownframe/cmd/ownframegen -in temp/spotify-view.html -out view_gen.go -pkg player -bind View -func RenderSpotify
 
 // styles are concatenated in this order for the responsive theme.
 var styles = []string{

@@ -3,7 +3,7 @@ package scheduler
 import (
 	"context"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/domain"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/domain"
 )
 
 // workerLoop takes jobs until the pool context ends.

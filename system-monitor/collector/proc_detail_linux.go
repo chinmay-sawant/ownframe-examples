@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // Detail reads one process in full. A PID that was reused for another run

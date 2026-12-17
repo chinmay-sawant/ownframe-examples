@@ -8,7 +8,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/fixture"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/fixture"
 )
 
 // TestHTTPChecksumMismatch removes the corrupt partial.

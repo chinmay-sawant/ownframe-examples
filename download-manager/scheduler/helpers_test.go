@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/domain"
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/store"
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/transfer"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/domain"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/store"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/transfer"
 )
 
 // newTestEngine builds an engine over a temporary in-memory store.

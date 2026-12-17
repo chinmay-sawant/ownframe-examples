@@ -1,9 +1,9 @@
 package corebackend
 
 import (
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/formula"
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/ui"
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/workbook"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/formula"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/ui"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/workbook"
 )
 
 // maxRangeCells bounds one fetch, so a caller cannot ask the adapter to

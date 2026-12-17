@@ -7,7 +7,7 @@ import (
 	"fmt"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/depth-alert/depthalert"
+	"github.com/chinmay-sawant/ownframe-examples/depth-alert/depthalert"
 )
 
 func start() error {

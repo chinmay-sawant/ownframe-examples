@@ -8,7 +8,7 @@ import (
 	"log"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/telegram/telegram"
+	"github.com/chinmay-sawant/ownframe-examples/telegram/telegram"
 )
 
 func main() {

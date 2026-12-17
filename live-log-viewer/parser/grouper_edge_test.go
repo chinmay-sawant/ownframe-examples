@@ -3,7 +3,7 @@ package parser
 import (
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/entry"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/entry"
 )
 
 func TestGrouperGenerationChange(t *testing.T) {

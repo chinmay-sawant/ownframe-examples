@@ -7,7 +7,7 @@ import "github.com/chinmay-sawant/ownframe"
 // stays cheap. This is not a compositor pin layer. Overscan rows sit around
 // the viewport; the row count pads to a stripe pair so nth-child stripes
 // match the full document. The reusable clamp lives in
-// github.com/chinmay-sawant/ownframe/examples/list.
+// github.com/chinmay-sawant/ownframe-examples/list.
 const (
 	windowOverscan = 10
 	windowSlack    = 5

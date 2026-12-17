@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/history/history"
+	"github.com/chinmay-sawant/ownframe-examples/history/history"
 )
 
 func newApp(t *testing.T, ctx context.Context) *history.App {

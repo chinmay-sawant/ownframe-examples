@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/telegram/telegram"
+	"github.com/chinmay-sawant/ownframe-examples/telegram/telegram"
 )
 
 func dumpBoxes(app *telegram.App) string {

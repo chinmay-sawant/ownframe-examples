@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/entry"
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/store"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/entry"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/store"
 )
 
 func TestStoreFeedDummyPaging(t *testing.T) {

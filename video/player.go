@@ -4,7 +4,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/music"
+	"github.com/chinmay-sawant/ownframe-examples/music"
 )
 
 // State is where playback stands.

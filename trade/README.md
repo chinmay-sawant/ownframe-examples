@@ -13,7 +13,7 @@ can be inspected while the page is running.
 From the repository root:
 
 ```sh
-go run ./examples/trade
+go run ./trade
 ```
 
 The default window is 1600 × 900 and the minimum is 1180 × 700. The page is
@@ -24,7 +24,7 @@ and the panels use fluid rows with compact rules for short windows.
 Close the dock:
 
 ```sh
-go run ./examples/trade -dev=false
+go run ./trade -dev=false
 ```
 
 Resize the window at any time; the shell and panels follow the new size. `-perf`
@@ -36,7 +36,7 @@ is on by default and feeds the pipeline sampling used by the Frame tab and the
 Serve the current frame in a browser:
 
 ```sh
-go run ./examples/trade -web
+go run ./trade -web
 ```
 
 The address is `http://127.0.0.1:8144`. `Serve` does not tick the page, so a
@@ -124,7 +124,7 @@ players once; the window tick samples them.
 
 Only transform, opacity, colour, and the supported 3D perspective path are
 written. Layout, filters, shadows, and SVG internals are not animated. See
-[`../../documentation/css-motion.md`](../../documentation/css-motion.md) for the
+[`../../documentation/css-motion.md`](https://github.com/chinmay-sawant/ownframe/blob/master/documentation/css-motion.md) for the
 runtime's shipping limits.
 
 `Page.Window().SetAnimations(false)` and `SetTransitions(false)` turn the two
@@ -133,7 +133,7 @@ drivers off page-wide if a profile run needs a still page.
 ## Tests
 
 ```sh
-go test -p 1 ./examples/trade/...
+go test -p 1 ./trade/...
 ```
 
 The tests cover the screen walk, CSS binding with no motion error, watchlist
@@ -143,7 +143,7 @@ rail history, and a settings toggle.
 To capture the page as PNGs for a visual check:
 
 ```sh
-OWNFRAME_TRADE_SCREENSHOT=1 go test -run '^TestScreenshot$' ./examples/trade
+OWNFRAME_TRADE_SCREENSHOT=1 go test -run '^TestScreenshot$' ./trade
 ```
 
 The screenshots are written to `/tmp/opencode/trade-shots/`; nothing is added
@@ -152,7 +152,7 @@ to the repository.
 For a fast responsive layout check:
 
 ```sh
-OWNFRAME_TRADE_RESPONSIVE=1 go test -run '^TestResponsiveScreens$' ./examples/trade
+OWNFRAME_TRADE_RESPONSIVE=1 go test -run '^TestResponsiveScreens$' ./trade
 ```
 
 This renders the watchlist at 1600x900, 2560x1440, and 1280x720, then the
@@ -166,7 +166,7 @@ The full seven-screen by four-size PNG matrix is still available. It is slow
 because every capture paints the whole page in software:
 
 ```sh
-OWNFRAME_TRADE_RESPONSIVE=1 OWNFRAME_TRADE_RESPONSIVE_FULL=1   go test -run '^TestResponsiveScreens$' ./examples/trade
+OWNFRAME_TRADE_RESPONSIVE=1 OWNFRAME_TRADE_RESPONSIVE_FULL=1   go test -run '^TestResponsiveScreens$' ./trade
 ```
 
 ## Limits

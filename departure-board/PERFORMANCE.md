@@ -72,11 +72,11 @@ rebuilds no rows.
 
 ## Measurements
 
-The dump is headless (`examples/departure-board/dump`) and opens no window.
+The dump is headless (`departure-board/dump`) and opens no window.
 
 ```
-go run ./examples/departure-board -dump -out /tmp/opencode/board-dump-list
-go run ./examples/departure-board -dump -pace 16ms -out /tmp/opencode/board-dump-list-paced
+go run ./departure-board -dump -out /tmp/opencode/board-dump-list
+go run ./departure-board -dump -pace 16ms -out /tmp/opencode/board-dump-list-paced
 ```
 
 Without `-pace` the dump ticks as fast as it can, so a whole scenario finishes
@@ -152,7 +152,7 @@ counts rather than timing the draw itself.
 ## The window, measured
 
 The dump measures the page, not the window. These numbers come from
-`go run ./examples/departure-board -perf` in a 1908x999 window on a Linux
+`go run ./departure-board -perf` in a 1908x999 window on a Linux
 machine whose OpenGL stack is Mesa's software rasterizer (WSL2), with the
 devtools dock closed and the board idle, before and after the replay raster
 cache (`internal/replay/raster_cache.go`):
@@ -220,7 +220,7 @@ visible.
 
 ## Verifying by hand
 
-Run `go run ./examples/departure-board` and press F12 (or Ctrl+Shift+I) for
+Run `go run ./departure-board` and press F12 (or Ctrl+Shift+I) for
 the devtools dock. Read the Frame tab or keep the dock closed. The Ops tab
 caches its rows per generation and culls outline strokes to the page area the
 dock leaves visible (`internal/window/devtools_sync.go`,

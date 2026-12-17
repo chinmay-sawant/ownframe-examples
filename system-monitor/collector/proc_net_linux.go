@@ -6,7 +6,7 @@ import (
 	"context"
 	"strings"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // readNets reads interface counters and link state.

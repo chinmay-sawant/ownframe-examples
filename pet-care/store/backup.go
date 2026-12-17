@@ -3,7 +3,7 @@ package store
 import (
 	"context"
 	"database/sql"
-	"github.com/chinmay-sawant/ownframe/examples/pet-care/model"
+	"github.com/chinmay-sawant/ownframe-examples/pet-care/model"
 )
 
 func (s *Store) Replace(ctx context.Context, b model.Backup) error {

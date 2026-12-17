@@ -11,7 +11,7 @@ import (
 	"github.com/chinmay-sawant/ownframe/ui"
 	"github.com/chinmay-sawant/ownframe/ui/virtual"
 
-	"github.com/chinmay-sawant/ownframe/examples/builder/quarry/sqlkit"
+	"github.com/chinmay-sawant/ownframe-examples/builder/quarry/sqlkit"
 )
 
 // Editor metrics. The editor draws each line itself (the engine has no

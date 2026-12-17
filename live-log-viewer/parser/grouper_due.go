@@ -3,7 +3,7 @@ package parser
 import (
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/entry"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/entry"
 )
 
 // Due emits the pending entry when it has waited longer than FlushAfter.

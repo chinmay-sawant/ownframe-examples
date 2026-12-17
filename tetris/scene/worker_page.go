@@ -1,8 +1,8 @@
 package scene
 
 import (
-	"github.com/chinmay-sawant/ownframe/examples/tetris/game"
-	"github.com/chinmay-sawant/ownframe/examples/tetris/store"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/game"
+	"github.com/chinmay-sawant/ownframe-examples/tetris/store"
 )
 
 // themeDark is the stored value for the dark theme.

@@ -13,7 +13,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/audio/mp3"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/music"
+	"github.com/chinmay-sawant/ownframe-examples/music"
 )
 
 // These tests play the Audio player tab against a fake voice and a fake audio

@@ -3,7 +3,7 @@ package wire
 import (
 	"context"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/ui"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/ui"
 )
 
 // command kinds the worker loop runs off the UI loop.

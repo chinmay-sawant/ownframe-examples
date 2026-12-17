@@ -10,7 +10,7 @@ import (
 	"log"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/ipc/ipc"
+	"github.com/chinmay-sawant/ownframe-examples/ipc/ipc"
 )
 
 func main() {

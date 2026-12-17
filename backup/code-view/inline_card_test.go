@@ -8,7 +8,7 @@ import (
 func TestInlineCardForAdded(t *testing.T) {
 	t.Parallel()
 
-	const path = "examples/code-view/inline_card.go"
+	const path = "backup/code-view/inline_card.go"
 
 	card := inlineCardFor(240, 900, 700, 42, inlineLine{Kind: inlineAdded}, path, "const inlineCardWidth = 360")
 

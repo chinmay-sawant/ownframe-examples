@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/scrolling/scrolling"
+	"github.com/chinmay-sawant/ownframe-examples/scrolling/scrolling"
 )
 
 func TestTallPageAndResize(t *testing.T) {

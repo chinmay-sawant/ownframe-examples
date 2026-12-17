@@ -4,7 +4,7 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/chinmay-sawant/ownframe/examples/lg-remote/tv"
+	"github.com/chinmay-sawant/ownframe-examples/lg-remote/tv"
 )
 
 type stepStarter interface {

@@ -6,7 +6,7 @@ import (
 	"math"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // stateName expands the single-letter process state.

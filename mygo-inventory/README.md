@@ -14,11 +14,11 @@ Hovering a bin cell shows its data in the note line above the grid and
 in the cell tooltip, the way the builder patches `#bin-detail`.
 
 MyGo `v0.7.4` needs Go `>= 1.27.3` while the repo pins Go `1.26.10`, so this
-is an isolated module like `examples/compare/mygo`: it stays out of
+is an isolated module like `compare/mygo`: it stays out of
 `make build`, `make test`, and `make lint` until the repo moves Go.
 
 ```sh
-cd examples/mygo-inventory && GOWORK=off go run .
-cd examples/mygo-inventory && GOWORK=off go test .
-cd examples/mygo-inventory && GOWORK=off go run . -bench
+cd mygo-inventory && GOWORK=off go run .
+cd mygo-inventory && GOWORK=off go test .
+cd mygo-inventory && GOWORK=off go run . -bench
 ```

@@ -1,4 +1,4 @@
-module github.com/chinmay-sawant/ownframe/examples/compare/mygo
+module github.com/chinmay-sawant/ownframe-examples/compare/mygo
 
 go 1.27.3
 

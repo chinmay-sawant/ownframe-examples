@@ -6,7 +6,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/entry"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/entry"
 )
 
 // SourceSpec describes a source to follow. Path is unique inside a session:

@@ -1,7 +1,7 @@
 package storage
 
 import (
-	"github.com/chinmay-sawant/ownframe/examples/spreadsheet/workbook"
+	"github.com/chinmay-sawant/ownframe-examples/spreadsheet/workbook"
 )
 
 // cellColumns maps a cell to its column values.

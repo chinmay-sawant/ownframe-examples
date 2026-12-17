@@ -6,7 +6,7 @@ import (
 	"context"
 	"runtime"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // liveSource reports that this platform has no collector. The UI labels the

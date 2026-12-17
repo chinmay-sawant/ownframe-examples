@@ -10,7 +10,7 @@ import (
 	"log"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/scrolling/scrolling"
+	"github.com/chinmay-sawant/ownframe-examples/scrolling/scrolling"
 )
 
 func main() {

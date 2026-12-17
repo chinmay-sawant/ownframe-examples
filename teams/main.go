@@ -12,7 +12,7 @@ import (
 	"path/filepath"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/teams/app"
+	"github.com/chinmay-sawant/ownframe-examples/teams/app"
 )
 
 func main() {

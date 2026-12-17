@@ -3,7 +3,7 @@ package store
 import (
 	"strings"
 
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/entry"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/entry"
 )
 
 // exportLine renders one entry as a single text line, with the timestamp it

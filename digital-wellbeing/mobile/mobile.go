@@ -3,7 +3,7 @@ package mobile
 
 import (
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/digital-wellbeing/dashboard"
+	"github.com/chinmay-sawant/ownframe-examples/digital-wellbeing/dashboard"
 )
 
 var (

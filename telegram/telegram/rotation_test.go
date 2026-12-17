@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/chinmay-sawant/ownframe/examples/telegram/telegram"
+	"github.com/chinmay-sawant/ownframe-examples/telegram/telegram"
 )
 
 func phoneApp(t *testing.T) *telegram.App {

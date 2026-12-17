@@ -3,9 +3,9 @@ package wire
 import (
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/domain"
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/scheduler"
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/ui"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/domain"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/scheduler"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/ui"
 )
 
 // Poll returns up to budget results without waiting: engine events first,

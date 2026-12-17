@@ -5,7 +5,7 @@ import (
 
 	"github.com/chinmay-sawant/ownframe/ui"
 
-	"github.com/chinmay-sawant/ownframe/examples/builder/quarry/driver"
+	"github.com/chinmay-sawant/ownframe-examples/builder/quarry/driver"
 )
 
 // statusBar is the 24 px bottom bar: connection state, engine version, active

@@ -3,7 +3,7 @@
 `scripts/android-dino.sh` is the debug build and install path.
 `scripts/android-release.sh dino` creates the signed release APK at
 `artifacts/dino-arm64-release.apk`. The toolchain setup and the WSL2 USB story are in
-[examples/telegram/android/README.md](../../telegram/android/README.md).
+[telegram/android/README.md](../../telegram/android/README.md).
 
 Release APKs for every Android mobile example are listed in
 [the APK index](../../android-host/APPS.md). Keep the local signing key in
@@ -27,8 +27,8 @@ When `ADB` ends in `.exe` the script hands the APK path over with
 
 ## What runs on the phone
 
-`examples/dino/mobile` calls `ownframe.BindMobile`, so the phone draws the same
-page `go run ./examples/dino` shows on the desktop. The activity is locked
+`dino/mobile` calls `ownframe.BindMobile`, so the phone draws the same
+page `go run ./dino` shows on the desktop. The activity is locked
 to landscape, where the 900x300 scene fills the view. A tap anywhere jumps:
 it starts the first run, leaps while running, and restarts after a crash.
 The key controls stay on the desktop build.

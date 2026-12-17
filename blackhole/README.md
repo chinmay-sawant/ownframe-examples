@@ -33,13 +33,13 @@ Direct drawing to the screen cannot work here: anything the shaders paint before
 
 ### 1. Desktop Native Window
 ```sh
-go run ./examples/blackhole
+go run ./blackhole
 ```
 
 ### 2. Browser Preview Mode (`-web`)
 Serves the rendered canvas and interactive shell over HTTP:
 ```sh
-go run ./examples/blackhole -web
+go run ./blackhole -web
 ```
 Open `http://localhost:8155` in your browser.
 `-web` is a HUD + static-scene preview: without a desktop window there is no GPU loop, so the scene image stays static while the HUD telemetry stays live. For the live raymarched animation, run the desktop window instead.
@@ -47,13 +47,13 @@ Open `http://localhost:8155` in your browser.
 ### 3. Headless Performance Monitoring (`-bench`)
 Runs the full headless performance measurement suite without opening an OS window:
 ```sh
-go run ./examples/blackhole -bench
+go run ./blackhole -bench
 ```
 
 ### 4. Go Unit Tests & Microbenchmarks
 ```sh
-go test -v ./examples/blackhole
-go test -run '^$' -bench . -benchmem ./examples/blackhole
+go test -v ./blackhole
+go test -run '^$' -bench . -benchmem ./blackhole
 ```
 
 ---

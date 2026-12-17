@@ -7,9 +7,9 @@ search, settings, and toasts.
 ## Run
 
 ```sh
-go run ./examples/builder/discord
-go run ./examples/builder/discord -web
-go run ./examples/builder/discord -web -addr 127.0.0.1:8152
+go run ./builder/discord
+go run ./builder/discord -web
+go run ./builder/discord -web -addr 127.0.0.1:8152
 ```
 
 `-web` serves a browser preview. `-headless` is the same as `-web`.

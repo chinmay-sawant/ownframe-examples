@@ -10,7 +10,7 @@ import (
 	"log"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/snipping-tool/snip"
+	"github.com/chinmay-sawant/ownframe-examples/snipping-tool/snip"
 )
 
 func main() {

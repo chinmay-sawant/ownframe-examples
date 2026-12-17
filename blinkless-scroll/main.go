@@ -58,7 +58,7 @@ func main() {
 	flag.Parse()
 
 	if flag.NArg() > 1 || *width <= 0 || *height <= 0 || *scroll < 0 {
-		fmt.Fprintln(os.Stderr, "usage: go run ./examples/blinkless-scroll [-width N] [-height N] [-png out.png] [-scroll N] [-demo [-demo-out DIR]] [page.html]")
+		fmt.Fprintln(os.Stderr, "usage: go run ./blinkless-scroll [-width N] [-height N] [-png out.png] [-scroll N] [-demo [-demo-out DIR]] [page.html]")
 		os.Exit(usageExitCode)
 	}
 

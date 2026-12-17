@@ -1,6 +1,6 @@
 package mobile
 
-import "github.com/chinmay-sawant/ownframe/examples/pet-care/app"
+import "github.com/chinmay-sawant/ownframe-examples/pet-care/app"
 
 var application *app.App
 

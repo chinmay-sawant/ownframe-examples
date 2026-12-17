@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/teams/calendar"
+	"github.com/chinmay-sawant/ownframe-examples/teams/calendar"
 )
 
 // TestCalendarRoundTrip seeds the calendar from the SQL files, creates a

@@ -1,3 +1,43 @@
+# ownframe-examples
+
+Runnable apps for [ownframe](https://github.com/chinmay-sawant/ownframe), the Go library that renders HTML and CSS screens in an Ebiten window with no Chromium, WebView or JavaScript runtime.
+
+Every folder in the root is one example. Most open a single HTML template in a window. The `builder/` folder groups the apps written with the Go `ui` builder and `components/chadcn`. `backup/` holds retired apps that are no longer maintained.
+
+## Run one
+
+```sh
+git clone https://github.com/chinmay-sawant/ownframe-examples
+cd ownframe-examples
+go run ./login          # desktop window
+go run ./login -web :8080   # same picture in a browser
+```
+
+`login` accepts `secret` / `secret`. Start there, then read `bind`, `forms` and `list`.
+
+## Develop against a local ownframe
+
+`go.mod` pins a published ownframe tag. To try an unreleased library change, create an untracked `go.work` next to a checkout of the library:
+
+```sh
+printf 'go 1.26.12\n\nuse (\n\t.\n\t../ownframe\n)\n' > go.work
+```
+
+`go.work` is in `.gitignore`. Do not export `GOWORK` for `ebitenmobile bind` (see the Android example READMEs).
+
+Examples use the public ownframe API only. If an app needs something under `ownframe/internal/`, open an issue on the library to export it.
+
+## Related repositories
+
+- [ownframe](https://github.com/chinmay-sawant/ownframe): the library, documentation and the website that serves the WebAssembly demos built from this repository.
+- [own-code](https://github.com/chinmay-sawant/own-code): the maintained code-viewer application. It replaces the retired `backup/code-view` example.
+
+## Contributing
+
+Pull requests are welcome. Keep an example self-contained in its folder, build it from the public API, and add a short README. Run `go vet ./<name>/...` and the tests of the folder you touched. `maintenance.json` classifies every top-level folder; `python3 scripts/check-examples.py` fails when one is missing.
+
+---
+
 # Examples
 
 Download the [eight signed arm64 reference APKs](android-host/APPS.md), with links and SHA-256 verification instructions.
@@ -11,14 +51,14 @@ The rest of this catalog contains experiments and shared example support. They r
 
 Copy [login](login) or [ops-console](ops-console), not the brand clones.
 
-Most examples open one HTML template in a window. `go run ./examples/<name>`
-opens a desktop window. `go run ./examples/<name> -web` serves the same picture
+Most examples open one HTML template in a window. `go run ./<name>`
+opens a desktop window. `go run ./<name> -web` serves the same picture
 in a browser on the printed address. Android-only examples document their
-platform build in the example README. `examples/music` is shared code the
+platform build in the example README. `music` is shared code the
 player imports, not an example of its own.
 
 The feature list these examples follow is
-[../documentation/features-examples.md](../documentation/features-examples.md).
+[../documentation/features-examples.md](https://github.com/chinmay-sawant/ownframe/blob/master/documentation/features-examples.md).
 
 When a change adds a distinct user-facing capability, add a small runnable
 example or extend a focused feature example so people can try the behavior
@@ -29,14 +69,14 @@ without navigating a large app demo.
 The reload example reads its HTML from disk, so the edit is the build step:
 
 ```sh
-go run ./examples/reload
+go run ./reload
 ```
 
-Edit `examples/reload/index.html` and the open window redraws within a quarter
+Edit `reload/index.html` and the open window redraws within a quarter
 second. The counter keeps its value. `-reload=false`
 turns the watch off, and `-web` serves the same page in a browser. The
 behavior and the limits are in
-[../documentation/hot-reload.md](../documentation/hot-reload.md).
+[../documentation/hot-reload.md](https://github.com/chinmay-sawant/ownframe/blob/master/documentation/hot-reload.md).
 
 For Go edits, restart the process with `air` (template reload cannot do that;
 the counter resets on rebuild):
@@ -52,7 +92,7 @@ make air reload ARGS="-web"
 |---|---|
 | [login](login) | Sign-in screen with real inputs, clipboard, and an app-level undo stack. |
 | [list](list) | Fixed-height row window helper: start, count, and spacers. Import it. There is no `go run`. |
-| [ops-console](ops-console) | Five-screen yard ops console: login, ticket list, detail, settings, and a shift report. The board windows rows through examples/list. One shell template, one `View`, `data-action` clicks. Not a brand clone. |
+| [ops-console](ops-console) | Five-screen yard ops console: login, ticket list, detail, settings, and a shift report. The board windows rows through list. One shell template, one `View`, `data-action` clicks. Not a brand clone. |
 | [forms](forms) | Every form control: text, password, textarea, checkbox, radio, select, file. |
 | [bind](bind) | `data-bind` two-way binding of controls to a struct. |
 | [input-lab](input-lab) | All nine form and input demos in one window: plain controls, two-way binding, a locked bound field, edit undo, OS clipboard, scroll list, sign-in, and CSS states. |
@@ -79,7 +119,7 @@ make air reload ARGS="-web"
 | [platform](platform) | Counter page on desktop native, Android native, and wasm preview. The counter click calls `Invalidate("count")`, so only that box repaints. | 8115 |
 | [theme](theme) | `Config.Theme` and `SetTheme` restyle a running page; the toggle swaps custom properties. | 8116 |
 | [wispr-flow-dashboard](wispr-flow-dashboard) | Wispr Flow app clone: collapsible sidebar with the Flow Pro logo, dictation history, notetaker, insights with usage/voice/leaderboard tabs, dictionary, snippets, style, transforms, scratchpad, invite, free month, settings, and help. UI only, sample data. | 8117 |
-| [teams](teams) | Microsoft Teams-like app clone: dark theme by default with a light theme toggle, six rail menus (Activity, Chat, Teams and channels, Calendar, Calls, Files), a More apps flyout, a profile flyout with status, chat compose, live chat and search filtering, expandable channel threads with emoji reactions, a meeting card with date and time picks, a dial pad, and file details. The state persists in SQLite, the initial data comes from `examples/teams/store/seed/*.sql`, and `-db` selects the database file (`:memory:` keeps it in memory). Marvel-cast sample data. | 8118 |
+| [teams](teams) | Microsoft Teams-like app clone: dark theme by default with a light theme toggle, six rail menus (Activity, Chat, Teams and channels, Calendar, Calls, Files), a More apps flyout, a profile flyout with status, chat compose, live chat and search filtering, expandable channel threads with emoji reactions, a meeting card with date and time picks, a dial pad, and file details. The state persists in SQLite, the initial data comes from `teams/store/seed/*.sql`, and `-db` selects the database file (`:memory:` keeps it in memory). Marvel-cast sample data. | 8118 |
 | [spotify-player](spotify-player) | Dark Spotify-like player: eight screens (home, search, library, liked, browse, radio, queue, profile), live iTunes data, local free-music playback, a CSS-animated now-bar equalizer, and CSS hover motion. | 8119 |
 | [trade](trade) | Meridian trading terminal: watchlist, candlestick chart, quote rail, order blotter, and six more screens over a seeded synthetic market. All motion is CSS; devtools open by default. | 8144 |
 | [code-view](code-view) | Code review viewer: folded explorer, tabs, Go, Python, JavaScript, Markdown and five more highlighters, a unified or split git diff with word emphasis, an outline drawer, and devtools open by default. `-root` browses a real repository. | 8145 |
@@ -122,14 +162,14 @@ README.
 ## Run
 
 ```sh
-go run ./examples/layout          # desktop window
-go run ./examples/layout -web     # browser on 127.0.0.1:8100
+go run ./layout          # desktop window
+go run ./layout -web     # browser on 127.0.0.1:8100
 ```
 
 The platform example also builds for the browser canvas:
 
 ```sh
-GOOS=js GOARCH=wasm go build ./examples/platform
+GOOS=js GOARCH=wasm go build ./platform
 ```
 
 Cursor keys, Space, and the other game keys arrive at the page through
@@ -141,18 +181,18 @@ window, not by the examples.
 ## Android native apps
 
 1.0 ships native Android apps through `BindMobile` and
-`examples/android-host`. Native means a compiled Go process in an Ebiten
+`android-host`. Native means a compiled Go process in an Ebiten
 Activity, not OS widgets; TalkBack support ships in preview through `androidaccess` and `AccessibilityBridge`. The APK index is
 [android-host/APPS.md](android-host/APPS.md). Setup is in
-[../documentation/android-app-creation.md](../documentation/android-app-creation.md).
+[../documentation/android-app-creation.md](https://github.com/chinmay-sawant/ownframe/blob/master/documentation/android-app-creation.md).
 
-`examples/telegram` is a native Android chat: list, search, IME, camera and
+`telegram` is a native Android chat: list, search, IME, camera and
 gallery through app Java, and pinned chrome. `scripts/android-release.sh
 telegram` builds the release APK. `sh scripts/android.sh` binds a debug APK;
 `sh scripts/android.sh install` also runs `adb install -r`. SDK steps are in
 [telegram/android/README.md](telegram/android/README.md).
 
-`examples/eyes` is a native Android landscape app: device motion, tick-driven
+`eyes` is a native Android landscape app: device motion, tick-driven
 expressions, `scripts/android-eyes.sh` or `scripts/android-release.sh eyes`.
 See [eyes/README.md](eyes/README.md).
 
@@ -185,8 +225,8 @@ to `@keyframes`:
 | [tetris](tetris) | Game loop: the fixed-step model moves the falling piece and paints the board, score, and preview. |
 | [departure-board](departure-board) | Data-driven flap: the tick retargets the timetable and steps per-tile flaps, and the stylesheet declares no transition or keyframe. |
 | [perf-benchmarks](perf-benchmarks) | Measurement fixture: `BenchmarkFlappyTick` times one paint tick over retained operations, which a CSS fixture would not exercise. |
-| [animation-preview](../cmd/animation-preview) | Manual harness: a click starts one sample and its own tick steps the player directly from the wall clock, without the automatic driver. |
-| [transition-preview](../cmd/transition-preview) | Manual harness: the same click-and-step path for the transition sampler, which keeps the low-level API tested. |
+| [animation-preview](https://github.com/chinmay-sawant/ownframe/tree/master/cmd/animation-preview) | Manual harness: a click starts one sample and its own tick steps the player directly from the wall clock, without the automatic driver. |
+| [transition-preview](https://github.com/chinmay-sawant/ownframe/tree/master/cmd/transition-preview) | Manual harness: the same click-and-step path for the transition sampler, which keeps the low-level API tested. |
 
 The remaining ticks are input or I/O bridges, not animation:
 
@@ -236,7 +276,7 @@ The shared app code lives in `perf-benchmarks/benchutil`. The Go benchmarks
 need no display:
 
 ```sh
-go test ./examples/perf-benchmarks/ -run '^$' -bench . -benchmem
+go test ./perf-benchmarks/ -run '^$' -bench . -benchmem
 ```
 
 `BenchmarkNormalRedraw` times a warm small-form redraw,

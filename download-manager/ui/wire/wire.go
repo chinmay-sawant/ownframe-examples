@@ -7,10 +7,10 @@ import (
 	"context"
 	"sync"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/fixture"
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/scheduler"
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/store"
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/ui"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/fixture"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/scheduler"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/store"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/ui"
 )
 
 // Config configures the backend.

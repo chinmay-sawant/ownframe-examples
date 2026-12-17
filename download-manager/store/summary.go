@@ -3,7 +3,7 @@ package store
 import (
 	"context"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/domain"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/domain"
 )
 
 // Summary returns the per-state counts. The UI calls it at a bounded rate,

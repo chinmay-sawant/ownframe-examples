@@ -290,7 +290,7 @@ func readPropJSONL[T any](path string) ([]T, error) {
 // same rows, and benchscore fails a row missing from the candidate.
 func writeBenchscoreTxt(path string, rows []propDumpRow, combos []comboEntry, opts propBenchOpts) error {
 	var b strings.Builder
-	fmt.Fprintf(&b, "goos: %s\ngoarch: %s\npkg: github.com/chinmay-sawant/ownframe/examples/blinkless-all\n", runtime.GOOS, runtime.GOARCH)
+	fmt.Fprintf(&b, "goos: %s\ngoarch: %s\npkg: github.com/chinmay-sawant/ownframe-examples/blinkless-all\n", runtime.GOOS, runtime.GOARCH)
 	fullIters := max(1, opts.Iters)
 	halfIters := max(1, fullIters/propBenchHalfDiv)
 	for _, r := range rows {

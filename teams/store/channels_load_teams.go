@@ -3,7 +3,7 @@ package store
 import (
 	"database/sql"
 
-	"github.com/chinmay-sawant/ownframe/examples/teams/channels"
+	"github.com/chinmay-sawant/ownframe-examples/teams/channels"
 )
 
 func loadTeams(db *sql.DB) ([]channels.Team, error) {

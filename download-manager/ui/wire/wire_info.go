@@ -3,7 +3,7 @@ package wire
 import (
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/ui"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/ui"
 )
 
 // The queue sizes and shutdown budgets. The budgets are the documented

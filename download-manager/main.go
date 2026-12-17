@@ -10,8 +10,8 @@ import (
 	"log"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/ui"
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/ui/wire"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/ui"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/ui/wire"
 )
 
 func main() {

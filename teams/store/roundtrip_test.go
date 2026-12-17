@@ -4,12 +4,12 @@ import (
 	"testing"
 
 	"github.com/chinmay-sawant/ownframe"
-	"github.com/chinmay-sawant/ownframe/examples/teams/activity"
-	"github.com/chinmay-sawant/ownframe/examples/teams/calendar"
-	"github.com/chinmay-sawant/ownframe/examples/teams/calls"
-	"github.com/chinmay-sawant/ownframe/examples/teams/channels"
-	"github.com/chinmay-sawant/ownframe/examples/teams/chat"
-	"github.com/chinmay-sawant/ownframe/examples/teams/files"
+	"github.com/chinmay-sawant/ownframe-examples/teams/activity"
+	"github.com/chinmay-sawant/ownframe-examples/teams/calendar"
+	"github.com/chinmay-sawant/ownframe-examples/teams/calls"
+	"github.com/chinmay-sawant/ownframe-examples/teams/channels"
+	"github.com/chinmay-sawant/ownframe-examples/teams/chat"
+	"github.com/chinmay-sawant/ownframe-examples/teams/files"
 )
 
 // TestRoundTrip seeds from the SQL files under seed/, changes one thing per

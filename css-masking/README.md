@@ -1,7 +1,7 @@
 # CSS masking
 
-Run the desktop example with `go run ./examples/css-masking`, or serve its
-picture with `go run ./examples/css-masking -web`.
+Run the desktop example with `go run ./css-masking`, or serve its
+picture with `go run ./css-masking -web`.
 
 The panels use photos of blossoms and a beach, with the mask deciding which
 photo shows through. The local copies come from the Spotify example's

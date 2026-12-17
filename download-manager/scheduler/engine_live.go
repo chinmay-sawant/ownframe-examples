@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/download-manager/domain"
+	"github.com/chinmay-sawant/ownframe-examples/download-manager/domain"
 )
 
 // live is the in-memory mirror of one job.

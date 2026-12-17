@@ -4,9 +4,9 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/entry"
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/parser"
-	"github.com/chinmay-sawant/ownframe/examples/live-log-viewer/reader"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/entry"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/parser"
+	"github.com/chinmay-sawant/ownframe-examples/live-log-viewer/reader"
 )
 
 // IngestStats is a snapshot of one Ingestor. Lost counts records a live

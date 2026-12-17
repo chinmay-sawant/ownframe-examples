@@ -3,7 +3,7 @@ package tv
 import (
 	"time"
 
-	"github.com/chinmay-sawant/ownframe/examples/lg-remote/ws"
+	"github.com/chinmay-sawant/ownframe-examples/lg-remote/ws"
 )
 
 func (c *Client) pointerFailed() bool {

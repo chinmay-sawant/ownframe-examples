@@ -42,12 +42,12 @@ sh scripts/android-depth-alert.sh
 For local development, `sh scripts/android-depth-alert.sh` builds a debug APK.
 Build the signed arm64 release APK with `sh scripts/android-release.sh depth-alert`.
 It is written to
-`examples/depth-alert/android/artifacts/depth-alert-arm64-release.apk`.
+`depth-alert/android/artifacts/depth-alert-arm64-release.apk`.
 Install it from WSL2 after configuring Windows-host ADB with:
 
 ```sh
 ADB="$(wslpath -u 'C:\Users\YOUR_WINDOWS_USER\AppData\Local\Android\Sdk\platform-tools\adb.exe')"
-"$ADB" install -r "$(wslpath -w 'examples/depth-alert/android/artifacts/depth-alert-arm64-release.apk')"
+"$ADB" install -r "$(wslpath -w 'depth-alert/android/artifacts/depth-alert-arm64-release.apk')"
 ```
 
 Replace `YOUR_WINDOWS_USER` with the Windows profile directory. The release

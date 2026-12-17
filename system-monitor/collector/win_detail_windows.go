@@ -6,7 +6,7 @@ import (
 	"context"
 	"syscall"
 
-	"github.com/chinmay-sawant/ownframe/examples/system-monitor/domain"
+	"github.com/chinmay-sawant/ownframe-examples/system-monitor/domain"
 )
 
 // Detail reads one process in full. When the creation time is readable and

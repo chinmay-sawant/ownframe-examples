@@ -5,7 +5,7 @@
 // and a compile-time-checked PatchBuilder for retained DOM updates.
 package main
 
-//go:generate go run ../../cmd/ownframegen -in view.html -out view_gen.go -pkg main -type DashboardView
+//go:generate go run github.com/chinmay-sawant/ownframe/cmd/ownframegen -in view.html -out view_gen.go -pkg main -type DashboardView
 
 import (
 	"context"
