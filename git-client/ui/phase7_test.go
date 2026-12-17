@@ -190,6 +190,30 @@ func TestEnterInSubjectSubmitsCommit(t *testing.T) {
 	}
 }
 
+func TestInitialLoadSkeletonAnimates(t *testing.T) {
+	repo := newRepo(t)
+	commitAt(t, repo, testTime(), "first")
+
+	app := newTestApp(t, repo, "")
+	stats := app.page.Probe().Motion()
+	if stats.Bound == 0 {
+		t.Fatalf("skeleton animation not bound: %+v", stats)
+	}
+
+	if stats.LastError != "" {
+		t.Fatalf("skeleton animation bind error: %q gaps=%v", stats.LastError, stats.Gaps)
+	}
+
+	if err := app.page.Testing().Tick(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+
+	stats = app.page.Probe().Motion()
+	if stats.Active == 0 {
+		t.Fatalf("skeleton animation not active after tick: %+v", stats)
+	}
+}
+
 func TestTypingSurvivesRedrawAndPolling(t *testing.T) {
 	repo := newRepo(t)
 	base := testTime()

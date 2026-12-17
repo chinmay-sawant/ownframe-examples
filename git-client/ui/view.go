@@ -21,6 +21,8 @@ type View struct {
 	Rows        []RowView
 	DetailLines []DetailLine
 	Insights    *InsightsView
+	Loading     bool
+	Skeleton    []SkeletonRow
 	StatusText  string
 	StatusError bool
 
@@ -30,6 +32,14 @@ type View struct {
 	SubjectHint   string
 	SubjectWarn   bool
 	Amend         bool
+}
+
+// SkeletonRow is one pulsing placeholder row shown during the first load.
+type SkeletonRow struct {
+	Top     int
+	H       int
+	Pct     int
+	DelayMs int
 }
 
 // Button is one toolbar action.
@@ -75,6 +85,8 @@ type RowView struct {
 	InnerTop  int
 	Color     int
 	Merge     bool
+	DotShown  bool
+	Compact   bool
 	Segs      []GraphSeg
 	Lines     []GraphLine
 	Badges    []BadgeView

@@ -72,6 +72,7 @@ func (a *App) buildView() View {
 		fieldW = 0
 	}
 
+	loading := a.loading && len(a.commits) == 0 && !a.loaded
 	subjectLen := utf8.RuneCountInString(a.commitSubj)
 	v := View{
 		Dark:          a.dark,
@@ -90,6 +91,8 @@ func (a *App) buildView() View {
 		Rows:          a.buildRows(lay),
 		DetailLines:   buildDetailLines(lines, lay, a.detailScroll, a.detailScrollX),
 		Insights:      insights,
+		Loading:       loading,
+		Skeleton:      buildSkeleton(lay, loading),
 		StatusText:    a.statusText(),
 		StatusError:   a.statusErr != "",
 		CommitFieldW:  fieldW,
@@ -138,6 +141,10 @@ func (a *App) statusText() string {
 		a.repo.Dir,
 		branchLabel(a.status),
 		count,
+	}
+
+	if a.loading {
+		parts = append(parts, "loading")
 	}
 
 	if a.loadingMore {
@@ -303,6 +310,34 @@ func buildSideItems(entries []sideEntry, lay paneLayout, offset int) []SideItem 
 	return out
 }
 
+// buildSkeleton returns placeholder rows for the first load, sized to fill
+// the history pane when loading is true.
+func buildSkeleton(lay paneLayout, loading bool) []SkeletonRow {
+	if !loading {
+		return nil
+	}
+
+	n := lay.History.H / CommitRowH
+	if n > SkeletonMaxRows {
+		n = SkeletonMaxRows
+	}
+
+	// One bar per row, sized as a percentage of the pane so the placeholder
+	// scales with the window at any resolution.
+	pcts := [4]int{62, 74, 55, 68}
+	out := make([]SkeletonRow, 0, n)
+	for i := range n {
+		out = append(out, SkeletonRow{
+			Top:     i * CommitRowH,
+			H:       CommitRowH,
+			Pct:     pcts[i%len(pcts)],
+			DelayMs: (i % skeletonDelayRows) * skeletonDelayStepMs,
+		})
+	}
+
+	return out
+}
+
 // layoutGraph runs the lane layout on the loaded commits.
 func layoutGraph(commits []gitcli.Commit) []graph.Row {
 	in := make([]graph.Commit, len(commits))
@@ -321,6 +356,7 @@ func (a *App) buildRows(lay paneLayout) []RowView {
 		return nil
 	}
 
+	compact := lay.History.W < CompactHistoryW
 	maxLanes := minGraphLanes
 	if len(a.graphRows) > 0 {
 		maxLanes = graph.MaxWidth(a.graphRows)
@@ -333,12 +369,21 @@ func (a *App) buildRows(lay paneLayout) []RowView {
 		}
 	}
 
+	if compact && maxLanes > CompactGraphLanes {
+		maxLanes = CompactGraphLanes
+	}
+
 	graphW := maxLanes * LanePitch
 	dotY := CommitRowH / rowCenterDiv
 	now := a.now()
 	out := make([]RowView, 0, end-start)
 
 	for i := start; i < end; i++ {
+		top := i*CommitRowH - a.listScroll
+		if top+CommitRowH <= 0 || top >= lay.History.H {
+			continue
+		}
+
 		c := a.commits[i]
 		var g graph.Row
 		if i < len(a.graphRows) {
@@ -369,12 +414,14 @@ func (a *App) buildRows(lay paneLayout) []RowView {
 		}
 
 		segs := graphSegs(g.Segs, dotX, dotY, maxLanes)
+		clipTop := max(0, -top)
+		clipBottom := min(CommitRowH, lay.History.H-top)
 		out = append(out, RowView{
 			Hash:      c.Hash,
 			Class:     class,
 			Action:    act("commit:" + c.Hash),
 			Label:     fmt.Sprintf("Commit %s %s by %s, +%d added, -%d removed", c.Short(), c.Subject, c.Author, c.Added, c.Removed),
-			Top:       i*CommitRowH - a.listScroll,
+			Top:       top,
 			H:         CommitRowH,
 			GraphW:    graphW,
 			DotX:      dotX,
@@ -387,8 +434,10 @@ func (a *App) buildRows(lay paneLayout) []RowView {
 			InnerTop:  dotY - rowMergeInner,
 			Color:     paletteIndex(g.Color),
 			Merge:     g.Merge,
+			DotShown:  top+dotY >= 0 && top+dotY < lay.History.H,
+			Compact:   compact,
 			Segs:      segs,
-			Lines:     graphLines(segs),
+			Lines:     graphLines(segs, clipTop, clipBottom),
 			Badges:    refBadges(c.Refs),
 			Subject:   c.Subject,
 			Author:    c.Author,

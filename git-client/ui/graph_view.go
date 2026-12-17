@@ -17,15 +17,20 @@ const (
 	graphRoundScale = 100
 )
 
-// graphLines turns row-local graph segments into CSS-drawn lines. Vertical
-// and horizontal runs stay crisp integer boxes; diagonal merge edges rotate
-// around their start endpoint.
-func graphLines(segs []GraphSeg) []GraphLine {
+// graphLines turns row-local graph segments into CSS-drawn lines clipped to
+// the visible band [clipTop, clipBottom] of the row. Vertical and horizontal
+// runs stay crisp integer boxes; diagonal merge edges rotate around their
+// start endpoint. Clipping here keeps partially scrolled rows from painting
+// graph lines over the toolbar above the history pane.
+func graphLines(segs []GraphSeg, clipTop, clipBottom int) []GraphLine {
 	out := make([]GraphLine, 0, len(segs))
 
 	for _, s := range segs {
-		x1, y1 := float64(s.X1), float64(s.Y1)
-		x2, y2 := float64(s.X2), float64(s.Y2)
+		x1, y1, x2, y2, ok := clipGraphSeg(s, float64(clipTop), float64(clipBottom))
+		if !ok {
+			continue
+		}
+
 		dx, dy := x2-x1, y2-y1
 
 		var line GraphLine
@@ -82,6 +87,31 @@ func graphLines(segs []GraphSeg) []GraphLine {
 	}
 
 	return out
+}
+
+// clipGraphSeg clips one segment to the horizontal band [top, bottom] in
+// row-local pixels and reports its clipped endpoints.
+func clipGraphSeg(s GraphSeg, top, bottom float64) (float64, float64, float64, float64, bool) {
+	x1, y1 := float64(s.X1), float64(s.Y1)
+	x2, y2 := float64(s.X2), float64(s.Y2)
+	dy := y2 - y1
+	if math.Abs(dy) < graphEpsilonAbs {
+		if y1 < top || y1 > bottom {
+			return 0, 0, 0, 0, false
+		}
+
+		return x1, y1, x2, y2, true
+	}
+
+	lo := min((top-y1)/dy, (bottom-y1)/dy)
+	hi := max((top-y1)/dy, (bottom-y1)/dy)
+	t0 := max(0, lo)
+	t1 := min(1, hi)
+	if t1 < t0 {
+		return 0, 0, 0, 0, false
+	}
+
+	return x1 + (x2-x1)*t0, y1 + dy*t0, x1 + (x2-x1)*t1, y1 + dy*t1, true
 }
 
 // roundGraph trims float geometry to two decimals before templating.

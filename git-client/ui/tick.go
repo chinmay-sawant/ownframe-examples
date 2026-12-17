@@ -137,10 +137,12 @@ func (a *App) applyLoad(r result) bool {
 	}
 
 	a.loading = false
+	a.loaded = true
 	a.lastPoll = time.Now()
 	a.lastCmd, a.lastMs = r.cmd, r.ms
 	if r.err != nil {
 		a.statusErr = r.err.Error()
+		a.invalidateDetailLines()
 
 		return true
 	}

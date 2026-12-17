@@ -11,6 +11,30 @@ import (
 	"github.com/chinmay-sawant/ownframe-examples/git-client/gitcli"
 )
 
+func TestInitialLoadShowsSkeleton(t *testing.T) {
+	repo := newRepo(t)
+	commitAt(t, repo, testTime(), "first")
+
+	app := newTestApp(t, repo, "")
+	view := app.View()
+	if !view.Loading || len(view.Skeleton) == 0 {
+		t.Fatalf("initial view = loading %v skeleton %d rows, want loader rows", view.Loading, len(view.Skeleton))
+	}
+
+	if !displayHasText(t, app, "Loading repository...") {
+		t.Fatal("initial load detail missing loading text")
+	}
+
+	if !strings.Contains(view.StatusText, "loading") {
+		t.Fatalf("initial status = %q, want loading", view.StatusText)
+	}
+
+	flush(t, app)
+	if app.View().Loading || len(app.View().Skeleton) != 0 {
+		t.Fatal("skeleton stayed after the first load")
+	}
+}
+
 func TestShellPanesAndCommits(t *testing.T) {
 	repo := newRepo(t)
 	base := testTime()
@@ -222,8 +246,15 @@ func TestCommitListWindowedAndWheelScrolls(t *testing.T) {
 	view := app.View()
 	lay := layoutFor(testWidth, testHeight)
 	start, end := rowWindow(0, lay.History.H, CommitRowH, 80, RowOverscan)
-	if len(view.Rows) != end-start {
-		t.Fatalf("windowed rows = %d, want %d", len(view.Rows), end-start)
+	wantRows := 0
+	for i := start; i < end; i++ {
+		if top := i * CommitRowH; top+CommitRowH > 0 && top < lay.History.H {
+			wantRows++
+		}
+	}
+
+	if len(view.Rows) != wantRows {
+		t.Fatalf("windowed rows = %d, want %d", len(view.Rows), wantRows)
 	}
 
 	if view.Rows[0].Hash != app.commits[start].Hash {
@@ -249,9 +280,21 @@ func TestCommitListWindowedAndWheelScrolls(t *testing.T) {
 	}
 
 	start, end = rowWindow(app.listScroll, lay.History.H, CommitRowH, 80, RowOverscan)
+	wantRows = 0
+	firstIdx := start
+	for i := start; i < end; i++ {
+		if top := i*CommitRowH - app.listScroll; top+CommitRowH > 0 && top < lay.History.H {
+			if wantRows == 0 {
+				firstIdx = i
+			}
+
+			wantRows++
+		}
+	}
+
 	firstShown := app.View().Rows[0]
-	if len(app.View().Rows) != end-start || firstShown.Hash != app.commits[start].Hash {
-		t.Fatalf("scrolled window first row = %q, want %q", firstShown.Subject, app.commits[start].Subject)
+	if len(app.View().Rows) != wantRows || firstShown.Hash != app.commits[firstIdx].Hash {
+		t.Fatalf("scrolled window first row = %q, want %q", firstShown.Subject, app.commits[firstIdx].Subject)
 	}
 
 	took, err = app.onWheel(ctx, float64(lay.History.X+10), float64(lay.History.Y+10), 0, 5)

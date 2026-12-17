@@ -99,6 +99,7 @@ type App struct {
 	loadGen      uint64
 	loading      bool
 	loadingMore  bool
+	loaded       bool
 	noMore       bool
 
 	dark      bool
@@ -193,6 +194,7 @@ func New(ctx context.Context, opts Options) (*App, error) {
 		now:        time.Now,
 		pollEvery:  autoPollEvery,
 		lastPoll:   time.Now(),
+		loading:    true,
 	}
 	a.work = newWorker(workCtx, opts.Repo)
 	p.Handle(a.handlers())

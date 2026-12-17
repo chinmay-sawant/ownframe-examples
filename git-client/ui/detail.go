@@ -43,6 +43,13 @@ func (a *App) computeDetailLines() []DetailLine {
 	}
 
 	if len(a.commits) == 0 {
+		if a.loading && !a.loaded {
+			return []DetailLine{
+				{Text: "Loading repository...", Class: "muted"},
+				{Text: "Reading commits, branches, and changes", Class: "muted"},
+			}
+		}
+
 		return []DetailLine{{Text: "No commits yet", Class: "muted"}}
 	}
 

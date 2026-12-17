@@ -35,6 +35,13 @@ const (
 	paletteSize   = 8
 	rowStripe     = 2
 	rowCenterDiv  = 2
+
+	SkeletonMaxRows     = 40
+	skeletonDelayStepMs = 120
+	skeletonDelayRows   = 5
+
+	CompactHistoryW   = 560
+	CompactGraphLanes = 4
 )
 
 // Rect is one pane rectangle in CSS pixels.
