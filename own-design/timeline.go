@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -12,7 +13,8 @@ import (
 // playhead time and, while scrubbing, is held paused on that frame.
 
 const (
-	timelineWidth = 340.0 // px; matches #tl-track in studio.html
+	timelineWidth = 340.0 // px; matches the tracks in studio.html
+	tlRows        = 5     // layer rows shown at once when the timeline is expanded
 	minLength     = 1000  // ms; shortest timeline
 )
 
@@ -37,6 +39,9 @@ func (s *studio) Length() int {
 // play starts or resumes the preview.
 func (s *studio) play() {
 	if s.Playing && !s.Paused {
+		if s.clock.IsZero() { // opened already playing
+			s.clock = time.Now()
+		}
 		return
 	}
 	s.Seeked, s.clock = 0, time.Now()
@@ -44,6 +49,7 @@ func (s *studio) play() {
 		s.Seeked = s.At
 	}
 	s.Playing, s.Paused = true, false
+	s.TLBase = s.Seeked
 }
 
 // playhead is the current preview time in ms.
@@ -83,7 +89,11 @@ func (s *studio) seek(ctx context.Context, ms int) error {
 
 // seekAt maps a pointer x to the track and seeks there.
 func (s *studio) seekAt(ctx context.Context, x float64) error {
-	track, ok := s.page.BoxByID("tl-track")
+	id := rowTrack(s.drag.id)
+	if s.drag.id == "tl-over" { // the line across the rows: use the first row's track
+		id = fmt.Sprintf("tl-r%d", s.TLOffset)
+	}
+	track, ok := s.page.BoxByID(id)
 	if !ok || track.W <= 0 {
 		return nil
 	}
@@ -163,4 +173,119 @@ func (s *studio) TimelineText() string {
 		return "❚❚"
 	}
 	return "▶"
+}
+
+// tlRow is one layer in the expanded timeline.
+type tlRow struct {
+	N               int
+	Name, Label     string
+	Class, BarStyle string
+	Text            string
+}
+
+// bar is where a layer's effects run on the timeline: from its delay for as
+// long as it plays, to the end of the timeline if it loops forever.
+func (s *studio) bar(l layer) (left, width float64, ok bool) {
+	if l.animationCSS() == "" {
+		return 0, 0, false
+	}
+	n := float64(s.Length())
+	end := n
+	if l.Repeat > 0 {
+		end = min(n, float64(l.DelayMS()+l.Repeat*l.speed()))
+	}
+	left = min(float64(l.DelayMS()), n) / n * timelineWidth
+	return left, max(3, (end-float64(l.DelayMS()))/n*timelineWidth), true
+}
+
+// TLRows lists the visible layer rows, a window into the layer list.
+func (s *studio) TLRows() []tlRow {
+	s.clampTL()
+	var rows []tlRow
+	for i := s.TLOffset; i < min(len(s.Layers), s.TLOffset+tlRows); i++ {
+		l := s.Layers[i]
+		r := tlRow{N: i, Name: l.Name, Label: strings.Repeat("› ", l.Depth) + l.Name, Class: "tlrow"}
+		if i == s.Selected {
+			r.Class += " on"
+		}
+		if l.Hidden || l.Locked {
+			r.Class += " dim"
+		}
+		if left, width, ok := s.bar(l); ok {
+			r.BarStyle = fmt.Sprintf("left:%.1fpx;width:%.1fpx;", left, width)
+			if width >= 90 {
+				r.Text = l.ActiveNames()
+			}
+		} else {
+			r.BarStyle = "display:none;"
+		}
+		rows = append(rows, r)
+	}
+	return rows
+}
+
+func (s *studio) clampTL() { s.TLOffset = max(0, min(s.TLOffset, len(s.Layers)-tlRows)) }
+
+// TLRange labels the scroll position, like "1-5 of 14".
+func (s *studio) TLRange() string {
+	s.clampTL()
+	return fmt.Sprintf("%d-%d of %d", min(len(s.Layers), s.TLOffset+1), min(len(s.Layers), s.TLOffset+tlRows), len(s.Layers))
+}
+
+// TLToggleText labels the expand button.
+func (s *studio) TLToggleText() string {
+	if s.TLOpen {
+		return "▼ Layers"
+	}
+	return "▲ Layers"
+}
+
+// rowTrack names the track a pointer id belongs to: "tl-r3" and "tl-r3-bar"
+// are row 3's, anything else is the main track.
+func rowTrack(id string) string {
+	rest, ok := strings.CutPrefix(id, "tl-r")
+	if !ok {
+		return "tl-track"
+	}
+	n, _, _ := strings.Cut(rest, "-")
+	if _, err := strconv.Atoi(n); err != nil {
+		return "tl-track"
+	}
+	return "tl-r" + n
+}
+
+// scrollTL moves the layer window by rows.
+func (s *studio) scrollTL(rows int) {
+	s.TLOffset += rows
+	s.clampTL()
+}
+
+// wheelTL scrolls the layer rows when the pointer is over the panel.
+func (s *studio) wheelTL(ctx context.Context, x, y, dy float64) (bool, error) {
+	b, ok := s.page.BoxByID("tl-panel")
+	if !s.TLOpen || !ok || dy == 0 || x < b.X || x > b.X+b.W || y < b.Y || y > b.Y+b.H {
+		return false, nil
+	}
+	// The window passes the raw wheel offset: scrolling down is negative.
+	step := -1
+	if dy < 0 {
+		step = 1
+	}
+	s.scrollTL(step)
+	s.page.SetData(s)
+	return true, s.page.Redraw(ctx)
+}
+
+// OverCSS is the playhead line drawn across all layer rows. An engine animation
+// adds a changed delay to the clock it already carries, so a running animation's
+// delay must never change. This one is created once, starting from TLBase (the
+// time it was created at), and keeps that delay for as long as it runs.
+func (s *studio) OverCSS() string {
+	switch {
+	case !s.Playing:
+		return ""
+	case s.Paused:
+		return fmt.Sprintf("transform:translateX(%.1fpx);", s.frac()*timelineWidth)
+	}
+	return fmt.Sprintf("animation:own-tlhead %dms linear %dms infinite normal both;", s.Length(), -s.TLBase)
 }

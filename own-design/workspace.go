@@ -34,6 +34,9 @@ type workspace struct {
 	layerClip                              []layer
 	clipText                               string
 	Seeked, At                             int
+	TLOpen                                 bool
+	TLBase                                 int
+	TLOffset                               int
 	clock, tlNext                          time.Time
 }
 

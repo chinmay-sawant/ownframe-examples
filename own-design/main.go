@@ -7,6 +7,7 @@ import (
 	"flag"
 	"io"
 	"log"
+	"time"
 
 	"github.com/chinmay-sawant/ownframe"
 )
@@ -38,6 +39,7 @@ func newStudioOpts(devtools bool) (*studio, error) {
 	}
 	first := starterSheet()
 	s := &studio{projectSession: &projectSession{sheet: first, Sheets: []sheet{first}, Zoom: fullScale, Path: "own-design.html", Playing: true}, page: p}
+	s.clock = time.Now() // the starter plays from the moment it opens
 	s.markSaved()
 	s.refresh()
 	p.Handle(ownframe.Handlers{Click: s.click, Press: s.press, DragStart: s.start, DragMove: s.move, DragEnd: s.end, KeyDown: s.key, Change: s.change, Drop: s.drop, Undo: s.shortcutUndo, Redo: s.shortcutRedo, Copy: s.shortcutCopy, Cut: s.shortcutCut, Paste: s.shortcutPaste, Wheel: s.wheel, ContextMenuFor: s.contextRows, MenuAction: s.menuAction})

@@ -156,6 +156,21 @@ p{line-height:19px;color:#636377;margin:9px 0}
 .pro footer b{color:#d8d8d8;font-weight:normal;width:50px}
 .pro #status{color:#9a9a9a;font-size:11px}
 .tl main{height:calc(100vh - 136px)}
+.tlx main{height:calc(100vh - 286px)}
+#tl-panel,#tl-panel .row{margin:0}
+#tl-panel{height:150px;flex-direction:column;justify-content:flex-start;background:#222;border-top:1px solid #151515}
+#tl-panel .tlhd{height:24px;width:480px;justify-content:space-between;color:#9a9a9a;font-size:11px}
+#tl-panel .tlhd button{width:26px;height:18px;padding:2px 0 0;margin:0 2px;background:#3a3a3a;border-radius:3px;color:#ddd;text-align:center}
+.tlrow{height:24px;width:480px;border-bottom:1px solid #2c2c2c}
+.tlrow.on{background:#2b3442}
+.tlrow.dim{color:#777}
+.tllabel{width:132px;height:20px;padding:3px 4px 0;margin:0;text-align:left;color:#d0d0d0;background:transparent;font-size:11px}
+.tlt{position:relative;width:340px;height:24px;margin-left:8px}
+.tlbar{position:absolute;top:6px;height:12px;background:#2d6fb5;border-radius:3px;color:#dbe9ff;font-size:9px;padding:1px 4px 0}
+.tlhead{position:absolute;left:0;top:0;width:2px;height:24px;background:#fff}
+#tl-inner{position:relative;width:480px;height:150px;flex-direction:column;justify-content:flex-start}
+#tl-over{height:120px}
+#timeline #tl-expand{width:76px;color:#cfcfcf;padding-top:3px}
 #timeline{height:30px;justify-content:center;background:#262626;border-top:1px solid #151515}
 #timeline button{margin:0 3px;height:22px;width:30px;padding:3px 0 0;background:#3a3a3a;border-radius:4px;color:#ddd;text-align:center}
 #timeline #tl-play{background:#2d8ceb;color:white}
@@ -183,7 +198,7 @@ p{line-height:19px;color:#636377;margin:9px 0}
 .pro .dialog button{background:#3d3d3d}
 .pro .dialog .primary{background:#2d8ceb}
 @media(max-width:1120px){.bar .filename{max-width:200px}.rail small{display:none}.pro button{padding:5px 7px 0}.explorer{width:224px}}
-</style></head><body class="{{if .Desktop}}pro{{end}}{{if .TimelineOn}} tl{{end}}">
+</style></head><body class="{{if .Desktop}}pro{{end}}{{if .TimelineOn}} tl{{if .TLOpen}} tlx{{end}}{{end}}">
 {{if .Desktop}}
 <header class="bar">
 <nav><div class="logo">O</div><strong class="brand">OwnDesign</strong><button id="file">File</button><button id="edit">Edit</button><button id="view">View</button></nav>
@@ -309,7 +324,7 @@ p{line-height:19px;color:#636377;margin:9px 0}
 <p>{{if .Active.Mock}}Mock button · action not implemented{{else}}Square resizes · dot rotates{{end}}<br>Drag empty space to pan.</p>
 {{else}}<h4>BLANK SHEET</h4><p>Drag a shape or a text block from Insert onto your new canvas.</p>{{end}}
 {{end}}{{end}}{{end}}</aside></main>
-{{if .TimelineOn}}<div id="timeline" class="row"><button id="tl-start">|◀</button><button id="tl-play">{{.TimelineText}}</button><div id="tl-track"><div id="tl-bar"></div><div id="tl-fill" style="{{.FillCSS}}"></div><div id="tl-head" style="left:-7px;{{.HeadCSS}}"></div></div><b>{{.Clock}}</b></div>{{end}}
+{{if .TimelineOn}}{{if .TLOpen}}<div id="tl-panel" class="row"><div id="tl-inner"><div class="row tlhd"><span>LAYERS · {{.TLRange}}</span><nav><button id="tl-up">▲</button><button id="tl-down">▼</button></nav></div>{{range .TLRows}}<div class="row {{.Class}}"><button class="tllabel" id="tl-pick-{{.Name}}">{{.Label}}</button><div class="tlt" id="tl-r{{.N}}"><div class="tlbar" id="tl-r{{.N}}-bar" style="{{.BarStyle}}">{{.Text}}</div></div></div>{{end}}<div id="tl-over" class="tlhead" style="left:140px;top:24px;{{.OverCSS}}"></div></div></div>{{end}}<div id="timeline" class="row"><button id="tl-expand">{{.TLToggleText}}</button><button id="tl-start">|◀</button><button id="tl-play">{{.TimelineText}}</button><div id="tl-track"><div id="tl-bar"></div><div id="tl-fill" style="{{.FillCSS}}"></div><div id="tl-head" style="left:-7px;{{.HeadCSS}}"></div></div><b>{{.Clock}}</b></div>{{end}}
 <footer><nav><button id="prev">‹</button>{{range .Tabs}}<button id="{{.ID}}" class="{{.Class}}">{{.Label}}</button>{{end}}<button id="next">›</button><button id="new">+ Sheet</button></nav>
 <span id="status">{{.Status}}</span><nav><button id="minus">−</button><b>{{.Zoom}}%</b><button id="plus">+</button><button id="center">Reset view</button></nav></footer>
 {{if .Ghost}}<div style="position:absolute;pointer-events:none;color:white;padding:6px 12px;border-radius:5px;{{.GhostStyle}}">{{.Ghost}}</div>{{end}}

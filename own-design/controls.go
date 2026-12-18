@@ -141,6 +141,21 @@ func (s *studio) click(ctx context.Context, b ownframe.Box) error {
 			break
 		}
 		s.togglePlay()
+	case id == "tl-expand":
+		s.TLOpen = !s.TLOpen
+		if s.TLOpen && s.Playing && !s.Paused {
+			s.TLBase = s.playhead() // the new playhead line starts where the preview is
+		}
+	case id == "tl-up" || id == "tl-down":
+		if id == "tl-up" {
+			s.scrollTL(-tlRows)
+		} else {
+			s.scrollTL(tlRows)
+		}
+	case strings.HasPrefix(id, "tl-pick-"):
+		if i := s.find("pick-" + strings.TrimPrefix(id, "tl-pick-")); i >= 0 {
+			s.selectLayer(i)
+		}
 	case id == "tl-play":
 		s.togglePlay()
 	case id == "tl-start":
@@ -382,7 +397,10 @@ func (s *studio) apply() bool {
 
 // isTimeline reports a box that scrubs the timeline when dragged.
 func isTimeline(id string) bool {
-	return id == "tl-track" || id == "tl-bar" || id == "tl-fill" || id == "tl-head"
+	if strings.HasPrefix(id, "tl-r") && rowTrack(id) != "tl-track" {
+		return true
+	}
+	return id == "tl-track" || id == "tl-bar" || id == "tl-fill" || id == "tl-head" || id == "tl-over"
 }
 func isAdd(id string) bool { _, ok := addKind(id); return ok }
 func (s *studio) change(_ context.Context, b ownframe.Box) error {

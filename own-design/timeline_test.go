@@ -5,6 +5,7 @@ package main
 import (
 	"math"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -230,5 +231,115 @@ func TestPlayheadIsEngineAnimated(t *testing.T) {
 	head := box(t, s, "tl-head")
 	if len(head.Animations) == 0 {
 		t.Fatal("engine is not animating the playhead")
+	}
+}
+
+func TestTimelineExpandsToLayerRows(t *testing.T) {
+	s := openDesktop(t)
+	if s.TLOpen || len(s.TLRows()) == 0 {
+		t.Fatal("starts collapsed")
+	}
+	fire(t, s, "tl-expand")
+	must(t, s.page.Redraw(t.Context()))
+	if !s.TLOpen {
+		t.Fatal("expand did not open the panel")
+	}
+	rows := s.TLRows()
+	if len(rows) != tlRows {
+		t.Fatalf("%d rows, want %d", len(rows), tlRows)
+	}
+	for _, r := range rows {
+		if _, ok := s.page.BoxByID("tl-r" + strconv.Itoa(r.N)); !ok {
+			t.Fatalf("row %d has no track", r.N)
+		}
+	}
+	// Orbit's bar runs the whole timeline; a delayed layer's bar starts late.
+	moon := s.Layers[s.find("art-Moon")]
+	if left, width, ok := s.bar(moon); !ok || left != 0 || math.Abs(width-timelineWidth) > 1 {
+		t.Fatalf("moon bar %.1f+%.1f", left, width)
+	}
+	late := layer{Anim: "fade", Speed: 3000, Delay: 3000, Repeat: 1}
+	if left, width, ok := s.bar(late); !ok || math.Abs(left-timelineWidth/4) > 1 || math.Abs(width-timelineWidth/4) > 1 {
+		t.Fatalf("delayed bar %.1f+%.1f of %d ms", left, width, s.Length())
+	}
+	if _, _, ok := s.bar(layer{}); ok {
+		t.Fatal("a layer without effects has no bar")
+	}
+	fire(t, s, "tl-expand")
+	if s.TLOpen {
+		t.Fatal("expand toggles")
+	}
+}
+
+func TestTimelineRowScrubsAndSelects(t *testing.T) {
+	s := openDesktop(t)
+	fire(t, s, "tl-expand")
+	must(t, s.page.Redraw(t.Context()))
+	row := box(t, s, "tl-r2")
+	ctx := t.Context()
+	pointer := s.page.Testing()
+	ok, err := pointer.BeginDrag(ctx, row.X+row.W*0.5, row.Y+row.H/2)
+	must(t, err)
+	if !ok {
+		t.Fatal("a layer row did not claim the drag")
+	}
+	must(t, pointer.MoveDrag(ctx, row.X+row.W*0.75, row.Y+row.H/2))
+	must(t, pointer.EndDrag(ctx))
+	if got := s.playhead(); math.Abs(float64(got)-0.75*float64(s.Length())) > 100 || !s.Paused {
+		t.Fatalf("row scrub left playhead at %dms paused=%t", got, s.Paused)
+	}
+	before := slices.Clone(s.Layers)
+	fire(t, s, "tl-pick-"+s.Layers[4].Name)
+	if s.Selected != 4 {
+		t.Fatalf("clicking a row label selected layer %d", s.Selected)
+	}
+	if !slices.Equal(before, s.Layers) {
+		t.Fatal("scrubbing and selecting edited a layer")
+	}
+}
+
+func TestTimelineRowsScroll(t *testing.T) {
+	s := openDesktop(t)
+	fire(t, s, "tl-expand")
+	must(t, s.page.Redraw(t.Context()))
+	fire(t, s, "tl-down")
+	if s.TLOffset != tlRows {
+		t.Fatalf("offset %d after page down", s.TLOffset)
+	}
+	for range 10 {
+		fire(t, s, "tl-down")
+	}
+	if s.TLOffset != len(s.Layers)-tlRows {
+		t.Fatalf("offset %d should stop at the end", s.TLOffset)
+	}
+	fire(t, s, "tl-up")
+	fire(t, s, "tl-up")
+	fire(t, s, "tl-up")
+	if s.TLOffset != 0 {
+		t.Fatalf("offset %d should stop at the top", s.TLOffset)
+	}
+	must(t, s.page.Redraw(t.Context()))
+	panel := box(t, s, "tl-panel")
+	// Raw wheel offsets: scrolling down is negative.
+	if ok, _ := s.wheel(t.Context(), panel.X+20, panel.Y+20, 0, -1); !ok || s.TLOffset != 1 {
+		t.Fatalf("wheel down gave offset %d", s.TLOffset)
+	}
+	if ok, _ := s.wheel(t.Context(), panel.X+20, panel.Y+20, 0, 1); !ok || s.TLOffset != 0 {
+		t.Fatalf("wheel up gave offset %d", s.TLOffset)
+	}
+	if ok, _ := s.wheel(t.Context(), 5, 5, 0, -1); ok {
+		t.Fatal("a wheel outside the panel must pass through")
+	}
+}
+
+// The engine adds a changed delay to the clock a running animation carries, so
+// the delay of a running playhead must not change from one render to the next.
+func TestPlayheadDelayStaysFixedWhileRunning(t *testing.T) {
+	s := openDesktop(t)
+	fire(t, s, "tl-expand")
+	a, b, c := s.HeadCSS(), s.FillCSS(), s.OverCSS()
+	time.Sleep(120 * time.Millisecond)
+	if s.HeadCSS() != a || s.FillCSS() != b || s.OverCSS() != c {
+		t.Fatal("a running playhead's animation changed between renders")
 	}
 }

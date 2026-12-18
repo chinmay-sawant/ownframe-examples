@@ -285,7 +285,10 @@ func (s *studio) scrollAnims(rows int) {
 }
 
 // wheel scrolls the preset list when the pointer is over it.
-func (s *studio) wheel(_ context.Context, x, y, _, dy float64) (bool, error) {
+func (s *studio) wheel(ctx context.Context, x, y, _, dy float64) (bool, error) {
+	if ok, err := s.wheelTL(ctx, x, y, dy); ok || err != nil {
+		return ok, err
+	}
 	if !s.MotionPanel() || dy == 0 {
 		return false, nil
 	}
@@ -293,13 +296,14 @@ func (s *studio) wheel(_ context.Context, x, y, _, dy float64) (bool, error) {
 	if !ok || x < b.X || x > b.X+b.W || y < b.Y || y > b.Y+b.H {
 		return false, nil
 	}
-	step := 1
+	// The window passes the raw wheel offset: scrolling down is negative.
+	step := -1
 	if dy < 0 {
-		step = -1
+		step = 1
 	}
 	s.scrollAnims(step)
 	s.page.SetData(s)
-	return true, nil
+	return true, s.page.Redraw(ctx)
 }
 
 // setExtra replaces one declaration in the free-form extra CSS.

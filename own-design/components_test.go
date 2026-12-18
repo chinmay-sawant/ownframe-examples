@@ -233,7 +233,7 @@ func TestPresetListScrolls(t *testing.T) {
 	}
 	list := box(t, s, "anims")
 	for range 3 {
-		if ok, err := s.wheel(t.Context(), list.X+10, list.Y+10, 0, 1); err != nil || !ok {
+		if ok, err := s.wheel(t.Context(), list.X+10, list.Y+10, 0, -1); err != nil || !ok {
 			t.Fatal("wheel over the list should be consumed", err)
 		}
 	}
