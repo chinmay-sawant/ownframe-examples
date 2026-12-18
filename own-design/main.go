@@ -23,7 +23,8 @@ const (
 )
 
 func starterSheet() sheet {
-	return sheet{Title: "Orbit", Layers: poster(), Paper: "#fff5dc", Width: posterWidth, Height: posterHeight}
+	// Selected 2 is the Sun; the back half of the orbit line and the back moon sit below it.
+	return sheet{Title: "Orbit", Layers: poster(), Paper: "#fff5dc", Width: posterWidth, Height: posterHeight, Selected: 2}
 }
 
 func newStudio() (*studio, error) { return newStudioOpts(false) }
@@ -36,7 +37,7 @@ func newStudioOpts(devtools bool) (*studio, error) {
 		return nil, err
 	}
 	first := starterSheet()
-	s := &studio{projectSession: &projectSession{sheet: first, Sheets: []sheet{first}, Zoom: fullScale, Path: "own-design.html"}, page: p}
+	s := &studio{projectSession: &projectSession{sheet: first, Sheets: []sheet{first}, Zoom: fullScale, Path: "own-design.html", Playing: true}, page: p}
 	s.markSaved()
 	s.refresh()
 	p.Handle(ownframe.Handlers{Click: s.click, Press: s.press, DragStart: s.start, DragMove: s.move, DragEnd: s.end, KeyDown: s.key, Change: s.change, Drop: s.drop, Undo: s.shortcutUndo, Redo: s.shortcutRedo, Copy: s.shortcutCopy, Cut: s.shortcutCut, Paste: s.shortcutPaste, Wheel: s.wheel, ContextMenuFor: s.contextRows, MenuAction: s.menuAction})

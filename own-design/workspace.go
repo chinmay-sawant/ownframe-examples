@@ -33,6 +33,8 @@ type workspace struct {
 	lastHeight                             int
 	layerClip                              []layer
 	clipText                               string
+	Seeked, At                             int
+	clock, tlNext                          time.Time
 }
 
 type projectRow struct {

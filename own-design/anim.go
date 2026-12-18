@@ -5,6 +5,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"math"
 	"slices"
 	"strings"
 )
@@ -13,7 +14,9 @@ const (
 	defaultSpeed = 1200
 	speedStep    = 200
 	minSpeed     = 200
-	maxSpeed     = 4000
+	maxSpeed     = 30000
+	slowAbove    = 2000 // above this the Speed buttons move in whole seconds
+	slowStep     = 1000
 	delayStep    = 100
 	maxDelay     = 5000
 	maxRepeat    = 99
@@ -43,9 +46,11 @@ var presets = []preset{
 	{"zoomin", "Zoom in", "0%{transform:scale(0.2);opacity:0}100%{transform:scale(1);opacity:1}", "ease-out"},
 	{"pop", "Pop", "0%{transform:scale(0.6)}70%{transform:scale(1.1)}100%{transform:scale(1)}", "ease-out"},
 	{"pulse", "Pulse", "0%{opacity:1}50%{opacity:0.35}100%{opacity:1}", "ease-in-out"},
+	{"breathe", "Breathe", "0%{transform:scale(1)}50%{transform:scale(1.05)}100%{transform:scale(1)}", "ease-in-out"},
+	{"wave", "Wave", "0%{transform:translateY(0px)}30%{transform:translateY(-18px)}60%{transform:translateY(0px)}100%{transform:translateY(0px)}", "ease-in-out"},
 	{"bounce", "Bounce", "0%{transform:translateY(0px)}40%{transform:translateY(-24px)}70%{transform:translateY(0px)}85%{transform:translateY(-6px)}100%{transform:translateY(0px)}", "ease-out"},
 	{"float", "Float", "0%{transform:translateY(0px)}50%{transform:translateY(-12px)}100%{transform:translateY(0px)}", "ease-in-out"},
-	{"spin", "Spin", "0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}", "linear"},
+	{"spin", "Spin", "0%{transform:rotate(0deg)}25%{transform:rotate(90deg)}50%{transform:rotate(180deg)}75%{transform:rotate(270deg)}100%{transform:rotate(360deg)}", "linear"},
 	{"shake", "Shake", "0%{transform:translateX(0px)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}100%{transform:translateX(0px)}", "ease-in-out"},
 	{"heartbeat", "Heartbeat", "0%{transform:scale(1)}14%{transform:scale(1.2)}28%{transform:scale(1)}42%{transform:scale(1.2)}70%{transform:scale(1)}100%{transform:scale(1)}", "ease-in-out"},
 	{"blink", "Blink", "0%{opacity:1}49%{opacity:1}50%{opacity:0}100%{opacity:0}", "linear"},
@@ -58,8 +63,62 @@ var presets = []preset{
 	{"fadeout", "Fade out", "0%{opacity:1}100%{opacity:0}", "ease-in"},
 }
 
+// Orbit geometry: a wide ellipse around the Sun, seen from slightly above.
+// The moon starts at its right-hand end and travels clockwise, so the lower
+// half of the lap passes in front of the Sun and the upper half behind it.
+const (
+	orbitA = 165.0
+	orbitB = 70.0
+)
+
+// orbitStops lists the keyframe percentages of the orbit: every 5% for the
+// path, plus 1% steps around the two ends of the ellipse where the moons swap.
+var orbitStops = []int{0, 1, 2, 5, 10, 15, 20, 25, 30, 35, 40, 45, 48, 49, 50, 51, 52, 55, 60, 65, 70, 75, 80, 85, 90, 95, 97, 98, 99, 100}
+
+// orbitShown says whether the front or back moon is visible at a stop. The
+// front moon owns the lower half of the lap and the back moon the upper half.
+// A moon arrives (49% / 98%) one stop before the other leaves (52% / 2%), so
+// the swap at the clear left and right ends is never half-transparent.
+func orbitShown(front bool, pct int) bool {
+	if front {
+		return pct <= 51 || pct >= 98
+	}
+	return pct >= 49 || pct <= 1
+}
+
+// orbitFrames builds keyframes for one moon of the front/back pair. The
+// engine cannot change layer order mid-animation, so two moons share the same
+// path: one above the Sun and one below it. Stops use whole percentages; the
+// engine ignores fractional ones.
+func orbitFrames(front bool) string {
+	var b strings.Builder
+	for i, pct := range orbitStops {
+		// Opacity alternates by 1% between stops: the engine ignores a track
+		// whose neighbouring stops are equal, so a flat hold would never flip.
+		op := "0"
+		switch show := orbitShown(front, pct); {
+		case show && i%2 == 0:
+			op = "1"
+		case show:
+			op = "0.99"
+		case i%2 == 1:
+			op = "0.01"
+		}
+		th := 2 * math.Pi * float64(pct) / 100
+		fmt.Fprintf(&b, "%d%%{transform:translate(%.1fpx,%.1fpx);opacity:%s}", pct, orbitA*(math.Cos(th)-1), orbitB*math.Sin(th), op)
+	}
+	return b.String()
+}
+
+// hiddenPresets power the starter poster. They are valid in saved files but
+// not offered in the Effects list.
+var hiddenPresets = []preset{
+	{"orbitfront", "Orbit front", orbitFrames(true), "linear"},
+	{"orbitback", "Orbit back", orbitFrames(false), "linear"},
+}
+
 func findPreset(id string) (preset, bool) {
-	for _, p := range presets {
+	for _, p := range slices.Concat(presets, hiddenPresets) {
 		if p.ID == id {
 			return p, true
 		}
@@ -157,7 +216,7 @@ func (l layer) animationCSS() string {
 // animationSheet writes the keyframes the exported document needs.
 func animationSheet(used map[string]bool) string {
 	var b strings.Builder
-	for _, p := range presets {
+	for _, p := range slices.Concat(presets, hiddenPresets) {
 		if used[p.ID] {
 			fmt.Fprintf(&b, "@keyframes own-%s{%s}\n", p.ID, p.Frames)
 		}
@@ -267,9 +326,9 @@ func (l *layer) effect(id string) bool {
 	case "anim-none", "fx-clear":
 		l.Anim = ""
 	case "speed-dec":
-		l.Speed = max(minSpeed, l.speed()-speedStep)
+		l.Speed = max(minSpeed, l.speed()-speedStepFor(l.speed()-1))
 	case "speed-inc":
-		l.Speed = min(maxSpeed, l.speed()+speedStep)
+		l.Speed = min(maxSpeed, l.speed()+speedStepFor(l.speed()))
 	case "delay-dec":
 		l.Delay = max(0, l.DelayMS()-delayStep)
 	case "delay-inc":
@@ -313,4 +372,13 @@ func (l *layer) effect(id string) bool {
 		l.toggleAnim(name)
 	}
 	return true
+}
+
+// speedStepFor is fine-grained for quick effects and coarse for slow ones, so
+// a 14 second orbit is a few clicks away instead of dozens.
+func speedStepFor(ms int) int {
+	if ms >= slowAbove {
+		return slowStep
+	}
+	return speedStep
 }

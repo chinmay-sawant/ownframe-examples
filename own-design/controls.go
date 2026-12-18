@@ -43,7 +43,8 @@ func swatch(id string) string {
 func (s *studio) find(id string) int {
 	return slices.IndexFunc(s.Layers, func(l layer) bool { return id == "pick-"+l.Name || id == "art-"+l.Name })
 }
-func (s *studio) click(_ context.Context, b ownframe.Box) error {
+
+func (s *studio) click(ctx context.Context, b ownframe.Box) error {
 	id := b.ID
 	if s.Desktop {
 		if handled, err := s.workspaceAction(id); handled {
@@ -139,11 +140,12 @@ func (s *studio) click(_ context.Context, b ownframe.Box) error {
 			s.Status = "Select a layer and enable motion"
 			break
 		}
-		if s.Playing {
-			s.Paused = !s.Paused
-		} else {
-			s.Playing = true
-			s.Paused = false
+		s.togglePlay()
+	case id == "tl-play":
+		s.togglePlay()
+	case id == "tl-start":
+		if err := s.seek(ctx, 0); err != nil {
+			return err
 		}
 	case id == "stop" || id == "fx-stop":
 		s.Playing = false
@@ -218,6 +220,10 @@ func (s *studio) click(_ context.Context, b ownframe.Box) error {
 		s.applyBoard()
 	case id == "markup" || id == "content" || id == "css" || id == "lib-search" || id == "anims" || id == "paper" || id == "dimensions":
 		return nil
+	case id == "fx-letters":
+		if !s.splitSelected() {
+			s.Status = "Select an unlocked, single-line text layer to split into letters"
+		}
 	case id == "fx-keep":
 		s.KeepOnly = !s.KeepOnly
 		s.Status = ""
@@ -373,6 +379,11 @@ func (s *studio) apply() bool {
 	}
 	return true
 }
+
+// isTimeline reports a box that scrubs the timeline when dragged.
+func isTimeline(id string) bool {
+	return id == "tl-track" || id == "tl-bar" || id == "tl-fill" || id == "tl-head"
+}
 func isAdd(id string) bool { _, ok := addKind(id); return ok }
 func (s *studio) change(_ context.Context, b ownframe.Box) error {
 	if b.ID == "lib-search" {
@@ -398,9 +409,12 @@ type gesture struct {
 	moved                        bool
 }
 
-func (s *studio) press(_ context.Context, _ ownframe.Box, x, y float64) (bool, error) {
+func (s *studio) press(ctx context.Context, _ ownframe.Box, x, y float64) (bool, error) {
 	s.drag.x = x
 	s.drag.y = y
+	if isTimeline(s.drag.id) {
+		return false, s.seekAt(ctx, x) // a press on the track jumps there
+	}
 	return false, nil
 }
 func (s *studio) start(_ context.Context, b ownframe.Box) (bool, error) {
@@ -417,6 +431,10 @@ func (s *studio) start(_ context.Context, b ownframe.Box) (bool, error) {
 		s.selectLayer(i)
 	case id == "resize" || id == "rotate":
 		if len(s.Layers) == 0 || s.Active().Locked || s.blocked(s.Selected) {
+			return false, nil
+		}
+	case isTimeline(id):
+		if !s.TimelineOn() {
 			return false, nil
 		}
 	case id == "canvas" || id == "mat" || id == "board" || isAdd(id) || swatch(id) != "":
@@ -458,6 +476,8 @@ func (s *studio) move(ctx context.Context, dx, dy float64) error {
 		s.PanY = g.panY + int(g.dy)
 	case isAdd(g.id) || swatch(g.id) != "":
 		s.Status = "Drop on the artboard"
+	case isTimeline(g.id):
+		return s.seekAt(ctx, g.x+g.dx)
 	default:
 		switch g.id {
 		case "resize":
@@ -534,7 +554,7 @@ func (s *studio) autoplay(id string) {
 		s.Status = "Reduce motion is on, turn it off in View to play"
 		return
 	}
-	s.Playing, s.Paused = true, false
+	s.play()
 	s.Status = "Playing: " + s.Active().ActiveNames()
 }
 

@@ -40,6 +40,12 @@ func parseCSS(l *layer, css string) error {
 		if !ok || !safeValue(v) {
 			return errors.New("check the CSS declaration")
 		}
+		if name == "border-radius" && strings.ContainsAny(v, "/%") {
+			// Elliptical radii (50%, 160px / 70px) cannot be one integer, so they
+			// ride along as free CSS and override the plain radius.
+			fmt.Fprintf(&extra, "%s:%s;", name, v)
+			continue
+		}
 		fields := map[string]*int{"left": &l.X, "top": &l.Y, "width": &l.W, "height": &l.H, "border-radius": &l.Radius, "font-size": &l.Size, "letter-spacing": &l.Spacing}
 		if field := fields[name]; field != nil {
 			n, err := strconv.Atoi(strings.TrimSuffix(v, "px"))
@@ -301,6 +307,13 @@ func parseDocument(data []byte) ([]sheet, error) {
 		}
 		if err := appendChildren(a.Layers, 0); err != nil {
 			return nil, err
+		}
+		// Start on the first layer that can be edited, not a locked backdrop.
+		for i, l := range sh.Layers {
+			if !l.Locked {
+				sh.Selected = i
+				break
+			}
 		}
 		out = append(out, sh)
 	}

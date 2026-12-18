@@ -102,7 +102,7 @@ func TestDragAndSheets(t *testing.T) {
 		t.Fatal(s.Active())
 	}
 	click(t, s, "sheet-0")
-	if len(s.Layers) != 6 {
+	if len(s.Layers) != len(poster()) {
 		t.Fatal(s.sheet)
 	}
 	click(t, s, "sheet-1")
@@ -136,7 +136,7 @@ func TestDocument(t *testing.T) {
 	}
 	sheets, err := parseDocument(data)
 	must(t, err)
-	if len(sheets) != 2 || sheets[0].Layers[3] != s.Active() {
+	if len(sheets) != 2 || sheets[0].Layers[s.Selected] != s.Active() {
 		t.Fatal(sheets)
 	}
 	update := func(html string) {
@@ -145,7 +145,7 @@ func TestDocument(t *testing.T) {
 		must(t, s.page.Testing().Tick(t.Context()))
 	}
 	update(strings.ReplaceAll(string(data), "SOUND", "LIVE"))
-	if s.Active().Name != "Sun" || s.Layers[3].Text != "LIVE <&>" {
+	if s.Active().Name != "Sun" || s.Layers[s.find("art-Title")].Text != "LIVE <&>" {
 		t.Fatal(s.Status, s.Layers)
 	}
 	click(t, s, "right")
@@ -283,6 +283,7 @@ func TestPanZoomAndInspector(t *testing.T) {
 
 func TestPreview(t *testing.T) {
 	s := setup(t)
+	stripEffects(s)
 	click(t, s, "preview")
 	if s.Playing || s.Active().Anim != "" {
 		t.Fatal("preview must not play, or invent an animation, when no layer has an effect")
@@ -368,7 +369,7 @@ func TestCSSEffects(t *testing.T) {
 	}
 	doc, err := parseDocument(s.document())
 	must(t, err)
-	if doc[0].Layers[3] != l || !strings.Contains(l.Extra, "mask-image") {
+	if doc[0].Layers[s.Selected] != l || !strings.Contains(l.Extra, "mask-image") {
 		t.Fatal("lost CSS on import")
 	}
 }
@@ -437,7 +438,10 @@ func TestEffectRendering(t *testing.T) {
 				return im
 			}
 			if strings.Contains(css, "backdrop") {
-				s.page.Form().SetFormValue("css", "background:rgba(255,255,255,0.2);")
+				// Put the glass over the Sun's edge so there is detail to blur.
+				s.Layers[s.Selected].X, s.Layers[s.Selected].Y = 40, 120
+				css = "width:220px;height:220px;" + css
+				s.page.Form().SetFormValue("css", "width:220px;height:220px;background:rgba(255,255,255,0.2);")
 				click(t, s, "apply")
 			}
 			before := decode()
@@ -481,15 +485,17 @@ func TestTreeAndReload(t *testing.T) {
 	click(t, s, "sheetpick-0")
 	click(t, s, "pick-Sun")
 	click(t, s, "wrap")
-	if !s.Active().Group || s.Layers[1].Depth != 1 {
+	group := s.Active().Name
+	if !s.Active().Group || s.Layers[3].Depth != 1 {
 		t.Fatal(s.Layers)
 	}
 	click(t, s, "pick-Orbit")
+	click(t, s, "lock") // the starter locks the orbit line
 	click(t, s, "indent")
 	if s.Active().Depth != 1 {
 		t.Fatal("indent failed")
 	}
-	click(t, s, "pick-Group7")
+	click(t, s, "pick-"+group)
 	sun := box(t, s, "art-Sun")
 	click(t, s, "right")
 	if box(t, s, "art-Sun").X != sun.X+5 {
@@ -497,7 +503,7 @@ func TestTreeAndReload(t *testing.T) {
 	}
 	click(t, s, "pick-Sun")
 	click(t, s, "wrap")
-	if s.Layers[2].Depth != 2 {
+	if s.Layers[4].Depth != 2 {
 		t.Fatal("nested group")
 	}
 	click(t, s, "export")
@@ -517,7 +523,7 @@ func TestTreeAndReload(t *testing.T) {
 	must(t, writeFile(s.Path, []byte(edited)))
 	s.next = time.Time{}
 	must(t, s.page.Testing().Tick(t.Context()))
-	if s.Layers[2].Color != "#804010" || s.Layers[2].Depth != 2 {
+	if s.Layers[4].Color != "#804010" || s.Layers[4].Depth != 2 {
 		t.Fatal("external group edit", s.Status)
 	}
 	click(t, s, "pick-Sun")
@@ -525,7 +531,7 @@ func TestTreeAndReload(t *testing.T) {
 	if s.Active().Depth != 1 || s.Active().Name != "Sun" {
 		t.Fatal("lift", s.Active())
 	}
-	click(t, s, "pick-Group7")
+	click(t, s, "pick-"+group)
 	click(t, s, "remove")
 	if s.find("art-Sun") >= 0 || s.find("art-Moon") < 0 {
 		t.Fatal("subtree deletion")
@@ -544,7 +550,7 @@ func TestDragPaintsBeforeRelease(t *testing.T) {
 		}
 		ctx := t.Context()
 		sun := box(t, s, "art-Sun")
-		x, y := sun.X+80, sun.Y+80
+		x, y := sun.X+130, sun.Y+20 // above the locked orbit line, which covers the Sun's middle
 		pointer := s.page.Testing()
 		ok, err := pointer.BeginDrag(ctx, x, y)
 		must(t, err)

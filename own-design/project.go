@@ -247,8 +247,7 @@ func (s *studio) resetDocument(path string) {
 	s.SheetOffset = 0
 	s.Zoom = fullScale
 	s.Source = false
-	s.Playing = false
-	s.Paused = false
+	s.play() // the starter poster animates as soon as it opens
 	s.Dirty = false
 	s.Status = "Starter · save to create the file"
 	s.markSaved()

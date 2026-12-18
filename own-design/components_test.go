@@ -3,9 +3,13 @@
 package main
 
 import (
+	"math"
 	"os"
+	"regexp"
+	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/chinmay-sawant/ownframe"
 )
@@ -14,6 +18,17 @@ import (
 func fire(t *testing.T, s *studio, id string) {
 	t.Helper()
 	must(t, s.click(t.Context(), ownframe.Box{ID: id}))
+}
+
+// stripEffects removes the starter poster's built-in effects so a test starts
+// from layers with no animation.
+func stripEffects(s *studio) {
+	for i := range s.Layers {
+		l := &s.Layers[i]
+		l.Anim, l.Ease, l.Speed, l.Delay, l.Repeat, l.Alt = "", "", 0, 0, 0, false
+	}
+	s.Playing, s.Paused = false, false
+	s.refresh()
 }
 
 func openDesktop(t *testing.T) *studio {
@@ -65,6 +80,7 @@ func TestEveryComponentInserts(t *testing.T) {
 
 func TestAnimationRoundTrip(t *testing.T) {
 	s := openDesktop(t)
+	stripEffects(s)
 	click(t, s, "tab-motion")
 	fire(t, s, "anim-bounce")
 	fire(t, s, "anim-fade")
@@ -106,6 +122,7 @@ func TestAnimationRoundTrip(t *testing.T) {
 
 func TestEffectsPlayAndStack(t *testing.T) {
 	s := openDesktop(t)
+	stripEffects(s)
 	click(t, s, "tab-motion")
 	if s.Playing {
 		t.Fatal("should not play before an effect is chosen")
@@ -245,6 +262,7 @@ func TestPresetListScrolls(t *testing.T) {
 
 func TestPlayWithoutEffectsDoesNotFlicker(t *testing.T) {
 	s := openDesktop(t)
+	stripEffects(s)
 	click(t, s, "tab-motion")
 	click(t, s, "fx-play")
 	must(t, s.page.Redraw(t.Context()))
@@ -273,6 +291,7 @@ func TestPlayWithoutEffectsDoesNotFlicker(t *testing.T) {
 
 func TestClearAllAndClearAllExcept(t *testing.T) {
 	s := openDesktop(t)
+	stripEffects(s)
 	click(t, s, "tab-motion")
 	fire(t, s, "anim-bounce")
 	fire(t, s, "anim-fade")
@@ -309,4 +328,100 @@ func TestClearAllAndClearAllExcept(t *testing.T) {
 	if s.Active().Anim != "fade,bounce,spin" {
 		t.Fatalf("undo restored %q", s.Active().Anim)
 	}
+}
+
+func TestStarterPosterAnimatesByDefault(t *testing.T) {
+	s := openDesktop(t)
+	if !s.Playing {
+		t.Fatal("the starter should be playing without any click")
+	}
+	want := map[string]string{"Sun": "breathe", "Moon": "orbitfront", "MoonBack": "orbitback", "Title": "fadeup", "Heading": "slide", "Date": "fadeup"}
+	moving := 0
+	for _, l := range s.Layers {
+		if w, ok := want[l.Name]; ok && l.Anim != w {
+			t.Fatalf("%s has %q, want %q", l.Name, l.Anim, w)
+		}
+		if l.Name == "Orbit" && l.Anim != "" {
+			t.Fatal("the rotated orbit bar must not animate its transform")
+		}
+		if l.Name == "Track" {
+			t.Fatal("the starter must not draw a separate orbit ring")
+		}
+	}
+	must(t, s.page.Redraw(t.Context()))
+	for _, l := range s.Layers {
+		if len(box(t, s, "art-"+l.Name).Animations) > 0 {
+			moving++
+		}
+	}
+	if moving != len(want)+5 { // the five title letters wave on their own
+		t.Fatalf("%d layers run animations, want %d", moving, len(want)+5)
+	}
+	moon := box(t, s, "art-Moon").Animations[0]
+	if moon.Name != "own-orbitfront" || moon.DurationMS != 12000 || !moon.IterationInfinite {
+		t.Fatalf("moon should orbit forever: %+v", moon)
+	}
+	if _, err := parseDocument(s.document()); err != nil {
+		t.Fatal("starter with effects must round-trip:", err)
+	}
+	// Reduce motion still wins.
+	fire(t, s, "reduced")
+	if s.Playing {
+		t.Fatal("reduce motion must stop the starter animations")
+	}
+}
+
+func TestOrbitKeyframesMatchPage(t *testing.T) {
+	page, err := os.ReadFile("studio.html")
+	must(t, err)
+	for _, p := range hiddenPresets {
+		if want := "@keyframes own-" + p.ID + "{" + p.Frames + "}"; !strings.Contains(string(page), want) {
+			t.Fatalf("studio.html keyframes for %s drifted from orbitFrames", p.ID)
+		}
+		for _, listed := range presets {
+			if listed.ID == p.ID {
+				t.Fatal("internal preset leaked into the list", p.ID)
+			}
+		}
+		if _, ok := findPreset(p.ID); !ok {
+			t.Fatal("saved files must be able to use", p.ID)
+		}
+	}
+	// Neighbouring stops must differ, or the engine skips the visibility track.
+	for _, front := range []bool{true, false} {
+		ops := regexp.MustCompile(`opacity:([0-9.]+)\}`).FindAllStringSubmatch(orbitFrames(front), -1)
+		for i := 1; i < len(ops); i++ {
+			if ops[i][1] == ops[i-1][1] {
+				t.Fatalf("stops %d and %d share opacity %s; the engine would skip the track", i-1, i, ops[i][1])
+			}
+		}
+	}
+}
+
+// The engine builds an animation from matrices, so a spin needs quarter-turn
+// stops; a bare 0 to 360 degree spin is the identity and never moves.
+func TestSpinActuallyRotates(t *testing.T) {
+	s := openDesktop(t)
+	stripEffects(s)
+	i := s.find("art-Moon")
+	s.Layers[i].Anim, s.Layers[i].Speed, s.Layers[i].Ease = "spin", 1200, "linear"
+	s.Playing = true
+	s.refresh()
+	must(t, s.page.Redraw(t.Context()))
+	must(t, s.page.Testing().Tick(t.Context()))
+	time.Sleep(450 * time.Millisecond)
+	must(t, s.page.Testing().Tick(t.Context()))
+	must(t, s.page.Testing().Tick(t.Context())) // the first may repaint the playhead
+	b := box(t, s, "art-Moon")
+	d := s.page.Probe().Display()
+	for k := range d.Ops {
+		op := &d.Ops[k]
+		if op.G > 0.8 && slices.Contains(b.OperationIDs, op.ID) {
+			if m := op.Transform(); math.Abs(m.B) < 0.2 {
+				t.Fatalf("spin did not rotate: %+v", m)
+			}
+			return
+		}
+	}
+	t.Fatal("no moon fill operation")
 }

@@ -38,26 +38,50 @@ func shape(name string, x, y, w, h int, fill string) layer {
 func poster() []layer {
 	sun := shape("Sun", 70, 90, 260, 260, "#ff5736")
 	sun.Radius = 130
-	orbit := shape("Orbit", 23, 208, 354, 22, "#191b36")
-	orbit.Angle = -22
-	orbit.Radius = 11
-	moon := shape("Moon", 282, 126, 62, 62, "#ffe374")
+	sun.Anim, sun.Speed = "breathe", 4200
+	// The orbit line is the Moon's real path: an ellipse whose centre line
+	// passes through the Moon's centre. It is drawn in two halves, the back
+	// half below the Sun and the front half above it.
+	const ring = 6
+	orbit := shape("Orbit", 200-orbitA-ring/2, 220-orbitB-ring/2, 2*orbitA+ring, 2*orbitB+ring, "transparent")
+	orbit.Extra = "border:6px solid #191b36;border-radius:50%;clip-path:inset(50% 0 0 0);"
+	orbit.Locked = true // a box over the Sun would grab drags; unlock either half in Layers to edit
+	orbitBack := orbit
+	orbitBack.Name = "OrbitBack"
+	orbitBack.Extra = "border:6px solid #191b36;border-radius:50%;clip-path:inset(0 0 50% 0);"
+	// Two moons share one elliptical lap round the Sun. The front moon sits
+	// above the Sun and shows on the lower half of the lap; the back moon sits
+	// below it and shows on the upper half, so the moon goes behind the orange.
+	moon := shape("Moon", 334, 189, 62, 62, "#ffe374")
 	moon.Radius = 31
 	moon.Extra = "box-shadow:4px 6px 0 #191b36;"
+	moon.Anim, moon.Speed, moon.Ease = "orbitfront", 12000, "linear"
+	moonBack := moon
+	moonBack.Name = "MoonBack"
+	moonBack.Anim = "orbitback"
+	moonBack.Locked = true // a helper that mirrors the front moon; unlock it in Layers to edit
 	title := shape("Title", 24, 333, 352, 106, "transparent")
 	title.Text = "ORBIT"
 	title.Size = 98
 	title.Spacing = -5
+	title.Anim, title.Speed, title.Repeat = "fadeup", 1100, 1
 	top := shape("Heading", 26, 24, 348, 20, "transparent")
 	top.Text = "01 / SOUND FESTIVAL"
 	top.Size = 11
 	top.Spacing = 2
+	top.Anim, top.Speed, top.Delay, top.Repeat = "slide", 900, 200, 1
 	date := shape("Date", 26, 447, 348, 36, "transparent")
 	date.Text = "18 JUL 2026    /    PUNE"
+	date.Anim, date.Speed, date.Delay, date.Repeat = "fadeup", 900, 500, 1
 	date.Size = 11
 	date.Spacing = 2
 	date.Extra = "border-top:2px solid #191b36;padding-top:12px;"
-	return []layer{sun, orbit, moon, title, top, date}
+	// The title is split so each letter rises and falls in turn, after the
+	// whole word has faded up.
+	letters := splitLetters(title, map[string]bool{"Title": true}, 1100)
+	out := []layer{orbitBack, moonBack, sun, orbit, moon}
+	out = append(out, letters...)
+	return append(out, top, date)
 }
 func (l layer) CSS() string { return l.style(fullScale) }
 func (l layer) style(z int) string {
@@ -130,9 +154,10 @@ func (s *studio) Objects() []item {
 		}
 		style := l.style(s.Zoom)
 		if s.Playing && !s.Reduced && l.animationCSS() != "" {
-			style += l.animationCSS()
 			if s.Paused {
-				style += "animation-play-state:paused;"
+				style += l.poseCSS(s.At) // parked: a still frame, not an animation
+			} else {
+				style += l.animationAt(s.Seeked)
 			}
 		}
 		out = append(out, item{layer: l, Style: style, Class: c})

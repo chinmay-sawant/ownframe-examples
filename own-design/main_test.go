@@ -116,7 +116,7 @@ func TestPoster(t *testing.T) {
 	assertReplayable("opacity edit")
 	click("iris")
 	assertReplayable("color edit")
-	if l := s.Active(); l.Name != "Moon" || l.X != 287 || l.Angle != 5 || l.Opacity != 90 || l.Color != "#8972fa" {
+	if l := s.Active(); l.Name != "Moon" || l.X != 339 || l.Angle != 5 || l.Opacity != 90 || l.Color != "#8972fa" {
 		t.Fatal(l)
 	}
 	after := pngBytes()
@@ -128,11 +128,17 @@ func TestPoster(t *testing.T) {
 	}
 	click("pick-Sun")
 	click("art-Moon")
-	if s.Active().X != 287 {
+	if s.Active().X != 339 {
 		t.Fatal(s.Active())
 	}
 	click("reset")
-	if s.Active() != poster()[2] {
+	var moonLayer layer
+	for _, l := range poster() {
+		if l.Name == "Moon" {
+			moonLayer = l
+		}
+	}
+	if s.Active() != moonLayer {
 		t.Fatal("reset did not restore original Moon layer", s.Active())
 	}
 	click("pick-Sun")
