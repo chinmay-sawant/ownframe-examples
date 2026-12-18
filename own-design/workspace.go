@@ -30,7 +30,7 @@ type workspace struct {
 	LibQuery, ctxTarget                    string
 	LibPage, AnimOffset                    int
 	recent                                 []string
-	lastHeight                             int
+	lastHeight, lastWidth                  int
 	layerClip                              []layer
 	clipText                               string
 	Seeked, At                             int

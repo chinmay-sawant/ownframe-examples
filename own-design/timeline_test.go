@@ -255,11 +255,11 @@ func TestTimelineExpandsToLayerRows(t *testing.T) {
 	}
 	// Orbit's bar runs the whole timeline; a delayed layer's bar starts late.
 	moon := s.Layers[s.find("art-Moon")]
-	if left, width, ok := s.bar(moon); !ok || left != 0 || math.Abs(width-timelineWidth) > 1 {
+	if left, width, ok := s.bar(moon); !ok || left != 0 || math.Abs(width-float64(s.TrackW())) > 1 {
 		t.Fatalf("moon bar %.1f+%.1f", left, width)
 	}
 	late := layer{Anim: "fade", Speed: 3000, Delay: 3000, Repeat: 1}
-	if left, width, ok := s.bar(late); !ok || math.Abs(left-timelineWidth/4) > 1 || math.Abs(width-timelineWidth/4) > 1 {
+	if left, width, ok := s.bar(late); !ok || math.Abs(left-float64(s.TrackW())/4) > 1 || math.Abs(width-float64(s.TrackW())/4) > 1 {
 		t.Fatalf("delayed bar %.1f+%.1f of %d ms", left, width, s.Length())
 	}
 	if _, _, ok := s.bar(layer{}); ok {

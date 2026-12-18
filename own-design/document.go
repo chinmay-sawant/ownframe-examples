@@ -444,9 +444,10 @@ func (s *studio) poll(ctx context.Context) (string, bool, error) {
 
 func (s *studio) tick(ctx context.Context) error {
 	// The component list sizes itself to the window, so repaint after a resize.
-	if _, h := s.page.Size(); h != s.lastHeight {
-		s.lastHeight = h
-		if s.Library {
+	if w, h := s.page.Size(); h != s.lastHeight || w != s.lastWidth {
+		resized := w != s.lastWidth
+		s.lastHeight, s.lastWidth = h, w
+		if s.Library || resized && s.TimelineOn() {
 			s.page.SetData(s)
 		}
 	}

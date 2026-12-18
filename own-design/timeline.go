@@ -13,9 +13,15 @@ import (
 // playhead time and, while scrubbing, is held paused on that frame.
 
 const (
-	timelineWidth = 340.0 // px; matches the tracks in studio.html
-	tlRows        = 5     // layer rows shown at once when the timeline is expanded
-	minLength     = 1000  // ms; shortest timeline
+	// The strip and the panel span 90% of the window. Around the track sit the
+	// controls on the left and the clock on the right; the panel keeps its
+	// layer names in the same left column so the tracks line up.
+	tlLead    = 164 // left of the track: Layers, back and play buttons
+	tlTrail   = 96  // right of the track: the clock
+	tlShare   = 0.9 // of the window width
+	minTrack  = 200
+	tlRows    = 5    // layer rows shown at once when the timeline is expanded
+	minLength = 1000 // ms; shortest timeline
 )
 
 // Length is the span of the timeline in ms: the longest animation, with its
@@ -140,7 +146,7 @@ func (s *studio) HeadCSS() string {
 	case !s.Playing:
 		return ""
 	case s.Paused:
-		return fmt.Sprintf("transform:translateX(%.1fpx);", s.frac()*timelineWidth)
+		return fmt.Sprintf("transform:translateX(%.1fpx);", s.frac()*float64(s.TrackW()))
 	}
 	return fmt.Sprintf("animation:own-tlhead %dms linear %dms infinite normal both;", s.Length(), -s.Seeked)
 }
@@ -177,7 +183,7 @@ func (s *studio) TimelineText() string {
 
 // tlRow is one layer in the expanded timeline.
 type tlRow struct {
-	N               int
+	N, TrackW       int
 	Name, Label     string
 	Class, BarStyle string
 	Text            string
@@ -194,8 +200,8 @@ func (s *studio) bar(l layer) (left, width float64, ok bool) {
 	if l.Repeat > 0 {
 		end = min(n, float64(l.DelayMS()+l.Repeat*l.speed()))
 	}
-	left = min(float64(l.DelayMS()), n) / n * timelineWidth
-	return left, max(3, (end-float64(l.DelayMS()))/n*timelineWidth), true
+	left = min(float64(l.DelayMS()), n) / n * float64(s.TrackW())
+	return left, max(3, (end-float64(l.DelayMS()))/n*float64(s.TrackW())), true
 }
 
 // TLRows lists the visible layer rows, a window into the layer list.
@@ -204,7 +210,7 @@ func (s *studio) TLRows() []tlRow {
 	var rows []tlRow
 	for i := s.TLOffset; i < min(len(s.Layers), s.TLOffset+tlRows); i++ {
 		l := s.Layers[i]
-		r := tlRow{N: i, Name: l.Name, Label: strings.Repeat("› ", l.Depth) + l.Name, Class: "tlrow"}
+		r := tlRow{N: i, TrackW: s.TrackW(), Name: l.Name, Label: strings.Repeat("› ", l.Depth) + l.Name, Class: "tlrow"}
 		if i == s.Selected {
 			r.Class += " on"
 		}
@@ -213,7 +219,7 @@ func (s *studio) TLRows() []tlRow {
 		}
 		if left, width, ok := s.bar(l); ok {
 			r.BarStyle = fmt.Sprintf("left:%.1fpx;width:%.1fpx;", left, width)
-			if width >= 90 {
+			if width >= 90 { // room for the effect names
 				r.Text = l.ActiveNames()
 			}
 		} else {
@@ -285,7 +291,16 @@ func (s *studio) OverCSS() string {
 	case !s.Playing:
 		return ""
 	case s.Paused:
-		return fmt.Sprintf("transform:translateX(%.1fpx);", s.frac()*timelineWidth)
+		return fmt.Sprintf("transform:translateX(%.1fpx);", s.frac()*float64(s.TrackW()))
 	}
 	return fmt.Sprintf("animation:own-tlhead %dms linear %dms infinite normal both;", s.Length(), -s.TLBase)
 }
+
+// TrackW is the width of every track, sized so the strip is 90% of the window.
+func (s *studio) TrackW() int {
+	w, _ := s.page.Size()
+	return max(minTrack, int(float64(w)*tlShare)-tlLead-tlTrail)
+}
+
+// StripW is the width of the strip and the layers panel.
+func (s *studio) StripW() int { return s.TrackW() + tlLead + tlTrail }
