@@ -67,28 +67,75 @@ func TestAnimationRoundTrip(t *testing.T) {
 	s := openDesktop(t)
 	click(t, s, "tab-motion")
 	fire(t, s, "anim-bounce")
-	click(t, s, "speed-inc")
-	click(t, s, "loop")
+	fire(t, s, "anim-fade")
+	fire(t, s, "speed-inc")
+	fire(t, s, "delay-inc")
+	fire(t, s, "delay-inc")
+	fire(t, s, "repeat-next")
+	fire(t, s, "alt")
+	fire(t, s, "ease-in-out")
+	click(t, s, "tab-style")
 	click(t, s, "fx-soft")
 	l := s.Active()
-	if l.Anim != "bounce" || l.speed() != defaultSpeed+speedStep || !l.Once || !strings.Contains(l.Extra, "box-shadow") {
+	if l.Anim != "bounce,fade" || l.speed() != defaultSpeed+speedStep || l.DelayMS() != 200 || l.Repeat != 1 || !l.Alt || l.Ease != "in-out" || !strings.Contains(l.Extra, "box-shadow") {
 		t.Fatalf("effects not applied: %+v", l)
 	}
 	data := string(s.document())
-	if !strings.Contains(data, "@keyframes own-bounce") || !strings.Contains(data, `data-anim="bounce"`) {
-		t.Fatal("export is missing the animation")
+	for _, want := range []string{"@keyframes own-bounce", "@keyframes own-fade", `data-anim="bounce,fade"`, `data-repeat="1"`, `data-alt="true"`} {
+		if !strings.Contains(data, want) {
+			t.Fatal("export is missing", want)
+		}
 	}
 	sheets, err := parseDocument([]byte(data))
 	if err != nil {
 		t.Fatal(err)
 	}
 	got := sheets[0].Layers[s.Selected]
-	if got.Anim != "bounce" || got.speed() != l.speed() || !got.Once {
+	if got.Anim != l.Anim || got.speed() != l.speed() || got.DelayMS() != 200 || got.Repeat != 1 || !got.Alt || got.Ease != "in-out" {
 		t.Fatalf("reload lost the animation: %+v", got)
+	}
+	fire(t, s, "anim-bounce")
+	if s.Active().Anim != "fade" {
+		t.Fatal("clicking an active effect should switch it off:", s.Active().Anim)
 	}
 	fire(t, s, "anim-none")
 	if s.Active().Anim != "" {
 		t.Fatal("animation not removed")
+	}
+}
+
+func TestEffectsPlayAndStack(t *testing.T) {
+	s := openDesktop(t)
+	click(t, s, "tab-motion")
+	if s.Playing {
+		t.Fatal("should not play before an effect is chosen")
+	}
+	fire(t, s, "anim-bounce")
+	fire(t, s, "anim-fade")
+	if !s.Playing || s.Paused {
+		t.Fatal("choosing an effect should start the preview")
+	}
+	if got := s.Active().ActiveNames(); got != "Bounce  +  Fade in" {
+		t.Fatalf("active list %q", got)
+	}
+	s.refresh()
+	must(t, s.page.Redraw(t.Context()))
+	anims := box(t, s, "art-"+s.Active().Name).Animations
+	if len(anims) != 2 || anims[0].Name != "own-bounce" || anims[1].Name != "own-fade" || anims[0].PlayState != "running" {
+		t.Fatalf("engine should run both effects: %+v", anims)
+	}
+	click(t, s, "fx-play")
+	if !s.Paused {
+		t.Fatal("play button should pause")
+	}
+	click(t, s, "fx-stop")
+	if s.Playing {
+		t.Fatal("stop did not stop")
+	}
+	s.Reduced = true
+	fire(t, s, "anim-pulse")
+	if s.Playing {
+		t.Fatal("reduced motion must keep the preview off")
 	}
 }
 
@@ -150,6 +197,7 @@ func TestEveryPresetExportsAndStyles(t *testing.T) {
 		if !strings.Contains(string(page), "@keyframes own-"+p.ID+"{") {
 			t.Fatal("studio.html is missing keyframes for", p.ID)
 		}
+		fire(t, s, "anim-none")
 		fire(t, s, "anim-"+p.ID)
 		if s.Active().Anim != p.ID {
 			t.Fatal("preset not applied", p.ID)

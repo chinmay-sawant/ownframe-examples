@@ -140,3 +140,16 @@ func TestPoster(t *testing.T) {
 		t.Fatal("reset did not restore original rendered poster")
 	}
 }
+
+func TestDevToolsOption(t *testing.T) {
+	on, err := newStudioOpts(true)
+	must(t, err)
+	if !on.page.Window().DevTools() {
+		t.Fatal("devtools should be enabled when requested")
+	}
+	off, err := newStudio()
+	must(t, err)
+	if off.page.Window().DevTools() {
+		t.Fatal("devtools should stay off by default for the library constructor")
+	}
+}

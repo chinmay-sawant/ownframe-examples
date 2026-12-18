@@ -114,7 +114,7 @@ func (s *studio) matchesSaved() bool {
 func (l layer) writeHTML(b *bytes.Buffer) {
 	attrs := fmt.Sprintf(`data-layer="%s" data-locked="%t" style="%s"`, html.EscapeString(l.Name), l.Locked, html.EscapeString(l.CSS()+l.animationCSS()))
 	if l.animationCSS() != "" {
-		attrs += fmt.Sprintf(` data-anim="%s" data-speed="%d" data-once="%t"`, l.Anim, l.speed(), l.Once)
+		attrs += fmt.Sprintf(` data-anim="%s" data-speed="%d" data-delay="%d" data-ease="%s" data-repeat="%d" data-alt="%t"`, strings.Join(l.animIDs(), ","), l.speed(), l.DelayMS(), l.Ease, max(0, l.Repeat), l.Alt)
 	}
 	switch {
 	case l.Group:
@@ -173,7 +173,9 @@ func (s *studio) document() []byte {
 	used := map[string]bool{}
 	for _, a := range s.Sheets {
 		for _, l := range a.Layers {
-			used[l.Anim] = true
+			for _, id := range l.animIDs() {
+				used[id] = true
+			}
 		}
 	}
 	b.WriteString("<!doctype html>\n<html><head><meta charset=\"utf-8\"/><title>OwnDesign</title>")
@@ -201,6 +203,10 @@ type layerNode struct {
 	Anim    string      `xml:"data-anim,attr"`
 	Speed   int         `xml:"data-speed,attr"`
 	Once    bool        `xml:"data-once,attr"`
+	Delay   int         `xml:"data-delay,attr"`
+	Ease    string      `xml:"data-ease,attr"`
+	Repeat  int         `xml:"data-repeat,attr"`
+	Reverse bool        `xml:"data-alt,attr"`
 	Style   string      `xml:"style,attr"`
 	Text    string      `xml:",chardata"`
 	Nested  []layerNode `xml:",any"`
@@ -268,11 +274,23 @@ func parseDocument(data []byte) ([]sheet, error) {
 				if err := parseCSS(&l, entry.Style); err != nil {
 					return err
 				}
-				if _, ok := findPreset(entry.Anim); ok {
-					l.Anim, l.Once = entry.Anim, entry.Once
+				l.Anim = entry.Anim
+				if ids := l.animIDs(); len(ids) > 0 {
+					l.Anim = strings.Join(ids, ",")
 					if entry.Speed >= minSpeed && entry.Speed <= maxSpeed {
 						l.Speed = entry.Speed
 					}
+					l.Delay = max(0, min(maxDelay, entry.Delay))
+					l.Repeat = max(0, min(maxRepeat, entry.Repeat))
+					l.Alt = entry.Reverse
+					if validEase(entry.Ease) {
+						l.Ease = entry.Ease
+					}
+					if entry.Once && entry.Repeat == 0 {
+						l.Repeat = 1
+					}
+				} else {
+					l.Anim = ""
 				}
 				sh.Layers = append(sh.Layers, l)
 				if err := appendChildren(entry.Nested, depth+1); err != nil {

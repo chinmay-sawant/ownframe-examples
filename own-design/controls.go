@@ -84,6 +84,8 @@ func (s *studio) click(_ context.Context, b ownframe.Box) error {
 		s.FilesOpen = s.FilesOpen && !s.Library
 	case id == "anims-up" || id == "anims-down":
 		s.scrollAnims(map[bool]int{true: -animRows + 1, false: animRows - 1}[id == "anims-up"])
+	case id == "paste-clip":
+		s.pasteLayers()
 	case id == "lib-prev":
 		s.LibPage = max(0, s.LibPage-1)
 	case id == "lib-next":
@@ -125,7 +127,7 @@ func (s *studio) click(_ context.Context, b ownframe.Box) error {
 		s.insert(kind, s.Width/insertDivision, s.Height/insertDivision)
 	case id == "source":
 		s.Source = !s.Source
-	case id == "preview":
+	case id == "preview" || id == "fx-play":
 		if len(s.Layers) == 0 || s.Reduced {
 			s.Status = "Select a layer and enable motion"
 			break
@@ -136,7 +138,7 @@ func (s *studio) click(_ context.Context, b ownframe.Box) error {
 			s.Playing = true
 			s.Paused = false
 		}
-	case id == "stop":
+	case id == "stop" || id == "fx-stop":
 		s.Playing = false
 		s.Paused = false
 	case id == "reduced":
@@ -213,6 +215,7 @@ func (s *studio) click(_ context.Context, b ownframe.Box) error {
 		if !s.edit(id) {
 			return nil
 		}
+		s.autoplay(id)
 	}
 	s.refresh()
 	return nil
@@ -308,6 +311,10 @@ func (s *studio) key(_ context.Context, key string) error {
 	switch key {
 	case "left", "right", "up", "down":
 		if s.edit(key) {
+			s.refresh()
+		}
+	case "delete", "backspace":
+		if s.edit("remove") {
 			s.refresh()
 		}
 	}
@@ -499,4 +506,18 @@ func (l layer) contains(x, y int) bool {
 	u := max(0, math.Abs(dx*cos+dy*sin)-rx+radius)
 	v := max(0, math.Abs(dy*cos-dx*sin)-ry+radius)
 	return u*u+v*v <= radius*radius
+}
+
+// autoplay starts the preview as soon as an effect is switched on, so the
+// result is visible without hunting for the Preview button.
+func (s *studio) autoplay(id string) {
+	if name, ok := strings.CutPrefix(id, "anim-"); !ok || name == "none" || !s.Active().hasAnim(name) {
+		return
+	}
+	if s.Reduced {
+		s.Status = "Reduce motion is on, turn it off in View to play"
+		return
+	}
+	s.Playing, s.Paused = true, false
+	s.Status = "Playing: " + s.Active().ActiveNames()
 }

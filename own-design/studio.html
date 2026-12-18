@@ -118,7 +118,7 @@ p{line-height:19px;color:#636377;margin:9px 0}
 .explorer .pagination{margin-top:6px;color:#8e8e8e;font-size:11px}
 .explorer .pagination button{height:22px;padding-top:3px;background:#333}
 .inspector{margin:0 -12px 8px;padding:0 12px;border-bottom:1px solid #151515;height:34px}
-.inspector button{width:33%;height:34px;padding:10px 0 0;border-radius:0;color:#9a9a9a}
+.inspector button{width:25%;height:34px;padding:10px 0 0;border-radius:0;color:#9a9a9a}
 .pro .inspector button.on{background:transparent;color:#fff;border-bottom:2px solid #2d8ceb}
 .workspace .tools{padding:0 12px 12px;width:284px;border-left:1px solid #121212}
 .workspace .tools h4{margin:10px 0 6px;padding-top:10px;border-top:1px solid #151515}
@@ -129,6 +129,9 @@ p{line-height:19px;color:#636377;margin:9px 0}
 .workspace .tools .row button{background:#363636}
 .workspace .tools .pair2 button{width:34px;margin-left:4px;padding:4px 0 0;height:22px}
 .workspace .tools .presets{display:block;border:1px solid #1a1a1a;background:#202020;border-radius:3px;padding:2px}
+.workspace .tools .val{width:150px;font-size:11px}
+.workspace .tools .active-fx{margin:4px 0 8px;padding:6px 8px;background:#1d2b3f;border:1px solid #2a4a73;border-radius:3px;color:#cfe3ff;font-size:11px;line-height:15px}
+.workspace .tools .play{background:#2d8ceb;color:#fff}
 .workspace .tools .wide{width:100%;font-size:11px}
 .workspace .tools .row button:hover{background:#474747}
 .workspace .tools .row button.on{background:#2d8ceb;color:#fff}
@@ -235,7 +238,7 @@ p{line-height:19px;color:#636377;margin:9px 0}
 {{if .Handles}}<div class="handle" id="resize" style="{{.ResizeStyle}}"></div><div class="handle" id="rotate" style="{{.RotateStyle}}"></div>{{end}}
 </article></div></section>
 <aside class="tools">
-{{if .Desktop}}<nav class="inspector"><button id="tab-design" class="{{if .DesignTab}}on{{end}}">Design</button><button id="tab-motion" class="{{if .Motion}}on{{end}}">Effects</button><button id="tab-layers" class="{{if .Drawer}}on{{end}}">Layers</button></nav>{{end}}
+{{if .Desktop}}<nav class="inspector"><button id="tab-design" class="{{if .DesignTab}}on{{end}}">Design</button><button id="tab-motion" class="{{if .Motion}}on{{end}}">Effects</button><button id="tab-style" class="{{if .Style}}on{{end}}">Style</button><button id="tab-layers" class="{{if .Drawer}}on{{end}}">Layers</button></nav>{{end}}
 {{if .LayerPanel}}<h4>SHEETS</h4>
 {{range .Tree}}<button id="{{.ID}}" class="{{.Class}}">{{.Label}}</button>{{end}}
 {{if .ManySheets}}<div class="row pair"><button id="sheet-less">Previous</button><button id="sheet-more">Next</button></div>{{end}}
@@ -249,21 +252,28 @@ p{line-height:19px;color:#636377;margin:9px 0}
 <h4>ARTBOARD</h4>
 <div class="row"><input class="field" style="display:block;flex:none;min-width:0;max-width:88px;width:88px;height:28px" size="14" id="dimensions" value="{{.Dimensions}}"><input class="field" style="display:block;flex:none;min-width:0;max-width:74px;width:74px;height:28px" size="11" id="paper" value="{{.Paper}}"></div>
 <div class="row pair"><button id="board-apply">Apply</button><button id="duplicate">Duplicate</button></div>
-{{else}}{{if .MotionPanel}}{{if .Layers}}{{with .Active}}<div class="row"><strong>{{.Name}}</strong><small>{{if .Anim}}{{.Anim}}{{else}}no animation{{end}}</small></div>{{end}}
-<h4>ANIMATION PRESET</h4>
+{{else}}{{if .MotionPanel}}{{if .Layers}}{{with .Active}}<div class="row"><strong>{{.Name}}</strong><small>effects</small></div>{{end}}
+<div class="row pair"><button id="fx-play" class="play">{{.PlayText}}</button><button id="fx-stop">■  Stop</button></div>
+<p class="active-fx">{{.Active.ActiveNames}}</p>
 <div class="presets" id="anims">{{range .Anims}}<button id="{{.ID}}" class="pick {{.Class}}">{{.Label}}</button>{{end}}</div>
 <div class="row"><small>{{.AnimInfo}}</small><span class="pair2"><button id="anims-up">▲</button><button id="anims-down">▼</button></span></div>
 <h4>TIMING</h4>
 <div class="row step"><span>Speed</span><button id="speed-dec">−</button><b>{{.Active.SpeedMS}} ms</b><button id="speed-inc">+</button></div>
-<div class="row"><button id="loop" class="wide">{{if .Active.Once}}Plays once · switch to loop{{else}}Loops · switch to play once{{end}}</button></div>
+<div class="row step"><span>Delay</span><button id="delay-dec">−</button><b>{{.Active.DelayMS}} ms</b><button id="delay-inc">+</button></div>
+<div class="row"><span>Repeat</span><button id="repeat-next" class="val">{{.Active.RepeatText}}  ›</button></div>
+<div class="row"><span>Direction</span><button id="alt" class="val">{{.Active.DirectionText}}</button></div>
+<h4>EASING</h4>
+<div class="row trio">{{range .EasesA}}<button id="{{.ID}}" class="{{.Class}}">{{.Label}}</button>{{end}}</div>
+<div class="row trio">{{range .EasesB}}<button id="{{.ID}}" class="{{.Class}}">{{.Label}}</button>{{end}}</div>
+{{else}}<h4>EFFECTS</h4><p>Add or select a layer to animate it.</p>{{end}}
+{{else}}{{if .StylePanel}}{{if .Layers}}{{with .Active}}<div class="row"><strong>{{.Name}}</strong><small>style</small></div>{{end}}
 <h4>SHADOW</h4>
 <div class="row pair"><button id="fx-none">None</button><button id="fx-soft">Soft</button></div>
 <div class="row pair"><button id="fx-lift">Lifted</button><button id="fx-hard">Hard</button></div>
 <h4>CORNERS</h4>
 <div class="row step"><span>Radius</span><button id="radius-dec">−</button><b>{{.Active.Radius}} px</b><button id="radius-inc">+</button></div>
 <div class="row pair"><button id="radius-square">Square</button><button id="radius-pill">Pill</button></div>
-<p>Press ▷ Preview in the top bar to play animations.</p>
-{{else}}<h4>EFFECTS</h4><p>Add or select a layer to animate it.</p>{{end}}
+{{else}}<h4>STYLE</h4><p>Add or select a layer to style it.</p>{{end}}
 {{else}}
 
 {{if .Layers}}
@@ -284,7 +294,7 @@ p{line-height:19px;color:#636377;margin:9px 0}
 <div class="row"><button id="apply">Apply changes</button><small>{{.Active.W}} × {{.Active.H}}</small></div>
 <p>{{if .Active.Mock}}Mock button · action not implemented{{else}}Square resizes · dot rotates{{end}}<br>Drag empty space to pan.</p>
 {{else}}<h4>BLANK SHEET</h4><p>Drag a shape or a text block from Insert onto your new canvas.</p>{{end}}
-{{end}}{{end}}</aside></main>
+{{end}}{{end}}{{end}}</aside></main>
 <footer><nav><button id="prev">‹</button>{{range .Tabs}}<button id="{{.ID}}" class="{{.Class}}">{{.Label}}</button>{{end}}<button id="next">›</button><button id="new">+ Sheet</button></nav>
 <span id="status">{{.Status}}</span><nav><button id="minus">−</button><b>{{.Zoom}}%</b><button id="plus">+</button><button id="center">Reset view</button></nav></footer>
 {{if .Ghost}}<div style="position:absolute;pointer-events:none;color:white;padding:6px 12px;border-radius:5px;{{.GhostStyle}}">{{.Ghost}}</div>{{end}}

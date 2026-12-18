@@ -26,8 +26,12 @@ func starterSheet() sheet {
 	return sheet{Title: "Orbit", Layers: poster(), Paper: "#fff5dc", Width: posterWidth, Height: posterHeight}
 }
 
-func newStudio() (*studio, error) {
-	p, err := ownframe.New(ownframe.Config{Title: "OwnDesign", Render: renderView, Width: windowWidth, Height: windowHeight, MinWidth: minimumWidth, MinHeight: minimumHeight})
+func newStudio() (*studio, error) { return newStudioOpts(false) }
+
+// newStudioOpts builds the editor. devtools makes the developer tools dock
+// available: F12 or Ctrl+Shift+I toggles it, and it starts open.
+func newStudioOpts(devtools bool) (*studio, error) {
+	p, err := ownframe.New(ownframe.Config{Title: "OwnDesign", Render: renderView, Width: windowWidth, Height: windowHeight, MinWidth: minimumWidth, MinHeight: minimumHeight, DevTools: devtools})
 	if err != nil {
 		return nil, err
 	}
@@ -35,7 +39,7 @@ func newStudio() (*studio, error) {
 	s := &studio{projectSession: &projectSession{sheet: first, Sheets: []sheet{first}, Zoom: fullScale, Path: "own-design.html"}, page: p}
 	s.markSaved()
 	s.refresh()
-	p.Handle(ownframe.Handlers{Click: s.click, Press: s.press, DragStart: s.start, DragMove: s.move, DragEnd: s.end, KeyDown: s.key, Change: s.change, Drop: s.drop, Wheel: s.wheel, ContextMenuFor: s.contextRows, MenuAction: s.menuAction})
+	p.Handle(ownframe.Handlers{Click: s.click, Press: s.press, DragStart: s.start, DragMove: s.move, DragEnd: s.end, KeyDown: s.key, Change: s.change, Drop: s.drop, Undo: s.shortcutUndo, Redo: s.shortcutRedo, Copy: s.shortcutCopy, Cut: s.shortcutCut, Paste: s.shortcutPaste, Wheel: s.wheel, ContextMenuFor: s.contextRows, MenuAction: s.menuAction})
 	p.SetTick(s.tick)
 	return s, nil
 }
@@ -45,8 +49,9 @@ func main() {
 	addr := flag.String("addr", "127.0.0.1:8196", "web address")
 	root := flag.String("project", "", "project folder, defaults to ~/OwnDesign/Starter")
 	file := flag.String("file", "", "open and watch an OwnDesign HTML document, or export to this path")
+	devtools := flag.Bool("dev", true, "developer tools dock at startup (F12 toggles); -dev=false turns them off")
 	flag.Parse()
-	s, err := newStudio()
+	s, err := newStudioOpts(*devtools)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -82,6 +87,7 @@ type studioView struct {
 	Choices, Tabs, Tree, Files, MenuRows, Folders []choice
 	Projects                                      []projectRow
 	Components, Recents                           []libRow
+	EasesA, EasesB                                []motionRow
 	Anims                                         []motionRow
 }
 
@@ -101,6 +107,7 @@ func renderView(w io.Writer, data any) error {
 	}
 	if s.MotionPanel() && len(s.Layers) > 0 {
 		v.Anims = s.Presets()
+		v.EasesA, v.EasesB = s.Easings()
 	}
 	if s.Menu != "" {
 		v.MenuRows = s.menuRows()

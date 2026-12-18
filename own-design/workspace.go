@@ -26,11 +26,13 @@ type workspace struct {
 	Directory                              string
 	folders                                []string
 	folderOffset                           int
-	Library, Motion                        bool
+	Library, Motion, Style                 bool
 	LibQuery, ctxTarget                    string
 	LibPage, AnimOffset                    int
 	recent                                 []string
 	lastHeight                             int
+	layerClip                              []layer
+	clipText                               string
 }
 
 type projectRow struct {
@@ -236,9 +238,10 @@ func (s *studio) workspaceAction(id string) (bool, error) {
 	case id == "close-project":
 		s.dismiss()
 		return true, s.closeProject()
-	case id == "show-design" || id == "show-layers" || id == "tab-design" || id == "tab-layers" || id == "tab-motion":
+	case id == "show-design" || id == "show-layers" || id == "tab-design" || id == "tab-layers" || id == "tab-motion" || id == "tab-style":
 		s.Drawer = id == "show-layers" || id == "tab-layers"
 		s.Motion = id == "tab-motion"
+		s.Style = id == "tab-style"
 		s.dismiss()
 	default:
 		return false, nil
@@ -247,4 +250,5 @@ func (s *studio) workspaceAction(id string) (bool, error) {
 }
 func (s *studio) LayerPanel() bool  { return s.Desktop && s.Drawer }
 func (s *studio) MotionPanel() bool { return s.Desktop && s.Motion && !s.Drawer }
-func (s *studio) DesignTab() bool   { return !s.Drawer && !s.Motion }
+func (s *studio) StylePanel() bool  { return s.Desktop && s.Style && !s.Drawer }
+func (s *studio) DesignTab() bool   { return !s.Drawer && !s.Motion && !s.Style }

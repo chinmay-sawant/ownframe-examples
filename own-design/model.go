@@ -15,9 +15,9 @@ type layer struct {
 	Group                                                               bool
 	Name, Text, Color, Ink, Family, Weight, Origin, Extra, Image, Asset string
 	X, Y, W, H, Angle, Opacity, Radius, Size, Spacing                   int
-	Mock, Locked, Hidden, Once                                          bool
-	Anim                                                                string
-	Speed                                                               int
+	Mock, Locked, Hidden, Alt                                           bool
+	Anim, Ease                                                          string
+	Speed, Delay, Repeat                                                int
 }
 
 const (

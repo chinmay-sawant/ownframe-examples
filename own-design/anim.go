@@ -5,6 +5,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -13,12 +14,23 @@ const (
 	speedStep    = 200
 	minSpeed     = 200
 	maxSpeed     = 4000
+	delayStep    = 100
+	maxDelay     = 5000
+	maxRepeat    = 99
 	cornerStep   = 4
+	animRows     = 7
 )
 
-// presets run roughly most-used first (entrances, then attention seekers, then exits).
-// preset is one ready-made animation. The keyframes live in studio.html for
-// the live preview and in animationSheet for the exported document.
+// repeatSteps is the cycle the Repeat button walks. Zero means forever.
+var repeatSteps = []int{0, 1, 2, 3, 5, 10}
+
+// easings are the timing functions the Easing buttons offer. An empty value
+// keeps each preset's own curve.
+var easings = []motionRow{{"ease-auto", "Auto", ""}, {"ease-linear", "Linear", ""}, {"ease-ease", "Ease", ""}, {"ease-in", "In", ""}, {"ease-out", "Out", ""}, {"ease-in-out", "In-out", ""}}
+
+// preset is one ready-made animation, listed roughly most-used first
+// (entrances, then attention seekers, then exits). The keyframes live in
+// studio.html for the live preview and in animationSheet for the export.
 type preset struct{ ID, Label, Frames, Ease string }
 
 var presets = []preset{
@@ -55,24 +67,91 @@ func findPreset(id string) (preset, bool) {
 	return preset{}, false
 }
 
+// animIDs lists a layer's effects in the order they were added.
+func (l layer) animIDs() []string {
+	var out []string
+	for _, id := range strings.Split(l.Anim, ",") {
+		if _, ok := findPreset(id); ok && !slices.Contains(out, id) {
+			out = append(out, id)
+		}
+	}
+	return out
+}
+
+func (l layer) hasAnim(id string) bool { return slices.Contains(l.animIDs(), id) }
+
+// toggleAnim adds an effect or removes it when it is already on the layer.
+func (l *layer) toggleAnim(id string) {
+	ids := l.animIDs()
+	if i := slices.Index(ids, id); i >= 0 {
+		ids = slices.Delete(ids, i, i+1)
+	} else {
+		ids = append(ids, id)
+	}
+	l.Anim = strings.Join(ids, ",")
+}
+
+// ActiveNames is the readable list shown at the top of the Effects tab.
+func (l layer) ActiveNames() string {
+	var names []string
+	for _, id := range l.animIDs() {
+		p, _ := findPreset(id)
+		names = append(names, p.Label)
+	}
+	if len(names) == 0 {
+		return "No effects yet. Pick one below."
+	}
+	return strings.Join(names, "  +  ")
+}
+
 func (l layer) speed() int {
 	if l.Speed < minSpeed || l.Speed > maxSpeed {
 		return defaultSpeed
 	}
 	return l.Speed
 }
+func (l layer) SpeedMS() int { return l.speed() }
+func (l layer) DelayMS() int { return max(0, min(maxDelay, l.Delay)) }
+func (l layer) RepeatText() string {
+	if l.Repeat <= 0 {
+		return "Forever"
+	}
+	return fmt.Sprintf("%d×", l.Repeat)
+}
+func (l layer) DirectionText() string {
+	if l.Alt {
+		return "Back and forth"
+	}
+	return "Forward only"
+}
+func validEase(e string) bool {
+	return slices.ContainsFunc(easings, func(r motionRow) bool { return r.ID == "ease-"+e || (e == "" && r.ID == "ease-auto") })
+}
 
-// animationCSS is the animation shorthand for a layer, or "" when it has none.
+// animationCSS is the animation declaration for a layer, one entry per effect
+// so several can play together, or "" when it has none.
 func (l layer) animationCSS() string {
-	p, ok := findPreset(l.Anim)
-	if !ok {
+	var parts []string
+	for _, id := range l.animIDs() {
+		p, _ := findPreset(id)
+		ease := p.Ease
+		if l.Ease != "" {
+			ease = l.Ease
+		}
+		count := "infinite"
+		if l.Repeat > 0 {
+			count = fmt.Sprint(l.Repeat)
+		}
+		dir := "normal"
+		if l.Alt {
+			dir = "alternate"
+		}
+		parts = append(parts, fmt.Sprintf("own-%s %dms %s %dms %s %s both", p.ID, l.speed(), ease, l.DelayMS(), count, dir))
+	}
+	if len(parts) == 0 {
 		return ""
 	}
-	count := "infinite"
-	if l.Once {
-		count = "1"
-	}
-	return fmt.Sprintf("animation:own-%s %dms %s 0s %s both;", p.ID, l.speed(), p.Ease, count)
+	return "animation:" + strings.Join(parts, ",") + ";"
 }
 
 // animationSheet writes the keyframes the exported document needs.
@@ -86,27 +165,20 @@ func animationSheet(used map[string]bool) string {
 	return b.String()
 }
 
-func keyframeCSS() string {
-	var b strings.Builder
-	for _, p := range presets {
-		fmt.Fprintf(&b, "@keyframes own-%s{%s}\n", p.ID, p.Frames)
-	}
-	return b.String()
-}
-
 type motionRow struct{ ID, Label, Class string }
-
-const animRows = 8
 
 func (s *studio) allPresets() []motionRow {
 	rows := []motionRow{{"anim-none", "None", ""}}
-	for _, p := range presets {
-		rows = append(rows, motionRow{"anim-" + p.ID, p.Label, ""})
+	a := s.Active()
+	if a.Anim == "" {
+		rows[0].Class = "on"
 	}
-	for i := range rows {
-		if rows[i].ID == "anim-"+s.Active().Anim || (s.Active().Anim == "" && rows[i].ID == "anim-none") {
-			rows[i].Class = "on"
+	for _, p := range presets {
+		row := motionRow{"anim-" + p.ID, p.Label, ""}
+		if a.hasAnim(p.ID) {
+			row.Label, row.Class = "✓  "+p.Label, "on"
 		}
+		rows = append(rows, row)
 	}
 	return rows
 }
@@ -120,6 +192,32 @@ func (s *studio) Presets() []motionRow {
 func (s *studio) AnimInfo() string {
 	n := len(presets) + 1
 	return fmt.Sprintf("%d–%d of %d · scroll", s.AnimOffset+1, min(n, s.AnimOffset+animRows), n)
+}
+
+// Easings splits the easing buttons into two rows of three, marking the one in use.
+func (s *studio) Easings() (first, second []motionRow) {
+	cur := "ease-auto"
+	if e := s.Active().Ease; e != "" {
+		cur = "ease-" + e
+	}
+	rows := slices.Clone(easings)
+	for i := range rows {
+		if rows[i].ID == cur {
+			rows[i].Class = "on"
+		}
+	}
+	return rows[:3], rows[3:]
+}
+
+// PlayText is the label of the in-tab play button.
+func (s *studio) PlayText() string {
+	switch {
+	case s.Playing && s.Paused:
+		return "▶  Resume"
+	case s.Playing:
+		return "❚❚  Pause"
+	}
+	return "▶  Play"
 }
 
 // scrollAnims moves the preset window by rows, clamped to the list.
@@ -145,8 +243,6 @@ func (s *studio) wheel(_ context.Context, x, y, _, dy float64) (bool, error) {
 	return true, nil
 }
 
-func (l layer) SpeedMS() int { return l.speed() }
-
 // setExtra replaces one declaration in the free-form extra CSS.
 func (l *layer) setExtra(name, value string) {
 	var keep []string
@@ -164,8 +260,8 @@ func (l *layer) setExtra(name, value string) {
 	}
 }
 
-// effect applies an Effects-tab button to a layer. It reports false for an
-// id it does not own.
+// effect applies an Effects or Style tab button to a layer. It reports false
+// for an id it does not own.
 func (l *layer) effect(id string) bool {
 	switch id {
 	case "anim-none":
@@ -174,8 +270,15 @@ func (l *layer) effect(id string) bool {
 		l.Speed = max(minSpeed, l.speed()-speedStep)
 	case "speed-inc":
 		l.Speed = min(maxSpeed, l.speed()+speedStep)
-	case "loop":
-		l.Once = !l.Once
+	case "delay-dec":
+		l.Delay = max(0, l.DelayMS()-delayStep)
+	case "delay-inc":
+		l.Delay = min(maxDelay, l.DelayMS()+delayStep)
+	case "repeat-next":
+		i := slices.Index(repeatSteps, l.Repeat)
+		l.Repeat = repeatSteps[(i+1)%len(repeatSteps)]
+	case "alt":
+		l.Alt = !l.Alt
 	case "radius-dec":
 		l.Radius = max(0, l.Radius-cornerStep)
 	case "radius-inc":
@@ -193,11 +296,21 @@ func (l *layer) effect(id string) bool {
 	case "fx-hard":
 		l.setExtra("box-shadow", "5px 6px 0 #191b36")
 	default:
+		if e, ok := strings.CutPrefix(id, "ease-"); ok {
+			if e == "auto" {
+				e = ""
+			}
+			if !validEase(e) {
+				return false
+			}
+			l.Ease = e
+			return true
+		}
 		name, ok := strings.CutPrefix(id, "anim-")
 		if _, found := findPreset(name); !ok || !found {
 			return false
 		}
-		l.Anim = name
+		l.toggleAnim(name)
 	}
 	return true
 }

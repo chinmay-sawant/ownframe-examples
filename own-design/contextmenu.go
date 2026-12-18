@@ -55,6 +55,7 @@ func (s *studio) contextRows(id string) []ownframe.MenuItem {
 	}
 	return []ownframe.MenuItem{
 		row("library", "Add component…", "", true),
+		row("paste-clip", "Paste layer", "Ctrl+V", len(s.layerClip) > 0),
 		row("undo", "Undo", "Ctrl+Z", len(s.past) > 0),
 		row("redo", "Redo", "Ctrl+Y", len(s.future) > 0),
 		row("preview", "Preview animations", "", len(s.Layers) > 0),
@@ -63,7 +64,7 @@ func (s *studio) contextRows(id string) []ownframe.MenuItem {
 		row("center", "Reset view", "", true),
 		row("duplicate", "Duplicate sheet", "", true),
 		row("files", "Show or hide explorer", "", true),
-		row("export", "Save HTML", "Ctrl+S", true),
+		row("export", "Save HTML", "", true),
 	}
 }
 
