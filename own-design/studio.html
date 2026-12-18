@@ -267,7 +267,7 @@ p{line-height:19px;color:#636377;margin:9px 0}
 {{range .Objects}}{{if .Close}}</div>{{else}}{{if .Image}}<img id="art-{{.Name}}" class="{{.Class}}" src="{{.Asset}}" alt="{{.Text}}" style="{{.Style}}">{{else}}<div id="art-{{.Name}}" class="{{.Class}}" style="{{.Style}}">{{.Text}}{{if .Group}}{{else}}</div>{{end}}{{end}}{{end}}{{end}}
 {{range .GuideLines}}<div style="{{.}}"></div>{{end}}
 {{if .Handles}}<div class="handle" id="resize" style="{{.ResizeStyle}}"></div><div class="handle" id="rotate" style="{{.RotateStyle}}"></div>{{end}}
-</article></div></section>
+</article>{{range .Masks}}<div style="{{.}}"></div>{{end}}</div></section>
 <aside class="tools">
 {{if .Desktop}}<nav class="inspector"><button id="tab-design" class="{{if .DesignTab}}on{{end}}">Design</button><button id="tab-motion" class="{{if .Motion}}on{{end}}">Effects</button><button id="tab-style" class="{{if .Style}}on{{end}}">Style</button><button id="tab-layers" class="{{if .Drawer}}on{{end}}">Layers</button></nav>{{end}}
 {{if .LayerPanel}}<h4>SHEETS</h4>

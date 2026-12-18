@@ -15,7 +15,7 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 	if v == nil {
 		return
 	}
-	b.Grow(30779)
+	b.Grow(30799)
 	var numBuf [32]byte
 	b.WriteString("<!doctype html>\n<html><head><meta charset=\"utf-8\"><style>\n*{box-sizing:border-box}\nbody{margin:0;font:13px sans-serif;color:#242437;background:#fff}\nheader,main,.row,section,footer,nav{display:flex;align-items:center}\nheader{height:58px;background:#191927;color:white;padding:0 18px;justify-content:space-between}\nstrong{font-size:17px}\nsmall,h4{font-size:11px;letter-spacing:1px}\nheader small{color:#cec9e9}\nheader button{background:#37364b;color:white;margin-left:6px}\nheader button:hover{background:#514e6c;color:white}\nmain{height:calc(100vh - 106px);background:#e8e9f1}\naside{flex:none;height:100%;width:210px;padding:8px 15px;background:white}\naside.tools{width:284px}\nh4{color:#69697e;margin:12px 0 7px}\nbutton{border:0;background:#f1f1f6;color:#29293b;border-radius:6px;height:30px;font-size:12px;padding:7px 10px 0;font:bold 12px sans-serif;cursor:pointer;white-space:nowrap;text-align:center}\nbutton:hover{background:#dfdbff;color:#26223d}\nbutton.on,#export,#apply{background:#6046db;color:white}\n.row{justify-content:space-between;margin:5px 0}\n.pair button{width:48%}\n.trio button{width:32%;padding:7px 3px 0}\n.pick{display:block;width:100%;margin-bottom:3px;text-align:left;height:24px;padding-top:4px;overflow:hidden}\nsection{position:relative;flex:1;flex-direction:column;justify-content:center;height:100%;overflow:hidden;cursor:move;background:#e6e6ef}\narticle{position:absolute;flex:none;overflow:hidden;box-shadow:0 10px 20px #25224421;color:#191b36}\n.layer{cursor:move}\n@keyframes own-fade{0%{opacity:0}100%{opacity:1}}\n@keyframes own-fadeup{0%{opacity:0;transform:translateY(24px)}100%{opacity:1;transform:translateY(0px)}}\n@keyframes own-slide{0%{transform:translateX(-40px);opacity:0}100%{transform:translateX(0px);opacity:1}}\n@keyframes own-slideright{0%{transform:translateX(40px);opacity:0}100%{transform:translateX(0px);opacity:1}}\n@keyframes own-slideup{0%{transform:translateY(40px);opacity:0}100%{transform:translateY(0px);opacity:1}}\n@keyframes own-slidedown{0%{transform:translateY(-40px);opacity:0}100%{transform:translateY(0px);opacity:1}}\n@keyframes own-zoomin{0%{transform:scale(0.2);opacity:0}100%{transform:scale(1);opacity:1}}\n@keyframes own-pop{0%{transform:scale(0.6)}70%{transform:scale(1.1)}100%{transform:scale(1)}}\n@keyframes own-breathe{0%{transform:scale(1)}50%{transform:scale(1.05)}100%{transform:scale(1)}}\n@keyframes own-orbitfront{0%{transform:translate(0.0px,0.0px);opacity:1}1%{transform:translate(-0.3px,4.4px);opacity:0.99}2%{transform:translate(-1.3px,8.8px);opacity:1}5%{transform:translate(-8.1px,21.6px);opacity:0.99}10%{transform:translate(-31.5px,41.1px);opacity:1}15%{transform:translate(-68.0px,56.6px);opacity:0.99}20%{transform:translate(-114.0px,66.6px);opacity:1}25%{transform:translate(-165.0px,70.0px);opacity:0.99}30%{transform:translate(-216.0px,66.6px);opacity:1}35%{transform:translate(-262.0px,56.6px);opacity:0.99}40%{transform:translate(-298.5px,41.1px);opacity:1}45%{transform:translate(-321.9px,21.6px);opacity:0.99}48%{transform:translate(-328.7px,8.8px);opacity:1}49%{transform:translate(-329.7px,4.4px);opacity:0.99}50%{transform:translate(-330.0px,0.0px);opacity:1}51%{transform:translate(-329.7px,-4.4px);opacity:0.99}52%{transform:translate(-328.7px,-8.8px);opacity:0}55%{transform:translate(-321.9px,-21.6px);opacity:0.01}60%{transform:translate(-298.5px,-41.1px);opacity:0}65%{transform:translate(-262.0px,-56.6px);opacity:0.01}70%{transform:translate(-216.0px,-66.6px);opacity:0}75%{transform:translate(-165.0px,-70.0px);opacity:0.01}80%{transform:translate(-114.0px,-66.6px);opacity:0}85%{transform:translate(-68.0px,-56.6px);opacity:0.01}90%{transform:translate(-31.5px,-41.1px);opacity:0}95%{transform:translate(-8.1px,-21.6px);opacity:0.01}97%{transform:translate(-2.9px,-13.1px);opacity:0}98%{transform:translate(-1.3px,-8.8px);opacity:0.99}99%{transform:translate(-0.3px,-4.4px);opacity:1}100%{transform:translate(0.0px,-0.0px);opacity:0.99}}\n@keyframes own-orbitback{0%{transform:translate(0.0px,0.0px);opacity:1}1%{transform:translate(-0.3px,4.4px);opacity:0.99}2%{transform:translate(-1.3px,8.8px);opacity:0}5%{transform:translate(-8.1px,21.6px);opacity:0.01}10%{transform:translate(-31.5px,41.1px);opacity:0}15%{transform:translate(-68.0px,56.6px);opacity:0.01}20%{transform:translate(-114.0px,66.6px);opacity:0}25%{transform:translate(-165.0px,70.0px);opacity:0.01}30%{transform:translate(-216.0px,66.6px);opacity:0}35%{transform:translate(-262.0px,56.6px);opacity:0.01}40%{transform:translate(-298.5px,41.1px);opacity:0}45%{transform:translate(-321.9px,21.6px);opacity:0.01}48%{transform:translate(-328.7px,8.8px);opacity:0}49%{transform:translate(-329.7px,4.4px);opacity:0.99}50%{transform:translate(-330.0px,0.0px);opacity:1}51%{transform:translate(-329.7px,-4.4px);opacity:0.99}52%{transform:translate(-328.7px,-8.8px);opacity:1}55%{transform:translate(-321.9px,-21.6px);opacity:0.99}60%{transform:translate(-298.5px,-41.1px);opacity:1}65%{transform:translate(-262.0px,-56.6px);opacity:0.99}70%{transform:translate(-216.0px,-66.6px);opacity:1}75%{transform:translate(-165.0px,-70.0px);opacity:0.99}80%{transform:translate(-114.0px,-66.6px);opacity:1}85%{transform:translate(-68.0px,-56.6px);opacity:0.99}90%{transform:translate(-31.5px,-41.1px);opacity:1}95%{transform:translate(-8.1px,-21.6px);opacity:0.99}97%{transform:translate(-2.9px,-13.1px);opacity:1}98%{transform:translate(-1.3px,-8.8px);opacity:0.99}99%{transform:translate(-0.3px,-4.4px);opacity:1}100%{transform:translate(0.0px,-0.0px);opacity:0.99}}\n@keyframes own-tlhead{0%{transform:translateX(0px)}100%{transform:translateX(")
 	b.Write(strconv.AppendInt(numBuf[:0], int64(v.TrackW()), 10))
@@ -342,7 +342,15 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 		b.WriteString(html.EscapeString(v.RotateStyle()))
 		b.WriteString("\"></div>")
 	}
-	b.WriteString("\n</article></div></section>\n<aside class=\"tools\">\n")
+	b.WriteString("\n</article>")
+	for i19 := range v.Masks() {
+		item20 := v.Masks()[i19]
+		_ = item20
+		b.WriteString("<div style=\"")
+		b.WriteString(html.EscapeString(item20))
+		b.WriteString("\"></div>")
+	}
+	b.WriteString("</div></section>\n<aside class=\"tools\">\n")
 	if v.Desktop {
 		b.WriteString("<nav class=\"inspector\"><button id=\"tab-design\" class=\"")
 		if v.DesignTab() {
@@ -365,15 +373,15 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 	b.WriteString("\n")
 	if v.LayerPanel() {
 		b.WriteString("<h4>SHEETS</h4>\n")
-		for i19 := range v.Tree {
-			item20 := &v.Tree[i19]
-			_ = item20
+		for i21 := range v.Tree {
+			item22 := &v.Tree[i21]
+			_ = item22
 			b.WriteString("<button id=\"")
-			b.WriteString(html.EscapeString(item20.ID))
+			b.WriteString(html.EscapeString(item22.ID))
 			b.WriteString("\" class=\"")
-			b.WriteString(html.EscapeString(item20.Class))
+			b.WriteString(html.EscapeString(item22.Class))
 			b.WriteString("\">")
-			b.WriteString(html.EscapeString(item20.Label))
+			b.WriteString(html.EscapeString(item22.Label))
 			b.WriteString("</button>")
 		}
 		b.WriteString("\n")
@@ -385,15 +393,15 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 			b.WriteString("<div class=\"row trio\"><button id=\"wrap\">Group</button><button id=\"indent\">Nest</button><button id=\"outdent\">Lift</button></div>")
 		}
 		b.WriteString("\n")
-		for i21 := range v.Choices {
-			item22 := &v.Choices[i21]
-			_ = item22
+		for i23 := range v.Choices {
+			item24 := &v.Choices[i23]
+			_ = item24
 			b.WriteString("<button id=\"")
-			b.WriteString(html.EscapeString(item22.ID))
+			b.WriteString(html.EscapeString(item24.ID))
 			b.WriteString("\" class=\"")
-			b.WriteString(html.EscapeString(item22.Class))
+			b.WriteString(html.EscapeString(item24.Class))
 			b.WriteString("\">")
-			b.WriteString(html.EscapeString(item22.Label))
+			b.WriteString(html.EscapeString(item24.Label))
 			b.WriteString("</button>")
 		}
 		b.WriteString("\n")
@@ -427,9 +435,9 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 		b.WriteString("\" id=\"grid\">Grid</button></div>\n")
 	} else if v.MotionPanel() {
 		if len(v.Layers) > 0 {
-			if w23 := v.Active(); true {
+			if w25 := v.Active(); true {
 				b.WriteString("<div class=\"row\"><strong>")
-				b.WriteString(html.EscapeString(w23.Name))
+				b.WriteString(html.EscapeString(w25.Name))
 				b.WriteString("</strong><small>effects</small></div>")
 			}
 			b.WriteString("\n<div class=\"row pair\"><button id=\"fx-play\" class=\"play\">")
@@ -447,15 +455,15 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 				b.WriteString("Clear all except…")
 			}
 			b.WriteString("</button></div>\n<div class=\"presets\" id=\"anims\">")
-			for i24 := range v.Anims {
-				item25 := &v.Anims[i24]
-				_ = item25
+			for i26 := range v.Anims {
+				item27 := &v.Anims[i26]
+				_ = item27
 				b.WriteString("<button id=\"")
-				b.WriteString(html.EscapeString(item25.ID))
+				b.WriteString(html.EscapeString(item27.ID))
 				b.WriteString("\" class=\"pick ")
-				b.WriteString(html.EscapeString(item25.Class))
+				b.WriteString(html.EscapeString(item27.Class))
 				b.WriteString("\">")
-				b.WriteString(html.EscapeString(item25.Label))
+				b.WriteString(html.EscapeString(item27.Label))
 				b.WriteString("</button>")
 			}
 			b.WriteString("</div>\n<div class=\"row\"><small>")
@@ -469,20 +477,8 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 			b.WriteString("  ›</button></div>\n<div class=\"row\"><span>Direction</span><button id=\"alt\" class=\"val\">")
 			b.WriteString(html.EscapeString(v.Active().DirectionText()))
 			b.WriteString("</button></div>\n<h4>EASING</h4>\n<div class=\"row trio\">")
-			for i26 := range v.EasesA {
-				item27 := &v.EasesA[i26]
-				_ = item27
-				b.WriteString("<button id=\"")
-				b.WriteString(html.EscapeString(item27.ID))
-				b.WriteString("\" class=\"")
-				b.WriteString(html.EscapeString(item27.Class))
-				b.WriteString("\">")
-				b.WriteString(html.EscapeString(item27.Label))
-				b.WriteString("</button>")
-			}
-			b.WriteString("</div>\n<div class=\"row trio\">")
-			for i28 := range v.EasesB {
-				item29 := &v.EasesB[i28]
+			for i28 := range v.EasesA {
+				item29 := &v.EasesA[i28]
 				_ = item29
 				b.WriteString("<button id=\"")
 				b.WriteString(html.EscapeString(item29.ID))
@@ -492,6 +488,18 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 				b.WriteString(html.EscapeString(item29.Label))
 				b.WriteString("</button>")
 			}
+			b.WriteString("</div>\n<div class=\"row trio\">")
+			for i30 := range v.EasesB {
+				item31 := &v.EasesB[i30]
+				_ = item31
+				b.WriteString("<button id=\"")
+				b.WriteString(html.EscapeString(item31.ID))
+				b.WriteString("\" class=\"")
+				b.WriteString(html.EscapeString(item31.Class))
+				b.WriteString("\">")
+				b.WriteString(html.EscapeString(item31.Label))
+				b.WriteString("</button>")
+			}
 			b.WriteString("</div>\n<div class=\"row\"><button id=\"fx-letters\" class=\"wide\">Split text into letters · wave</button></div>\n")
 		} else {
 			b.WriteString("<h4>EFFECTS</h4><p>Add or select a layer to animate it.</p>")
@@ -499,9 +507,9 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 		b.WriteString("\n")
 	} else if v.StylePanel() {
 		if len(v.Layers) > 0 {
-			if w30 := v.Active(); true {
+			if w32 := v.Active(); true {
 				b.WriteString("<div class=\"row\"><strong>")
-				b.WriteString(html.EscapeString(w30.Name))
+				b.WriteString(html.EscapeString(w32.Name))
 				b.WriteString("</strong><small>style</small></div>")
 			}
 			b.WriteString("\n<h4>SHADOW</h4>\n<div class=\"row pair\"><button id=\"fx-none\">None</button><button id=\"fx-soft\">Soft</button></div>\n<div class=\"row pair\"><button id=\"fx-lift\">Lifted</button><button id=\"fx-hard\">Hard</button></div>\n<h4>CORNERS</h4>\n<div class=\"row step\"><span>Radius</span><button id=\"radius-dec\">−</button><b>")
@@ -515,23 +523,23 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 		b.WriteString("\n\n")
 		if len(v.Layers) > 0 {
 			b.WriteString("\n")
-			if w31 := v.Active(); true {
+			if w33 := v.Active(); true {
 				b.WriteString("\n<div class=\"row\"><strong>")
-				b.WriteString(html.EscapeString(w31.Name))
+				b.WriteString(html.EscapeString(w33.Name))
 				b.WriteString("</strong>")
-				if w31.Starter() {
+				if w33.Starter() {
 					b.WriteString("<button id=\"reset\">Reset layer</button>")
 				} else {
 					b.WriteString("<button id=\"copy-layer\">Copy layer</button>")
 				}
 				b.WriteString("</div>\n<h4>TRANSFORM</h4>\n<div class=\"row step\"><span>X</span><button id=\"left\">−</button><b>")
-				b.Write(strconv.AppendInt(numBuf[:0], int64(w31.X), 10))
+				b.Write(strconv.AppendInt(numBuf[:0], int64(w33.X), 10))
 				b.WriteString(" px</b><button id=\"right\">+</button></div>\n<div class=\"row step\"><span>Y</span><button id=\"up\">−</button><b>")
-				b.Write(strconv.AppendInt(numBuf[:0], int64(w31.Y), 10))
+				b.Write(strconv.AppendInt(numBuf[:0], int64(w33.Y), 10))
 				b.WriteString(" px</b><button id=\"down\">+</button></div>\n<div class=\"row step\"><span>Angle</span><button id=\"ccw\">−</button><b>")
-				b.Write(strconv.AppendInt(numBuf[:0], int64(w31.Angle), 10))
+				b.Write(strconv.AppendInt(numBuf[:0], int64(w33.Angle), 10))
 				b.WriteString("°</b><button id=\"cw\">+</button></div>\n<div class=\"row step\"><span>Opacity</span><button id=\"fade\">−</button><b>")
-				b.Write(strconv.AppendInt(numBuf[:0], int64(w31.Opacity), 10))
+				b.Write(strconv.AppendInt(numBuf[:0], int64(w33.Opacity), 10))
 				b.WriteString("%</b><button id=\"bright\">+</button></div>\n")
 			}
 			b.WriteString("\n<div class=\"row trio\"><button id=\"align\">Center</button><button class=\"")
@@ -600,25 +608,25 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 			b.WriteString("px\"><div class=\"row tlhd\"><span>LAYERS · ")
 			b.WriteString(html.EscapeString(v.TLRange()))
 			b.WriteString("</span><nav><button id=\"tl-up\">▲</button><button id=\"tl-down\">▼</button></nav></div>")
-			for i32 := range v.TLRows() {
-				item33 := &v.TLRows()[i32]
-				_ = item33
+			for i34 := range v.TLRows() {
+				item35 := &v.TLRows()[i34]
+				_ = item35
 				b.WriteString("<div class=\"row ")
-				b.WriteString(html.EscapeString(item33.Class))
+				b.WriteString(html.EscapeString(item35.Class))
 				b.WriteString("\"><button class=\"tllabel\" id=\"tl-pick-")
-				b.WriteString(html.EscapeString(item33.Name))
+				b.WriteString(html.EscapeString(item35.Name))
 				b.WriteString("\">")
-				b.WriteString(html.EscapeString(item33.Label))
+				b.WriteString(html.EscapeString(item35.Label))
 				b.WriteString("</button><div class=\"tlt\" id=\"tl-r")
-				b.Write(strconv.AppendInt(numBuf[:0], int64(item33.N), 10))
+				b.Write(strconv.AppendInt(numBuf[:0], int64(item35.N), 10))
 				b.WriteString("\" style=\"width:")
-				b.Write(strconv.AppendInt(numBuf[:0], int64(item33.TrackW), 10))
+				b.Write(strconv.AppendInt(numBuf[:0], int64(item35.TrackW), 10))
 				b.WriteString("px\"><div class=\"tlbar\" id=\"tl-r")
-				b.Write(strconv.AppendInt(numBuf[:0], int64(item33.N), 10))
+				b.Write(strconv.AppendInt(numBuf[:0], int64(item35.N), 10))
 				b.WriteString("-bar\" style=\"")
-				b.WriteString(html.EscapeString(item33.BarStyle))
+				b.WriteString(html.EscapeString(item35.BarStyle))
 				b.WriteString("\">")
-				b.WriteString(html.EscapeString(item33.Text))
+				b.WriteString(html.EscapeString(item35.Text))
 				b.WriteString("</div></div></div>")
 			}
 			b.WriteString("<div id=\"tl-over\" class=\"tlhead\" style=\"left:164px;top:24px;")
@@ -644,15 +652,15 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 		b.WriteString("</b></div>")
 	}
 	b.WriteString("\n<footer><nav><button id=\"prev\">‹</button>")
-	for i34 := range v.Tabs {
-		item35 := &v.Tabs[i34]
-		_ = item35
+	for i36 := range v.Tabs {
+		item37 := &v.Tabs[i36]
+		_ = item37
 		b.WriteString("<button id=\"")
-		b.WriteString(html.EscapeString(item35.ID))
+		b.WriteString(html.EscapeString(item37.ID))
 		b.WriteString("\" class=\"")
-		b.WriteString(html.EscapeString(item35.Class))
+		b.WriteString(html.EscapeString(item37.Class))
 		b.WriteString("\">")
-		b.WriteString(html.EscapeString(item35.Label))
+		b.WriteString(html.EscapeString(item37.Label))
 		b.WriteString("</button>")
 	}
 	b.WriteString("<button id=\"next\">›</button><button id=\"new\">+ Sheet</button></nav>\n<span id=\"status\">")
@@ -672,15 +680,15 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 		b.WriteString("<div class=\"cover\" id=\"dismiss\"></div><div class=\"popup menu ")
 		b.WriteString(html.EscapeString(v.Menu))
 		b.WriteString("\">")
-		for i36 := range v.MenuRows {
-			item37 := &v.MenuRows[i36]
-			_ = item37
+		for i38 := range v.MenuRows {
+			item39 := &v.MenuRows[i38]
+			_ = item39
 			b.WriteString("<button class=\"")
-			b.WriteString(html.EscapeString(item37.Class))
+			b.WriteString(html.EscapeString(item39.Class))
 			b.WriteString("\" id=\"")
-			b.WriteString(html.EscapeString(item37.ID))
+			b.WriteString(html.EscapeString(item39.ID))
 			b.WriteString("\">")
-			b.WriteString(html.EscapeString(item37.Label))
+			b.WriteString(html.EscapeString(item39.Label))
 			b.WriteString("</button>")
 		}
 		b.WriteString("</div>")
@@ -700,15 +708,15 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 			b.WriteString("\n<input id=\"project-path\" class=\"field\" value=\"")
 			b.WriteString(html.EscapeString(v.Directory))
 			b.WriteString("\" style=\"display:block;width:414px;height:32px\">\n<div class=\"row\"><button id=\"browse-up\">↑ Parent folder</button><button id=\"browse-go\">Browse path</button></div>\n")
-			for i38 := range v.Folders {
-				item39 := &v.Folders[i38]
-				_ = item39
+			for i40 := range v.Folders {
+				item41 := &v.Folders[i40]
+				_ = item41
 				b.WriteString("<button id=\"")
-				b.WriteString(html.EscapeString(item39.ID))
+				b.WriteString(html.EscapeString(item41.ID))
 				b.WriteString("\" class=\"")
-				b.WriteString(html.EscapeString(item39.Class))
+				b.WriteString(html.EscapeString(item41.Class))
 				b.WriteString("\">")
-				b.WriteString(html.EscapeString(item39.Label))
+				b.WriteString(html.EscapeString(item41.Label))
 				b.WriteString("</button>")
 			}
 			b.WriteString("\n")

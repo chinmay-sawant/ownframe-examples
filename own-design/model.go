@@ -134,7 +134,47 @@ func (s *studio) FrameStyle() string {
 	return fmt.Sprintf("position:relative;flex:none;width:%dpx;height:%dpx;", s.Width*s.Zoom/fullScale, s.Height*s.Zoom/fullScale)
 }
 func (s *studio) BoardStyle() string {
-	return fmt.Sprintf("width:%dpx;height:%dpx;left:%dpx;top:%dpx;background:%s;", s.Width*s.Zoom/fullScale, s.Height*s.Zoom/fullScale, s.PanX, s.PanY, s.Paper)
+	style := fmt.Sprintf("width:%dpx;height:%dpx;left:%dpx;top:%dpx;background:%s;", s.Width*s.Zoom/fullScale, s.Height*s.Zoom/fullScale, s.PanX, s.PanY, s.Paper)
+	if s.Spills() {
+		style += "overflow:visible;"
+	}
+	return style
+}
+
+// Spills reports whether a visible top-level layer reaches past the artboard.
+// The engine clips such a layer by shrinking its box while keeping the corner
+// radius, which squeezes a circle into a pill. So the editor lets the layer
+// draw whole and covers the overflow with Masks instead.
+func (s *studio) Spills() bool {
+	for _, l := range s.Layers {
+		if l.Depth == 0 && !l.Hidden && (l.X < 0 || l.Y < 0 || l.X+l.W > s.Width || l.Y+l.H > s.Height) {
+			return true
+		}
+	}
+	return false
+}
+
+// Masks are four canvas-coloured slabs around the artboard, in the mat's
+// coordinates, that stand in for the clip while a layer spills.
+func (s *studio) Masks() []string {
+	if !s.Spills() {
+		return nil
+	}
+	const far = 4000
+	bw, bh := s.Width*s.Zoom/fullScale, s.Height*s.Zoom/fullScale
+	ink := "#e6e6ef"
+	if s.Desktop {
+		ink = "#383838"
+	}
+	slab := func(x, y, w, h int) string {
+		return fmt.Sprintf("position:absolute;left:%dpx;top:%dpx;width:%dpx;height:%dpx;background:%s;", s.PanX+x, s.PanY+y, w, h, ink)
+	}
+	return []string{
+		slab(-far, -far, bw+2*far, far),
+		slab(-far, bh, bw+2*far, far),
+		slab(-far, 0, far, bh),
+		slab(bw, 0, far, bh),
+	}
 }
 
 type item struct {
