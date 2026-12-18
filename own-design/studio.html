@@ -1,0 +1,211 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box}
+body{margin:0;font:13px sans-serif;color:#242437;background:#fff}
+header,main,.row,section,footer,nav{display:flex;align-items:center}
+header{height:58px;background:#191927;color:white;padding:0 18px;justify-content:space-between}
+strong{font-size:17px}
+small,h4{font-size:11px;letter-spacing:1px}
+header small{color:#cec9e9}
+header button{background:#37364b;color:white;margin-left:6px}
+header button:hover{background:#514e6c;color:white}
+main{height:calc(100vh - 106px);background:#e8e9f1}
+aside{flex:none;height:100%;width:210px;padding:8px 15px;background:white}
+aside.tools{width:284px}
+h4{color:#69697e;margin:12px 0 7px}
+button{border:0;background:#f1f1f6;color:#29293b;border-radius:6px;height:30px;font-size:12px;padding:7px 10px 0;font:bold 12px sans-serif;cursor:pointer;white-space:nowrap;text-align:center}
+button:hover{background:#dfdbff;color:#26223d}
+button.on,#export,#apply{background:#6046db;color:white}
+.row{justify-content:space-between;margin:5px 0}
+.pair button{width:48%}
+.trio button{width:32%;padding:7px 3px 0}
+.pick{display:block;width:100%;margin-bottom:3px;text-align:left;height:24px;padding-top:4px;overflow:hidden}
+section{position:relative;flex:1;flex-direction:column;justify-content:center;height:100%;overflow:hidden;cursor:move;background:#e6e6ef}
+article{position:absolute;flex:none;overflow:hidden;box-shadow:0 10px 20px #25224421;color:#191b36}
+.layer{cursor:move}
+@keyframes pulse{0%{opacity:1}50%{opacity:0.35}100%{opacity:1}}
+.preview{animation:pulse 1800ms ease-in-out infinite}
+.paused{animation-play-state:paused}
+.locked{cursor:default}
+.active{outline:2px dashed #6046db;outline-offset:3px}
+.handle{position:absolute;width:14px;height:14px;background:#6046db;border:2px solid white;border-radius:3px;cursor:nwse-resize}
+#rotate{border-radius:7px;background:#161631;cursor:crosshair}
+.step button{width:32px;padding:5px 0 0;height:26px}
+.step span{width:66px}
+.step b{width:80px;text-align:center}
+#coral{background:#ff5736}#ink{background:#191b36}#lemon{background:#ffe374}#iris{background:#8972fa}
+.paint button{height:28px;width:23%;cursor:move}
+footer{height:48px;padding:0 14px;justify-content:space-between;border-top:1px solid #dadbe8}
+footer button{margin:0 2px}
+footer b{width:55px;text-align:center}
+.tab{width:94px;overflow:hidden}
+p{line-height:19px;color:#636377;margin:9px 0}
+#status{color:#585772;font-size:12px;max-width:275px}
+
+/* Desktop workspace */
+.bar{height:49px;padding:0 16px;background:#fff;color:#272536;border-bottom:1px solid #dedee6}
+.bar button,.rail button,.inspector button{background:transparent;color:#585767;font-weight:normal;font-size:13px;margin:0;padding:7px 10px 0}
+.bar button:hover,.rail button:hover,.inspector button:hover{background:#eeedf6;color:#393258}
+.bar .brand{font-size:16px;margin-right:18px}
+.logo{background:#6245de;color:white;font-size:16px;font-weight:bold;border-radius:8px;width:27px;height:27px;padding-top:4px;text-align:center;margin-right:8px}
+.bar .filename{font-size:12px;color:#565568;max-width:275px;white-space:nowrap;overflow:hidden}
+.bar #export{margin-left:10px;font-weight:bold;padding:7px 14px 0}
+.bar #preview{color:#5441b9;font-weight:bold}
+.rail{height:45px;background:#fff;border-bottom:1px solid #dedee6;padding:0 16px;justify-content:space-between}
+.bar button.on,.rail button.on,.inspector button.on{background:#ede9ff;color:#5039bc;font-weight:bold}
+.rail .divider{height:18px;width:1px;background:#dddce6;margin:0 9px}
+.rail small{color:#777789;letter-spacing:0}
+.workspace{height:calc(100vh - 142px)}
+.explorer{width:244px;background:#f7f7fa;padding:12px;border-right:1px solid #dcdce6}
+.explorer h4{margin:5px 0;color:#656477}
+.explorer .row{margin:0 0 8px}
+.explorer button{background:transparent;color:#545366;font-weight:normal}
+.explorer button:hover{background:#e8e8f1}
+.explorer .project-row,.explorer .file,.explorer .open-project{display:block;width:100%;text-align:left;height:30px;overflow:hidden;padding:7px 9px 0;font-size:13px}
+.explorer .project-row{font-weight:bold;color:#39374a;margin-top:4px}
+.explorer .current{color:#242235}
+.explorer .file{padding-left:20px;height:28px;margin:1px 0;color:#575568;font-size:12px}
+.explorer .dir{font-weight:bold;color:#494759}
+.explorer .target{background:#e8e8f1}
+.explorer .on{background:#e7e2fc;color:#5137bc;font-weight:bold}
+.explorer .open-project{color:#665190;margin-top:9px;border-top:1px solid #e1e0ea;padding-top:10px;height:36px}
+.explorer .tiny{padding:5px 7px 0;height:26px;color:#56556b}
+.explorer .entry-actions{margin:5px 0 3px;padding-left:7px}
+.entry-actions button{font-size:11px;padding:5px 6px 0;height:24px}
+.explorer .pagination{margin-top:5px;color:#706e82}
+.explorer .pagination button{height:24px;padding-top:4px}
+.inspector{margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #e3e2eb}
+.inspector button{width:50%}
+.workspace .tools h4{margin:8px 0 5px}
+.workspace .tools p{font-size:11px;line-height:15px}
+.workspace .tools .row{margin:4px 0}
+.workspace .tools .pick{padding-left:8px}
+.workspace .tools .step button{height:24px;padding-top:4px}
+.workspace .tools .step{margin:3px 0}
+.workspace .tools .layer-pages{margin-top:0}
+.workspace section{background:#ebebf1}
+.cover{position:absolute;left:0;top:0;width:100vw;height:100vh;z-index:100}
+.dim{background:#17122e55}
+.popup{position:absolute;background:#fff;z-index:101;border:1px solid #dfdeea;box-shadow:0 12px 32px #1c19342b;border-radius:10px}
+.menu{top:44px;width:224px;padding:6px}
+.menu.file{left:151px}.edit{left:199px}.view{left:246px}
+.command,.folder-row{display:block;width:100%;height:33px;background:white;font-weight:normal;font-size:13px;text-align:left;overflow:hidden;padding:8px 12px 0}
+.split{border-top:1px solid #eae9f1}
+.dialog{width:460px;padding:20px;left:calc(50% - 230px);top:132px}
+.dialog p{margin:8px 0;overflow:hidden}
+.dialog .primary{background:#6046db;color:white}
+.dialog .error{color:#a12848}
+.dialog .folder-row{height:29px;padding-top:6px}
+.dialog .actions{margin:15px 0 0}
+@media(max-width:1120px){.bar .filename{max-width:230px}.rail small{display:none}.rail button{font-size:12px;padding:7px 7px 0}.bar button{padding:7px 7px 0}.explorer{width:232px}}
+</style></head><body>
+{{if .Desktop}}
+<header class="bar">
+<nav><div class="logo">O</div><strong class="brand">OwnDesign</strong><button id="file">File</button><button id="edit">Edit</button><button id="view">View</button></nav>
+<div class="filename">{{.RootName}}　/　{{.CurrentFile}}{{if .Dirty}} •{{end}}</div>
+<nav><button id="preview">{{if .Playing}}{{if .Paused}}Resume{{else}}Pause{{end}}{{else}}▷ Preview{{end}}</button>{{if .Playing}}<button id="stop">Stop</button>{{end}}<button id="export">Save HTML</button></nav>
+</header>
+<nav class="rail">
+<nav><button id="files" class="{{if .FilesOpen}}on{{end}}">☰ Explorer</button><div class="divider"></div><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button></nav>
+<nav><small>INSERT</small><button id="add-Box">□ Box</button><button id="add-Circle">○ Circle</button><button id="add-Text">T　Text</button><button id="add-Button">Button</button></nav>
+<nav><small>{{.Title}}　/　{{.Width}} × {{.Height}} px</small></nav>
+</nav>
+{{else}}<header><nav><strong>OwnDesign</strong><button id="drawer">{{if .Drawer}}Insert{{else}}Tree{{end}}</button></nav><small>{{.Title}} / {{.Width}} × {{.Height}} PX</small>
+<nav><button id="preview">{{if .Playing}}{{if .Paused}}Resume{{else}}Pause{{end}}{{else}}Preview{{end}}</button><button id="stop">Stop</button><button class="{{if .Reduced}}on{{end}}" id="reduced">Reduce motion</button></nav>
+<nav><button id="undo">Undo</button><button id="redo">Redo</button><button id="reload">Reload HTML</button><button id="export">Export HTML</button></nav></header>
+{{end}}
+<main class="{{if .Desktop}}workspace{{end}}">
+{{if .FilesOpen}}<aside class="explorer">
+<div class="row"><h4>EXPLORER</h4><button class="tiny" id="refresh-files">Refresh</button></div>
+<div class="row"><input id="search" placeholder="Search designs" value="{{.Query}}" style="display:block;flex:none;min-width:0;width:158px;height:30px;padding:6px;border:1px solid #dfdfe8;border-radius:6px"><button id="search-files" class="tiny">Find</button></div>
+{{if .ManyProjects}}<div class="row pagination"><button id="projects-prev">‹</button>Projects<button id="projects-next">›</button></div>{{end}}
+{{range .Projects}}<button class="{{.Class}}" id="{{.ID}}">{{.Name}}</button>
+{{if .Active}}
+<div class="row entry-actions"><button id="quick-design">+ Design</button><button id="quick-folder">+ Folder</button><button id="folder-root">Root</button></div>
+{{range $.Files}}<button id="{{.ID}}" class="{{.Class}}">{{.Label}}</button>{{end}}
+{{if $.Paginated}}<div class="row pagination"><button id="file-prev">‹</button><span>{{$.Listing}}</span><button id="file-next">›</button></div>{{end}}
+{{if $.Files}}{{else}}<p>{{$.Listing}}</p>{{end}}
+{{end}}{{end}}
+<button class="open-project" id="quick-open">＋ Open project…</button>
+</aside>{{end}}
+{{if .Desktop}}{{else}}<aside>{{if .Drawer}}
+<h4>SHEETS</h4>
+{{range .Tree}}<button id="{{.ID}}" class="{{.Class}}">{{.Label}}</button>{{end}}
+{{if .ManySheets}}<div class="row pair"><button id="sheet-less">Previous</button><button id="sheet-more">Next</button></div>{{end}}
+<div class="row pair"><button id="child">+ Child</button><button id="root">To root</button></div>
+{{else}}<h4>INSERT</h4>
+<div class="row pair"><button id="add-Box">Box</button><button id="add-Circle">Circle</button></div>
+<div class="row pair"><button id="add-Text">Text</button><button id="add-Button">Button</button></div>
+<p>Drag to add, or drop a PNG or JPEG here.</p>
+{{end}}
+<h4>LAYERS</h4>
+{{if .Layers}}<div class="row trio"><button id="wrap">Group</button><button id="indent">Nest</button><button id="outdent">Lift</button></div>{{end}}
+{{range .Choices}}<button id="{{.ID}}" class="{{.Class}}">{{.Label}}</button>{{end}}
+{{if .Paged}}<div class="row pair"><button id="less">Previous</button><button id="more">Next</button></div>{{end}}
+{{if .Layers}}<div class="row trio"><button id="raise">Raise</button><button id="lower">Lower</button><button id="remove">Delete</button></div>
+<div class="row pair"><button id="lock">{{if .Active.Locked}}Unlock{{else}}Lock{{end}}</button><button id="hide">{{if .Active.Hidden}}Show{{else}}Hide{{end}}</button></div>{{end}}
+{{if .Drawer}}<p>Nest into the layer above. Lift to move out.</p>{{else}}<h4>ARTBOARD</h4>
+<div class="row"><input style="display:block;flex:none;min-width:0;max-width:88px;width:88px;height:28px;border:1px solid #d9dae6;padding:5px;border-radius:5px" size="14" id="dimensions" value="{{.Dimensions}}"><input style="display:block;flex:none;min-width:0;max-width:74px;width:74px;height:28px;border:1px solid #d9dae6;padding:5px;border-radius:5px" size="11" id="paper" value="{{.Paper}}"></div>
+<div class="row pair"><button id="board-apply">Apply</button><button id="duplicate">Duplicate</button></div>{{end}}
+</aside>{{end}}
+<section id="canvas"><div id="mat" style="{{.FrameStyle}}"><article id="board" style="{{.BoardStyle}}">
+{{range .Objects}}{{if .Close}}</div>{{else}}{{if .Image}}<img id="art-{{.Name}}" class="{{.Class}}" src="{{.Asset}}" alt="{{.Text}}" style="{{.Style}}">{{else}}<div id="art-{{.Name}}" class="{{.Class}}" style="{{.Style}}">{{.Text}}{{if .Group}}{{else}}</div>{{end}}{{end}}{{end}}{{end}}
+{{if .Handles}}<div class="handle" id="resize" style="{{.ResizeStyle}}"></div><div class="handle" id="rotate" style="{{.RotateStyle}}"></div>{{end}}
+</article></div></section>
+<aside class="tools">
+{{if .Desktop}}<nav class="inspector"><button id="tab-design" class="{{if .Drawer}}{{else}}on{{end}}">Design</button><button id="tab-layers" class="{{if .Drawer}}on{{end}}">Layers</button></nav>{{end}}
+{{if .LayerPanel}}<h4>SHEETS</h4>
+{{range .Tree}}<button id="{{.ID}}" class="{{.Class}}">{{.Label}}</button>{{end}}
+{{if .ManySheets}}<div class="row pair"><button id="sheet-less">Previous</button><button id="sheet-more">Next</button></div>{{end}}
+<div class="row pair"><button id="child">+ Child</button><button id="root">To root</button></div>
+<h4>LAYERS</h4>
+{{if .Layers}}<div class="row trio"><button id="wrap">Group</button><button id="indent">Nest</button><button id="outdent">Lift</button></div>{{end}}
+{{range .Choices}}<button id="{{.ID}}" class="{{.Class}}">{{.Label}}</button>{{end}}
+{{if .Paged}}<div class="row pair"><button id="less">Previous</button><button id="more">Next</button></div>{{end}}
+{{if .Layers}}<div class="row trio"><button id="raise">Raise</button><button id="lower">Lower</button><button id="remove">Delete</button></div>
+<div class="row pair"><button id="lock">{{if .Active.Locked}}Unlock{{else}}Lock{{end}}</button><button id="hide">{{if .Active.Hidden}}Show{{else}}Hide{{end}}</button></div>{{end}}
+<h4>ARTBOARD</h4>
+<div class="row"><input style="display:block;flex:none;min-width:0;max-width:88px;width:88px;height:28px;border:1px solid #d9dae6;padding:5px;border-radius:5px" size="14" id="dimensions" value="{{.Dimensions}}"><input style="display:block;flex:none;min-width:0;max-width:74px;width:74px;height:28px;border:1px solid #d9dae6;padding:5px;border-radius:5px" size="11" id="paper" value="{{.Paper}}"></div>
+<div class="row pair"><button id="board-apply">Apply</button><button id="duplicate">Duplicate</button></div>
+{{else}}
+
+{{if .Layers}}
+{{with .Active}}
+<div class="row"><strong>{{.Name}}</strong>{{if .Starter}}<button id="reset">Reset layer</button>{{else}}<button id="copy-layer">Copy layer</button>{{end}}</div>
+<h4>TRANSFORM</h4>
+<div class="row step"><span>X</span><button id="left">−</button><b>{{.X}} px</b><button id="right">+</button></div>
+<div class="row step"><span>Y</span><button id="up">−</button><b>{{.Y}} px</b><button id="down">+</button></div>
+<div class="row step"><span>Angle</span><button id="ccw">−</button><b>{{.Angle}}°</b><button id="cw">+</button></div>
+<div class="row step"><span>Opacity</span><button id="fade">−</button><b>{{.Opacity}}%</b><button id="bright">+</button></div>
+{{end}}
+<div class="row trio"><button id="align">Center</button><button class="{{if .Snap}}on{{end}}" id="snap">Snap 10</button><button class="{{if .Aspect}}on{{end}}" id="aspect">Ratio</button></div>
+<h4>FILL · DRAG OR CLICK</h4>
+<div class="row paint"><button id="coral" aria-label="Coral"></button><button id="ink" aria-label="Ink"></button><button id="lemon" aria-label="Lemon"></button><button id="iris" aria-label="Iris"></button></div>
+<h4>{{if .Active.Image}}ALT TEXT{{else}}TEXT{{end}}</h4><input style="display:block;width:250px;height:30px;padding:6px;border:1px solid #d9dae6;border-radius:5px" size="36" id="content" value="{{.Active.Text}}">
+<div class="row"><small>{{if .Source}}HTML PREVIEW{{else}}INLINE CSS{{end}}</small><button id="source">{{if .Source}}Edit CSS{{else}}View HTML{{end}}</button></div>
+{{if .Source}}<textarea id="markup" readonly style="display:block;width:250px;height:148px;white-space:pre-wrap;overflow:hidden;background:#f4f5fa;border:1px solid #d9dae6;border-radius:5px;font:12px monospace;padding:7px">{{.Markup}}</textarea>{{else}}<textarea style="display:block;width:250px;height:148px;overflow:hidden;white-space:pre-wrap;background:#f4f5fa;border:1px solid #d9dae6;border-radius:5px;font:12px monospace;padding:7px" rows="8" cols="30" id="css">{{.Editor}}</textarea>{{end}}
+<div class="row"><button id="apply">Apply changes</button><small>{{.Active.W}} × {{.Active.H}}</small></div>
+<p>{{if .Active.Mock}}Mock button · action not implemented{{else}}Square resizes · dot rotates{{end}}<br>Drag empty space to pan.</p>
+{{else}}<h4>BLANK SHEET</h4><p>Drag a shape or a text block from Insert onto your new canvas.</p>{{end}}
+{{end}}</aside></main>
+<footer><nav><button id="prev">‹</button>{{range .Tabs}}<button id="{{.ID}}" class="{{.Class}}">{{.Label}}</button>{{end}}<button id="next">›</button><button id="new">+ Sheet</button></nav>
+<span id="status">{{.Status}}</span><nav><button id="minus">−</button><b>{{.Zoom}}%</b><button id="plus">+</button><button id="center">Reset view</button></nav></footer>
+{{if .Ghost}}<div style="position:absolute;pointer-events:none;color:white;padding:6px 12px;border-radius:5px;{{.GhostStyle}}">{{.Ghost}}</div>{{end}}
+{{if .Menu}}<div class="cover" id="dismiss"></div><div class="popup menu {{.Menu}}">{{range .MenuRows}}<button class="{{.Class}}" id="{{.ID}}">{{.Label}}</button>{{end}}</div>{{end}}
+{{if .Dialog}}<div class="cover dim" id="dismiss"></div>
+<div class="popup dialog">
+<strong>{{.DialogTitle}}</strong>
+{{if .Browsing}}
+{{if .Creating}}<p>Project name</p><input id="new-name" placeholder="My project" style="display:block;width:414px;height:34px;border:1px solid #c8c6da;border-radius:6px;padding:7px"><p>Choose the parent folder.</p>{{else}}<p>Choose a folder or enter its path.</p>{{end}}
+<input id="project-path" value="{{.Directory}}" style="display:block;width:414px;height:34px;border:1px solid #c8c6da;border-radius:6px;padding:7px">
+<div class="row"><button id="browse-up">↑ Parent folder</button><button id="browse-go">Browse path</button></div>
+{{range .Folders}}<button id="{{.ID}}" class="{{.Class}}">{{.Label}}</button>{{end}}
+{{if .ManyFolders}}<div class="row"><button id="browse-prev">Previous</button><button id="browse-next">Next</button></div>{{end}}
+{{else}}
+<p>{{.RootName}} / {{.Folder}}</p>
+<input id="new-name" placeholder="Name" style="display:block;width:414px;height:34px;border:1px solid #c8c6da;border-radius:6px;padding:7px">
+{{end}}
+{{if .DialogError}}<p class="error">{{.DialogError}}</p>{{end}}
+<div class="row actions"><button id="cancel">Cancel</button><button id="{{.Dialog}}" class="primary">{{.DialogTitle}}</button></div>
+</div>{{end}}
+</body></html>

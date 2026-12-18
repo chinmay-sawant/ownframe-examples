@@ -142,6 +142,7 @@ make air reload ARGS="-web"
 | [spring-toggle](spring-toggle) | Three switches whose knob and track color are driven by `ownframe.Springs`, each with its own physics (no overshoot, bouncy, slow and bouncy); a click while a knob moves keeps its velocity. | 8154 |
 | [theme-studio](theme-studio) | Theme editor with a live preview: Apply sets the page theme and writes the watched theme file, a token strip shows colour swatches, four presets. | 8138 |
 | [ops-console](ops-console) | Five-screen yard ops teaching sample: login, list, detail, settings, report. | 8141 |
+| [own-design](own-design) | Poster editor with selectable HTML layers and a live CSS inspector. | 8196 |
 | [builder/ui-builder](builder/ui-builder) | Interactive component gallery for `components/chadcn` built on `ui`. | 8131 |
 | [builder/loglens](builder/loglens) | Observability dashboard exercising the component set: overview, logs, traces, and incident room. | 8132 |
 | [builder/excel](builder/excel) | Spreadsheet in the style of Excel: virtualized grid, formula engine with dependency recalculation, ribbon formatting, conditional formats, sort and filter, charts, undo/redo, and CSV, JSON and XLSX files. | 8149 |
