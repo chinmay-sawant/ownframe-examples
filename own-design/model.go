@@ -98,6 +98,7 @@ type sheet struct {
 	Title, Paper                        string
 	Layers                              []layer
 	Width, Height, Selected, PanX, PanY int
+	Grid                                bool // Ruled-paper lines, editor only. New sheets start with it on.
 }
 type snapshot struct {
 	Sheets []sheet

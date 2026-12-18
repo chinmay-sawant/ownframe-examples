@@ -190,6 +190,7 @@ func (s *studio) click(ctx context.Context, b ownframe.Box) error {
 			next.Layers = nil
 			next.Selected = 0
 			next.Paper = "#ffffff"
+			next.Grid = true
 		}
 		s.Sheets = append(s.Sheets, next)
 		s.switchTo(len(s.Sheets) - 1)
@@ -209,6 +210,9 @@ func (s *studio) click(ctx context.Context, b ownframe.Box) error {
 		s.Zoom = min(maxZoom, s.Zoom+zoomStep)
 	case id == "minus":
 		s.Zoom = max(minZoom, s.Zoom-zoomStep)
+	case id == "grid":
+		s.record()
+		s.Grid = !s.Grid
 	case id == "snap":
 		s.Snap = !s.Snap
 	case id == "aspect":

@@ -135,3 +135,25 @@ func (s *studio) GuideLines() []string {
 	}
 	return out
 }
+
+const (
+	gridStep = 20 // design pixels between ruled lines
+	gridInk  = "#e1e3ee"
+)
+
+// GridLines is the CSS of the ruled-paper lines, drawn under the layers.
+// They exist only in the editor; export never sees them.
+func (s *studio) GridLines() []string {
+	if !s.Grid || s.Zoom*gridStep/fullScale < 4 {
+		return nil
+	}
+	px := func(v int) float64 { return float64(v*s.Zoom) / fullScale }
+	var out []string
+	for x := gridStep; x < s.Width; x += gridStep {
+		out = append(out, fmt.Sprintf("position:absolute;left:%gpx;top:0px;width:1px;height:%gpx;background:%s;", px(x), px(s.Height), gridInk))
+	}
+	for y := gridStep; y < s.Height; y += gridStep {
+		out = append(out, fmt.Sprintf("position:absolute;left:0px;top:%gpx;width:%gpx;height:1px;background:%s;", px(y), px(s.Width), gridInk))
+	}
+	return out
+}
