@@ -42,7 +42,7 @@ func newStudioOpts(devtools bool) (*studio, error) {
 	s.clock = time.Now() // the starter plays from the moment it opens
 	s.markSaved()
 	s.refresh()
-	p.Handle(ownframe.Handlers{Click: s.click, Press: s.press, DragStart: s.start, DragMove: s.move, DragEnd: s.end, KeyDown: s.key, Change: s.change, Drop: s.drop, Undo: s.shortcutUndo, Redo: s.shortcutRedo, Copy: s.shortcutCopy, Cut: s.shortcutCut, Paste: s.shortcutPaste, Wheel: s.wheel, ContextMenuFor: s.contextRows, MenuAction: s.menuAction})
+	p.Handle(ownframe.Handlers{Click: s.click, Press: s.press, DragStart: s.start, DragMove: s.move, DragEnd: s.end, KeyDown: s.key, KeyUp: s.keyUp, Change: s.change, Drop: s.drop, Undo: s.shortcutUndo, Redo: s.shortcutRedo, Copy: s.shortcutCopy, Cut: s.shortcutCut, Paste: s.shortcutPaste, Wheel: s.wheel, ContextMenuFor: s.contextRows, MenuAction: s.menuAction})
 	p.SetTick(s.tick)
 	return s, nil
 }

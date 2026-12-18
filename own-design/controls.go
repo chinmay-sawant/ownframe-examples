@@ -333,6 +333,9 @@ func (s *studio) edit(id string) bool {
 	return true
 }
 func (s *studio) key(_ context.Context, key string) error {
+	if strings.HasPrefix(key, "alt") { // Alt held: drag without snapping
+		s.altDown = true
+	}
 	if s.Overlay() {
 		if key == "escape" || key == "esc" {
 			s.dismiss()
@@ -514,6 +517,9 @@ func (s *studio) move(ctx context.Context, dx, dy float64) error {
 		default:
 			l.X += x
 			l.Y += y
+			if strings.HasPrefix(g.id, "art-") {
+				s.snap(&l)
+			}
 		}
 		s.Layers[s.Selected] = l
 	}
@@ -525,6 +531,7 @@ func (s *studio) move(ctx context.Context, dx, dy float64) error {
 func (s *studio) end(ctx context.Context) error {
 	g := s.drag
 	s.drag = gesture{}
+	s.guides = nil
 	if !g.moved {
 		return nil
 	}

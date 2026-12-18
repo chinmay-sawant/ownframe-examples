@@ -545,6 +545,7 @@ func TestTreeAndReload(t *testing.T) {
 func TestDragPaintsBeforeRelease(t *testing.T) {
 	for _, reduced := range []bool{false, true} {
 		s := setup(t)
+		s.altDown = true // measure the pointer's own path, without snapping
 		if reduced {
 			click(t, s, "reduced")
 		}

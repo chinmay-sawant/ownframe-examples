@@ -164,8 +164,12 @@ func (s *studio) insertComponent(kind string, l layer) bool {
 		l.W, l.H, l.Radius, l.Size, l.Color, l.Ink, l.Weight = 220, 36, 6, 14, "#ffffff", "#8a8da8", "normal"
 		l.Text, l.Extra = "  Placeholder", "border:1px solid #c9cbe0;padding-top:10px;"
 	case "Checkbox":
-		l.W, l.H, l.Radius, l.Size, l.Color, l.Ink = 22, 22, 5, 15, "#ffffff", "#6046db"
-		l.Text, l.Extra = "✓", centered+"border:2px solid #6046db;"
+		l.W, l.H, l.Radius, l.Color, l.Group, l.Extra = 40, 40, 10, "#ffffff", true, backing
+		s.Layers = append(s.Layers, l)
+		b := s.part("Box", 9, 9, 22, 22, "#ffffff")
+		b.Radius, b.Size, b.Ink, b.Text, b.Extra = 5, 15, "#6046db", "✓", centered+"border:2px solid #6046db;"
+		s.selectLayer(len(s.Layers) - 2)
+		return true
 	case "Navbar":
 		l.W, l.H, l.Radius, l.Size, l.Color, l.Ink, l.Weight = 360, 48, 0, 13, "#191b36", "#ffffff", "normal"
 		l.Text, l.Extra = "  OwnDesign        Home      About      Contact", "padding-top:17px;"
@@ -202,7 +206,12 @@ func (s *studio) insertComponent(kind string, l layer) bool {
 		l.W, l.H, l.Radius, l.Size, l.Color, l.Ink, l.Weight = 240, 36, 18, 13, "#f0f0f6", "#8a8da8", "normal"
 		l.Text, l.Extra = "   ⌕  Search…", "padding-top:11px;"
 	case "Rating":
-		l.W, l.H, l.Size, l.Color, l.Ink, l.Weight, l.Spacing, l.Text = 140, 26, 22, "transparent", "#f5a623", "normal", 2, "★★★★☆"
+		l.W, l.H, l.Radius, l.Color, l.Group, l.Extra = 160, 38, 10, "#ffffff", true, backing
+		s.Layers = append(s.Layers, l)
+		r := s.part("Stars", 10, 5, 140, 26, "transparent")
+		r.Size, r.Ink, r.Weight, r.Spacing, r.Text = 22, "#f5a623", "normal", 2, "★★★★☆"
+		s.selectLayer(len(s.Layers) - 2)
+		return true
 	case "Hero":
 		l.W, l.H, l.Radius, l.Size, l.Color, l.Ink = 360, 150, 12, 26, "#191b36", "#ffffff"
 		l.Text, l.Extra = "  Make something\n  worth sharing", "padding-top:40px;"
@@ -219,19 +228,21 @@ func (s *studio) insertComponent(kind string, l layer) bool {
 		l.W, l.H, l.Size, l.Color, l.Ink, l.Weight = 260, 20, 13, "transparent", "#6a6d8a", "normal"
 		l.Text = "Home  ›  Projects  ›  Poster"
 	case "Radio":
-		l.W, l.H, l.Radius, l.Color, l.Group = 22, 22, 11, "#ffffff", true
-		l.Extra = "border:2px solid #6046db;"
+		l.W, l.H, l.Radius, l.Color, l.Group, l.Extra = 40, 40, 10, "#ffffff", true, backing
 		s.Layers = append(s.Layers, l)
-		s.part("Dot", 4, 4, 10, 10, "#6046db").Radius = 5
-		s.selectLayer(len(s.Layers) - 2)
+		ring := s.part("Ring", 9, 9, 22, 22, "#ffffff")
+		ring.Radius, ring.Extra = 11, "border:2px solid #6046db;"
+		s.part("Dot", 13, 13, 14, 14, "#6046db").Radius = 7
+		s.selectLayer(len(s.Layers) - 3)
 		return true
 	case "Slider":
-		l.W, l.H, l.Radius, l.Color, l.Group = 220, 6, 3, "#e4e4ee", true
+		l.W, l.H, l.Radius, l.Color, l.Group, l.Extra = 244, 34, 10, "#ffffff", true, backing
 		s.Layers = append(s.Layers, l)
-		s.part("Fill", 0, 0, 110, 6, "#6046db").Radius = 3
-		k := s.part("Knob", 101, -6, 18, 18, "#ffffff")
+		s.part("Track", 12, 14, 220, 6, "#e4e4ee").Radius = 3
+		s.part("Fill", 12, 14, 110, 6, "#6046db").Radius = 3
+		k := s.part("Knob", 103, 8, 18, 18, "#ffffff")
 		k.Radius, k.Extra = 9, "border:2px solid #6046db;"
-		s.selectLayer(len(s.Layers) - 3)
+		s.selectLayer(len(s.Layers) - 4)
 		return true
 	case "Tabs":
 		l.W, l.H, l.Radius, l.Color, l.Group = 270, 36, 6, "#ececf4", true
@@ -257,16 +268,18 @@ func (s *studio) insertComponent(kind string, l layer) bool {
 		s.selectLayer(len(s.Layers) - 3)
 		return true
 	case "Toggle":
-		l.W, l.H, l.Radius, l.Color, l.Group = 48, 26, 13, "#6046db", true
+		l.W, l.H, l.Radius, l.Color, l.Group, l.Extra = 72, 42, 10, "#ffffff", true, backing
 		s.Layers = append(s.Layers, l)
-		s.part("Knob", 25, 3, 20, 20, "#ffffff").Radius = 10
-		s.selectLayer(len(s.Layers) - 2)
+		s.part("Track", 12, 8, 48, 26, "#6046db").Radius = 13
+		s.part("Knob", 37, 11, 20, 20, "#ffffff").Radius = 10
+		s.selectLayer(len(s.Layers) - 3)
 		return true
 	case "Progress":
-		l.W, l.H, l.Radius, l.Color, l.Group = 200, 10, 5, "#e4e4ee", true
+		l.W, l.H, l.Radius, l.Color, l.Group, l.Extra = 224, 34, 10, "#ffffff", true, backing
 		s.Layers = append(s.Layers, l)
-		s.part("Fill", 0, 0, 120, 10, "#6046db").Radius = 5
-		s.selectLayer(len(s.Layers) - 2)
+		s.part("Track", 12, 12, 200, 10, "#e4e4ee").Radius = 5
+		s.part("Fill", 12, 12, 120, 10, "#6046db").Radius = 5
+		s.selectLayer(len(s.Layers) - 3)
 		return true
 	case "Card":
 		l.W, l.H, l.Radius, l.Color, l.Group = 240, 160, 12, "#ffffff", true
@@ -287,6 +300,10 @@ func (s *studio) insertComponent(kind string, l layer) bool {
 	s.selectLayer(len(s.Layers) - 1)
 	return true
 }
+
+// backing is the solid white tile behind a form control, so it reads the same on
+// any canvas colour instead of showing the canvas through its gaps.
+const backing = "border:1px solid #e2e3ee;"
 
 const recentMax = 4
 

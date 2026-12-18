@@ -54,7 +54,7 @@ func TestLibrarySearchAndInsert(t *testing.T) {
 	}
 	before := len(s.Layers)
 	dragTo(t, s, "lib-Toggle", box(t, s, "board").X+120, box(t, s, "board").Y+120)
-	if len(s.Layers) != before+2 || !s.Active().Group || s.Layers[len(s.Layers)-1].Depth != 1 {
+	if len(s.Layers) != before+3 || !s.Active().Group || s.Layers[len(s.Layers)-1].Depth != 1 {
 		t.Fatalf("toggle did not insert a group: %d layers", len(s.Layers))
 	}
 	click(t, s, "files")
@@ -424,4 +424,26 @@ func TestSpinActuallyRotates(t *testing.T) {
 		}
 	}
 	t.Fatal("no moon fill operation")
+}
+
+// Form controls are drawn on a solid white tile so a coloured canvas does not
+// show through the gaps around a checkbox, toggle, bar or slider.
+func TestFormControlsHaveSolidBacking(t *testing.T) {
+	for _, kind := range []string{"Checkbox", "Radio", "Toggle", "Progress", "Slider", "Rating"} {
+		s := openDesktop(t)
+		s.Layers = nil
+		s.insert(kind, 20, 20)
+		if len(s.Layers) == 0 {
+			t.Fatal(kind, "did not insert")
+		}
+		back := s.Layers[0]
+		if !back.Group || back.Color != "#ffffff" || back.Radius == 0 || len(s.Layers) < 2 {
+			t.Fatalf("%s backing %+v", kind, back)
+		}
+		for _, part := range s.Layers[1:] {
+			if part.X < 0 || part.Y < 0 || part.X+part.W > back.W || part.Y+part.H > back.H {
+				t.Fatalf("%s part %s (%d,%d %dx%d) sticks out of its %dx%d tile", kind, part.Name, part.X, part.Y, part.W, part.H, back.W, back.H)
+			}
+		}
+	}
 }

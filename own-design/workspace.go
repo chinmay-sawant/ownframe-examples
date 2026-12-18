@@ -35,6 +35,8 @@ type workspace struct {
 	clipText                               string
 	Seeked, At                             int
 	TLOpen                                 bool
+	altDown                                bool
+	guides                                 []guide
 	TLBase                                 int
 	TLOffset                               int
 	clock, tlNext                          time.Time

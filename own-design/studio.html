@@ -263,6 +263,7 @@ p{line-height:19px;color:#636377;margin:9px 0}
 </aside>{{end}}
 <section id="canvas"><div id="mat" style="{{.FrameStyle}}"><article id="board" style="{{.BoardStyle}}">
 {{range .Objects}}{{if .Close}}</div>{{else}}{{if .Image}}<img id="art-{{.Name}}" class="{{.Class}}" src="{{.Asset}}" alt="{{.Text}}" style="{{.Style}}">{{else}}<div id="art-{{.Name}}" class="{{.Class}}" style="{{.Style}}">{{.Text}}{{if .Group}}{{else}}</div>{{end}}{{end}}{{end}}{{end}}
+{{range .GuideLines}}<div style="{{.}}"></div>{{end}}
 {{if .Handles}}<div class="handle" id="resize" style="{{.ResizeStyle}}"></div><div class="handle" id="rotate" style="{{.RotateStyle}}"></div>{{end}}
 </article></div></section>
 <aside class="tools">
