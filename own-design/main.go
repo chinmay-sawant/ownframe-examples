@@ -35,7 +35,7 @@ func newStudio() (*studio, error) {
 	s := &studio{projectSession: &projectSession{sheet: first, Sheets: []sheet{first}, Zoom: fullScale, Path: "own-design.html"}, page: p}
 	s.markSaved()
 	s.refresh()
-	p.Handle(ownframe.Handlers{Click: s.click, Press: s.press, DragStart: s.start, DragMove: s.move, DragEnd: s.end, KeyDown: s.key, Change: s.change, Drop: s.drop})
+	p.Handle(ownframe.Handlers{Click: s.click, Press: s.press, DragStart: s.start, DragMove: s.move, DragEnd: s.end, KeyDown: s.key, Change: s.change, Drop: s.drop, Wheel: s.wheel, ContextMenuFor: s.contextRows, MenuAction: s.menuAction})
 	p.SetTick(s.tick)
 	return s, nil
 }
@@ -81,6 +81,8 @@ type studioView struct {
 	Objects                                       []item
 	Choices, Tabs, Tree, Files, MenuRows, Folders []choice
 	Projects                                      []projectRow
+	Components, Recents                           []libRow
+	Anims                                         []motionRow
 }
 
 func renderView(w io.Writer, data any) error {
@@ -92,6 +94,13 @@ func renderView(w io.Writer, data any) error {
 	if s.FilesOpen {
 		v.Files = s.fileRows()
 		v.Projects = s.projectRows()
+	}
+	if s.Library {
+		v.Components = s.LibraryRows()
+		v.Recents = s.RecentRows()
+	}
+	if s.MotionPanel() && len(s.Layers) > 0 {
+		v.Anims = s.Presets()
 	}
 	if s.Menu != "" {
 		v.MenuRows = s.menuRows()

@@ -15,7 +15,9 @@ type layer struct {
 	Group                                                               bool
 	Name, Text, Color, Ink, Family, Weight, Origin, Extra, Image, Asset string
 	X, Y, W, H, Angle, Opacity, Radius, Size, Spacing                   int
-	Mock, Locked, Hidden                                                bool
+	Mock, Locked, Hidden, Once                                          bool
+	Anim                                                                string
+	Speed                                                               int
 }
 
 const (
@@ -122,7 +124,7 @@ func (s *studio) Objects() []item {
 		c := "layer"
 		if i == s.Selected {
 			c += " active"
-			if s.Playing && !s.Reduced {
+			if s.Playing && !s.Reduced && !s.anyAnimated() {
 				c += " preview"
 				if s.Paused {
 					c += " paused"
@@ -132,7 +134,14 @@ func (s *studio) Objects() []item {
 		if l.Locked {
 			c += " locked"
 		}
-		out = append(out, item{layer: l, Style: l.style(s.Zoom), Class: c})
+		style := l.style(s.Zoom)
+		if s.Playing && !s.Reduced && l.animationCSS() != "" {
+			style += l.animationCSS()
+			if s.Paused {
+				style += "animation-play-state:paused;"
+			}
+		}
+		out = append(out, item{layer: l, Style: style, Class: c})
 		depth := l.Depth
 		if l.Group {
 			depth++
@@ -253,6 +262,7 @@ func (s *studio) nextName(kind string) string {
 	return fmt.Sprintf("%s%d", kind, n)
 }
 func (s *studio) insert(kind string, x, y int) {
+	s.remember(kind)
 	l := shape(s.nextName(kind), x, y, defaultWidth, defaultHeight, "#8972fa")
 	switch kind {
 	case "Circle":
@@ -276,6 +286,9 @@ func (s *studio) insert(kind string, x, y int) {
 		l.Radius = 8
 		l.Size = 15
 		l.Extra = "text-align:center;padding-top:10px;"
+	}
+	if s.insertComponent(kind, l) {
+		return
 	}
 	s.Layers = append(s.Layers, l)
 	s.selectLayer(len(s.Layers) - 1)
@@ -328,4 +341,10 @@ func (s *studio) GhostStyle() string {
 		fill = "#6046db"
 	}
 	return fmt.Sprintf("left:%gpx;top:%gpx;background:%s;", g.x+g.dx, g.y+g.dy, fill)
+}
+
+// anyAnimated reports whether a layer has its own animation. Without one,
+// Preview falls back to pulsing the selection so the control still responds.
+func (s *studio) anyAnimated() bool {
+	return slices.ContainsFunc(s.Layers, func(l layer) bool { return l.animationCSS() != "" })
 }

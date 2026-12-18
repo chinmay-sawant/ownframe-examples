@@ -110,9 +110,9 @@ func (s *studio) fileRows() []choice {
 		depth := strings.Count(filepath.ToSlash(e.rel), "/")
 		class := "pick file"
 		if e.dir {
-			marker := "›  "
+			marker := "▸  "
 			if s.expanded[e.rel] {
-				marker = "⌄  "
+				marker = "▾  "
 			}
 			label = marker + label
 			class += " dir"
@@ -123,7 +123,7 @@ func (s *studio) fileRows() []choice {
 			if filepath.Join(s.Root, e.rel) == s.Path {
 				class += " on"
 			}
-			label = "◇  " + label
+			label = "▪  " + label
 		}
 		if s.Query != "" {
 			label = filepath.ToSlash(e.rel)
@@ -372,6 +372,7 @@ func (s *studio) projectClick(id string) error {
 	switch id {
 	case "files":
 		s.FilesOpen = !s.FilesOpen
+		s.Library = s.Library && !s.FilesOpen
 	case "open-folder", "create-project":
 		path := strings.TrimSpace(s.page.Form().FormValue("project-path"))
 		if path == "" {

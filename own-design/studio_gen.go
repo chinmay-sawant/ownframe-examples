@@ -15,9 +15,13 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 	if v == nil {
 		return
 	}
-	b.Grow(15282)
+	b.Grow(23235)
 	var numBuf [32]byte
-	b.WriteString("<!doctype html>\n<html><head><meta charset=\"utf-8\"><style>\n*{box-sizing:border-box}\nbody{margin:0;font:13px sans-serif;color:#242437;background:#fff}\nheader,main,.row,section,footer,nav{display:flex;align-items:center}\nheader{height:58px;background:#191927;color:white;padding:0 18px;justify-content:space-between}\nstrong{font-size:17px}\nsmall,h4{font-size:11px;letter-spacing:1px}\nheader small{color:#cec9e9}\nheader button{background:#37364b;color:white;margin-left:6px}\nheader button:hover{background:#514e6c;color:white}\nmain{height:calc(100vh - 106px);background:#e8e9f1}\naside{flex:none;height:100%;width:210px;padding:8px 15px;background:white}\naside.tools{width:284px}\nh4{color:#69697e;margin:12px 0 7px}\nbutton{border:0;background:#f1f1f6;color:#29293b;border-radius:6px;height:30px;font-size:12px;padding:7px 10px 0;font:bold 12px sans-serif;cursor:pointer;white-space:nowrap;text-align:center}\nbutton:hover{background:#dfdbff;color:#26223d}\nbutton.on,#export,#apply{background:#6046db;color:white}\n.row{justify-content:space-between;margin:5px 0}\n.pair button{width:48%}\n.trio button{width:32%;padding:7px 3px 0}\n.pick{display:block;width:100%;margin-bottom:3px;text-align:left;height:24px;padding-top:4px;overflow:hidden}\nsection{position:relative;flex:1;flex-direction:column;justify-content:center;height:100%;overflow:hidden;cursor:move;background:#e6e6ef}\narticle{position:absolute;flex:none;overflow:hidden;box-shadow:0 10px 20px #25224421;color:#191b36}\n.layer{cursor:move}\n@keyframes pulse{0%{opacity:1}50%{opacity:0.35}100%{opacity:1}}\n.preview{animation:pulse 1800ms ease-in-out infinite}\n.paused{animation-play-state:paused}\n.locked{cursor:default}\n.active{outline:2px dashed #6046db;outline-offset:3px}\n.handle{position:absolute;width:14px;height:14px;background:#6046db;border:2px solid white;border-radius:3px;cursor:nwse-resize}\n#rotate{border-radius:7px;background:#161631;cursor:crosshair}\n.step button{width:32px;padding:5px 0 0;height:26px}\n.step span{width:66px}\n.step b{width:80px;text-align:center}\n#coral{background:#ff5736}#ink{background:#191b36}#lemon{background:#ffe374}#iris{background:#8972fa}\n.paint button{height:28px;width:23%;cursor:move}\nfooter{height:48px;padding:0 14px;justify-content:space-between;border-top:1px solid #dadbe8}\nfooter button{margin:0 2px}\nfooter b{width:55px;text-align:center}\n.tab{width:94px;overflow:hidden}\np{line-height:19px;color:#636377;margin:9px 0}\n#status{color:#585772;font-size:12px;max-width:275px}\n\n/* Desktop workspace */\n.bar{height:49px;padding:0 16px;background:#fff;color:#272536;border-bottom:1px solid #dedee6}\n.bar button,.rail button,.inspector button{background:transparent;color:#585767;font-weight:normal;font-size:13px;margin:0;padding:7px 10px 0}\n.bar button:hover,.rail button:hover,.inspector button:hover{background:#eeedf6;color:#393258}\n.bar .brand{font-size:16px;margin-right:18px}\n.logo{background:#6245de;color:white;font-size:16px;font-weight:bold;border-radius:8px;width:27px;height:27px;padding-top:4px;text-align:center;margin-right:8px}\n.bar .filename{font-size:12px;color:#565568;max-width:275px;white-space:nowrap;overflow:hidden}\n.bar #export{margin-left:10px;font-weight:bold;padding:7px 14px 0}\n.bar #preview{color:#5441b9;font-weight:bold}\n.rail{height:45px;background:#fff;border-bottom:1px solid #dedee6;padding:0 16px;justify-content:space-between}\n.bar button.on,.rail button.on,.inspector button.on{background:#ede9ff;color:#5039bc;font-weight:bold}\n.rail .divider{height:18px;width:1px;background:#dddce6;margin:0 9px}\n.rail small{color:#777789;letter-spacing:0}\n.workspace{height:calc(100vh - 142px)}\n.explorer{width:244px;background:#f7f7fa;padding:12px;border-right:1px solid #dcdce6}\n.explorer h4{margin:5px 0;color:#656477}\n.explorer .row{margin:0 0 8px}\n.explorer button{background:transparent;color:#545366;font-weight:normal}\n.explorer button:hover{background:#e8e8f1}\n.explorer .project-row,.explorer .file,.explorer .open-project{display:block;width:100%;text-align:left;height:30px;overflow:hidden;padding:7px 9px 0;font-size:13px}\n.explorer .project-row{font-weight:bold;color:#39374a;margin-top:4px}\n.explorer .current{color:#242235}\n.explorer .file{padding-left:20px;height:28px;margin:1px 0;color:#575568;font-size:12px}\n.explorer .dir{font-weight:bold;color:#494759}\n.explorer .target{background:#e8e8f1}\n.explorer .on{background:#e7e2fc;color:#5137bc;font-weight:bold}\n.explorer .open-project{color:#665190;margin-top:9px;border-top:1px solid #e1e0ea;padding-top:10px;height:36px}\n.explorer .tiny{padding:5px 7px 0;height:26px;color:#56556b}\n.explorer .entry-actions{margin:5px 0 3px;padding-left:7px}\n.entry-actions button{font-size:11px;padding:5px 6px 0;height:24px}\n.explorer .pagination{margin-top:5px;color:#706e82}\n.explorer .pagination button{height:24px;padding-top:4px}\n.inspector{margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #e3e2eb}\n.inspector button{width:50%}\n.workspace .tools h4{margin:8px 0 5px}\n.workspace .tools p{font-size:11px;line-height:15px}\n.workspace .tools .row{margin:4px 0}\n.workspace .tools .pick{padding-left:8px}\n.workspace .tools .step button{height:24px;padding-top:4px}\n.workspace .tools .step{margin:3px 0}\n.workspace .tools .layer-pages{margin-top:0}\n.workspace section{background:#ebebf1}\n.cover{position:absolute;left:0;top:0;width:100vw;height:100vh;z-index:100}\n.dim{background:#17122e55}\n.popup{position:absolute;background:#fff;z-index:101;border:1px solid #dfdeea;box-shadow:0 12px 32px #1c19342b;border-radius:10px}\n.menu{top:44px;width:224px;padding:6px}\n.menu.file{left:151px}.edit{left:199px}.view{left:246px}\n.command,.folder-row{display:block;width:100%;height:33px;background:white;font-weight:normal;font-size:13px;text-align:left;overflow:hidden;padding:8px 12px 0}\n.split{border-top:1px solid #eae9f1}\n.dialog{width:460px;padding:20px;left:calc(50% - 230px);top:132px}\n.dialog p{margin:8px 0;overflow:hidden}\n.dialog .primary{background:#6046db;color:white}\n.dialog .error{color:#a12848}\n.dialog .folder-row{height:29px;padding-top:6px}\n.dialog .actions{margin:15px 0 0}\n@media(max-width:1120px){.bar .filename{max-width:230px}.rail small{display:none}.rail button{font-size:12px;padding:7px 7px 0}.bar button{padding:7px 7px 0}.explorer{width:232px}}\n</style></head><body>\n")
+	b.WriteString("<!doctype html>\n<html><head><meta charset=\"utf-8\"><style>\n*{box-sizing:border-box}\nbody{margin:0;font:13px sans-serif;color:#242437;background:#fff}\nheader,main,.row,section,footer,nav{display:flex;align-items:center}\nheader{height:58px;background:#191927;color:white;padding:0 18px;justify-content:space-between}\nstrong{font-size:17px}\nsmall,h4{font-size:11px;letter-spacing:1px}\nheader small{color:#cec9e9}\nheader button{background:#37364b;color:white;margin-left:6px}\nheader button:hover{background:#514e6c;color:white}\nmain{height:calc(100vh - 106px);background:#e8e9f1}\naside{flex:none;height:100%;width:210px;padding:8px 15px;background:white}\naside.tools{width:284px}\nh4{color:#69697e;margin:12px 0 7px}\nbutton{border:0;background:#f1f1f6;color:#29293b;border-radius:6px;height:30px;font-size:12px;padding:7px 10px 0;font:bold 12px sans-serif;cursor:pointer;white-space:nowrap;text-align:center}\nbutton:hover{background:#dfdbff;color:#26223d}\nbutton.on,#export,#apply{background:#6046db;color:white}\n.row{justify-content:space-between;margin:5px 0}\n.pair button{width:48%}\n.trio button{width:32%;padding:7px 3px 0}\n.pick{display:block;width:100%;margin-bottom:3px;text-align:left;height:24px;padding-top:4px;overflow:hidden}\nsection{position:relative;flex:1;flex-direction:column;justify-content:center;height:100%;overflow:hidden;cursor:move;background:#e6e6ef}\narticle{position:absolute;flex:none;overflow:hidden;box-shadow:0 10px 20px #25224421;color:#191b36}\n.layer{cursor:move}\n@keyframes pulse{0%{opacity:1}50%{opacity:0.35}100%{opacity:1}}\n@keyframes own-fade{0%{opacity:0}100%{opacity:1}}\n@keyframes own-fadeup{0%{opacity:0;transform:translateY(24px)}100%{opacity:1;transform:translateY(0px)}}\n@keyframes own-slide{0%{transform:translateX(-40px);opacity:0}100%{transform:translateX(0px);opacity:1}}\n@keyframes own-slideright{0%{transform:translateX(40px);opacity:0}100%{transform:translateX(0px);opacity:1}}\n@keyframes own-slideup{0%{transform:translateY(40px);opacity:0}100%{transform:translateY(0px);opacity:1}}\n@keyframes own-slidedown{0%{transform:translateY(-40px);opacity:0}100%{transform:translateY(0px);opacity:1}}\n@keyframes own-zoomin{0%{transform:scale(0.2);opacity:0}100%{transform:scale(1);opacity:1}}\n@keyframes own-pop{0%{transform:scale(0.6)}70%{transform:scale(1.1)}100%{transform:scale(1)}}\n@keyframes own-pulse{0%{opacity:1}50%{opacity:0.35}100%{opacity:1}}\n@keyframes own-bounce{0%{transform:translateY(0px)}40%{transform:translateY(-24px)}70%{transform:translateY(0px)}85%{transform:translateY(-6px)}100%{transform:translateY(0px)}}\n@keyframes own-float{0%{transform:translateY(0px)}50%{transform:translateY(-12px)}100%{transform:translateY(0px)}}\n@keyframes own-spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}\n@keyframes own-shake{0%{transform:translateX(0px)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}100%{transform:translateX(0px)}}\n@keyframes own-heartbeat{0%{transform:scale(1)}14%{transform:scale(1.2)}28%{transform:scale(1)}42%{transform:scale(1.2)}70%{transform:scale(1)}100%{transform:scale(1)}}\n@keyframes own-blink{0%{opacity:1}49%{opacity:1}50%{opacity:0}100%{opacity:0}}\n@keyframes own-flash{0%{opacity:1}25%{opacity:0}50%{opacity:1}75%{opacity:0}100%{opacity:1}}\n@keyframes own-wobble{0%{transform:translateX(0px) rotate(0deg)}15%{transform:translateX(-20px) rotate(-5deg)}30%{transform:translateX(14px) rotate(3deg)}45%{transform:translateX(-10px) rotate(-3deg)}60%{transform:translateX(6px) rotate(2deg)}75%{transform:translateX(-3px) rotate(-1deg)}100%{transform:translateX(0px) rotate(0deg)}}\n@keyframes own-swing{0%{transform:rotate(0deg)}20%{transform:rotate(15deg)}40%{transform:rotate(-10deg)}60%{transform:rotate(5deg)}80%{transform:rotate(-5deg)}100%{transform:rotate(0deg)}}\n@keyframes own-tada{0%{transform:scale(1) rotate(0deg)}10%{transform:scale(0.9) rotate(-3deg)}30%{transform:scale(1.1) rotate(3deg)}50%{transform:scale(1.1) rotate(-3deg)}70%{transform:scale(1.1) rotate(3deg)}100%{transform:scale(1) rotate(0deg)}}\n@keyframes own-rubber{0%{transform:scale(1)}30%{transform:scale(1.25)}40%{transform:scale(0.75)}60%{transform:scale(1.15)}80%{transform:scale(0.95)}100%{transform:scale(1)}}\n@keyframes own-zoomout{0%{transform:scale(1);opacity:1}100%{transform:scale(0.2);opacity:0}}\n@keyframes own-fadeout{0%{opacity:1}100%{opacity:0}}\n.preview{animation:pulse 1800ms ease-in-out infinite}\n.paused{animation-play-state:paused}\n.locked{cursor:default}\n.active{outline:2px dashed #6046db;outline-offset:3px}\n.handle{position:absolute;width:14px;height:14px;background:#6046db;border:2px solid white;border-radius:3px;cursor:nwse-resize}\n#rotate{border-radius:7px;background:#161631;cursor:crosshair}\n.step button{width:32px;padding:5px 0 0;height:26px}\n.step span{width:66px}\n.step b{width:80px;text-align:center}\n#coral{background:#ff5736}#ink{background:#191b36}#lemon{background:#ffe374}#iris{background:#8972fa}\n.paint button{height:28px;width:23%;cursor:move}\nfooter{height:48px;padding:0 14px;justify-content:space-between;border-top:1px solid #dadbe8}\nfooter button{margin:0 2px}\nfooter b{width:55px;text-align:center}\n.tab{width:94px;overflow:hidden}\np{line-height:19px;color:#636377;margin:9px 0}\n#status{color:#585772;font-size:12px;max-width:275px}\n\n/* Desktop workspace: dark, panel-based, Adobe-style chrome */\n.field{border:1px solid #d9dae6;padding:6px;border-radius:5px;background:#fff;color:#242437}\n.code{font:12px monospace;background:#f4f5fa;border:1px solid #d9dae6;border-radius:5px;padding:7px}\n.pro{background:#1d1d1d;color:#d2d2d2}\n.pro button{background:transparent;color:#c9c9c9;font:12px sans-serif;height:26px;padding:5px 9px 0;border-radius:4px}\n.pro button:hover{background:#3d3d3d;color:#fff}\n.pro button.on{background:#444;color:#fff}\n.pro .bar #export,.pro #apply,.pro .primary{background:#2d8ceb;color:#fff;font-weight:bold}\n.pro .bar #export:hover,.pro #apply:hover,.pro .primary:hover{background:#4a9df0;color:#fff}\n.pro h4{color:#8e8e8e;font-size:10px;letter-spacing:1px}\n.pro small{color:#8e8e8e}\n.pro p{color:#8e8e8e}\n.pro .field{background:#161616;border:1px solid #3c3c3c;color:#e0e0e0;border-radius:3px;padding:5px 7px}\n.pro .code{background:#161616;border:1px solid #3c3c3c;color:#c4d4e8;border-radius:3px}\n.bar{height:36px;padding:0 12px;background:#1d1d1d;border-bottom:1px solid #0e0e0e}\n.bar .brand{font-size:13px;color:#f0f0f0;margin-right:14px}\n.logo{background:#2d8ceb;color:white;font-size:13px;font-weight:bold;border-radius:5px;width:22px;height:22px;padding-top:3px;text-align:center;margin-right:8px}\n.bar .filename{font-size:12px;color:#9a9a9a;max-width:300px;white-space:nowrap;overflow:hidden}\n.bar #export{margin-left:8px;padding:5px 14px 0}\n.bar #preview{color:#7ab8f5;font-weight:bold}\n.rail{height:40px;background:#2f2f2f;border-bottom:1px solid #151515;padding:0 12px;justify-content:space-between}\n.rail .divider{height:18px;width:1px;background:#4a4a4a;margin:0 8px}\n.rail small{color:#9a9a9a;letter-spacing:0;font-size:11px}\n.workspace{height:calc(100vh - 112px);background:#1d1d1d}\n.pro aside{background:#262626}\n.explorer{width:240px;padding:0 10px 10px;border-right:1px solid #121212}\n.explorer .row{margin:0 0 8px}\n.explorer h4{margin:0;color:#b4b4b4;padding:12px 0 10px;font-size:11px;letter-spacing:1.5px}\n.explorer .head{border-bottom:1px solid #151515;margin:0 0 10px;padding:0}\n.explorer .field{display:block;flex:none;min-width:0;width:158px;height:28px}\n.explorer h4.sub{padding:8px 0 6px;font-size:10px;color:#8e8e8e}\n.explorer .recent{background:#2a3a52}\n.explorer .hint{margin:0 0 8px;font-size:11px;line-height:15px;color:#7d7d7d}\n.explorer .find{background:#363636;color:#d0d0d0;width:50px;height:28px;padding:6px 0 0;text-align:center}\n.explorer .find:hover{background:#2d8ceb;color:#fff}\n.explorer .project-row,.explorer .file,.explorer .open-project,.explorer .comp{display:block;width:100%;text-align:left;height:28px;overflow:hidden;padding:7px 8px 0;font-size:12px;border-radius:3px}\n.explorer .project-row{font-weight:bold;color:#f0f0f0;margin:2px 0 6px;background:#303030;border-bottom:1px solid #151515;border-radius:3px}\n.explorer .project-row:hover{background:#3a3a3a}\n.explorer .file{padding-left:10px;height:26px;margin:1px 0;color:#bdbdbd;font-size:12px;padding-top:6px}\n.explorer .file:hover{background:#333;color:#fff}\n.explorer .dir{font-weight:bold;color:#dcdcdc}\n.explorer .target{background:#333}\n.explorer .on{background:#24456e;color:#fff;font-weight:normal;border-left:2px solid #2d8ceb}\n.explorer .comp{height:26px;margin:1px 0;padding-top:6px;color:#d0d0d0;background:#2f2f2f;cursor:move}\n.explorer .comp:hover{background:#2a4a73;color:#fff}\n.explorer .open-project{color:#7ab8f5;margin-top:12px;border:1px solid #3a4a60;padding-top:7px;height:30px;text-align:center}\n.explorer .open-project:hover{background:#24456e;color:#fff}\n.explorer .tiny{padding:5px 8px 0;height:24px;color:#bbb;font-size:11px}\n.explorer .entry-actions{margin:0 0 8px;padding:0}\n.entry-actions button{width:32%;font-size:11px;padding:5px 0 0;height:24px;background:#333;border:1px solid #454545;text-align:center}\n.entry-actions button:hover{background:#2d8ceb;border:1px solid #2d8ceb}\n.explorer .pagination{margin-top:6px;color:#8e8e8e;font-size:11px}\n.explorer .pagination button{height:22px;padding-top:3px;background:#333}\n.inspector{margin:0 -12px 8px;padding:0 12px;border-bottom:1px solid #151515;height:34px}\n.inspector button{width:33%;height:34px;padding:10px 0 0;border-radius:0;color:#9a9a9a}\n.pro .inspector button.on{background:transparent;color:#fff;border-bottom:2px solid #2d8ceb}\n.workspace .tools{padding:0 12px 12px;width:284px;border-left:1px solid #121212}\n.workspace .tools h4{margin:10px 0 6px;padding-top:10px;border-top:1px solid #151515}\n.workspace .tools p{font-size:11px;line-height:15px}\n.workspace .tools .row{margin:4px 0}\n.workspace .tools .pick{padding-left:8px;color:#c4c4c4;height:24px;padding-top:4px;border-radius:3px}\n.workspace .tools .pick.on{background:#2a4a73;color:#fff;font-weight:normal}\n.workspace .tools .row button{background:#363636}\n.workspace .tools .pair2 button{width:34px;margin-left:4px;padding:4px 0 0;height:22px}\n.workspace .tools .presets{display:block;border:1px solid #1a1a1a;background:#202020;border-radius:3px;padding:2px}\n.workspace .tools .wide{width:100%;font-size:11px}\n.workspace .tools .row button:hover{background:#474747}\n.workspace .tools .row button.on{background:#2d8ceb;color:#fff}\n.workspace .tools .step button{height:24px;padding-top:4px}\n.workspace .tools .step{margin:3px 0}\n.workspace .tools .step b{color:#e8e8e8;font-weight:normal}\n.workspace .tools .paint button{border:1px solid #0d0d0d}\n.workspace .tools #apply{background:#2d8ceb;color:#fff}\n.workspace .tools strong{color:#f0f0f0;font-size:14px}\n.pro section{background:#383838}\n.pro article{box-shadow:0 6px 28px #000000aa}\n.pro .active{outline:1px solid #2d8ceb;outline-offset:2px}\n.pro .handle{background:#2d8ceb;border:1px solid white;border-radius:1px}\n.pro #rotate{background:#fff;border:2px solid #2d8ceb;border-radius:7px}\n.pro footer{height:34px;padding:0 10px;background:#2f2f2f;border-top:1px solid #151515}\n.pro footer button{margin:0 2px;height:24px;padding:4px 8px 0}\n.pro footer .tab{width:90px;background:#3a3a3a;border-radius:4px 4px 0 0;color:#bbb}\n.pro footer .tab.on{background:#4a4a4a;color:#fff;border-bottom:2px solid #2d8ceb}\n.pro footer b{color:#d8d8d8;font-weight:normal;width:50px}\n.pro #status{color:#9a9a9a;font-size:11px}\n.cover{position:absolute;left:0;top:0;width:100vw;height:100vh;z-index:100}\n.dim{background:#000000aa}\n.popup{position:absolute;background:#fff;z-index:101;border:1px solid #dfdeea;border-radius:10px}\n.pro .popup{background:#2f2f2f;border:1px solid #4a4a4a;box-shadow:none;border-radius:6px;color:#e0e0e0}\n.menu{top:34px;width:210px;padding:4px}\n.menu.file{left:130px}.edit{left:174px}.view{left:220px}\n.command,.folder-row{display:block;width:100%;height:30px;background:white;font-weight:normal;font-size:13px;text-align:left;overflow:hidden;padding:8px 12px 0}\n.pro .command,.pro .folder-row{background:transparent;color:#d8d8d8;font-size:12px;height:28px;padding:7px 12px 0;border-radius:3px}\n.pro .command:hover,.pro .folder-row:hover{background:#2d8ceb;color:#fff}\n.split{border-top:1px solid #eae9f1}\n.pro .split{border-top:1px solid #444}\n.dialog{width:460px;padding:20px;left:calc(50% - 230px);top:132px}\n.dialog p{margin:8px 0;overflow:hidden}\n.dialog .error{color:#ff7a8e}\n.dialog .folder-row{height:27px;padding-top:6px}\n.dialog .actions{margin:15px 0 0}\n.pro .dialog button{background:#3d3d3d}\n.pro .dialog .primary{background:#2d8ceb}\n@media(max-width:1120px){.bar .filename{max-width:200px}.rail small{display:none}.pro button{padding:5px 7px 0}.explorer{width:224px}}\n</style></head><body class=\"")
+	if v.Desktop {
+		b.WriteString("pro")
+	}
+	b.WriteString("\">\n")
 	if v.Desktop {
 		b.WriteString("\n<header class=\"bar\">\n<nav><div class=\"logo\">O</div><strong class=\"brand\">OwnDesign</strong><button id=\"file\">File</button><button id=\"edit\">Edit</button><button id=\"view\">View</button></nav>\n<div class=\"filename\">")
 		b.WriteString(html.EscapeString(v.RootName()))
@@ -44,7 +48,11 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 		if v.FilesOpen {
 			b.WriteString("on")
 		}
-		b.WriteString("\">☰ Explorer</button><div class=\"divider\"></div><button id=\"undo\">↶ Undo</button><button id=\"redo\">↷ Redo</button></nav>\n<nav><small>INSERT</small><button id=\"add-Box\">□ Box</button><button id=\"add-Circle\">○ Circle</button><button id=\"add-Text\">T\u3000Text</button><button id=\"add-Button\">Button</button></nav>\n<nav><small>")
+		b.WriteString("\">☰ Explorer</button><button id=\"library\" class=\"")
+		if v.Library {
+			b.WriteString("on")
+		}
+		b.WriteString("\">▦ Components</button><div class=\"divider\"></div><button id=\"undo\">↶ Undo</button><button id=\"redo\">↷ Redo</button></nav>\n<nav><small>Open ▦ Components to drag shapes, text and forms onto the artboard</small></nav>\n<nav><small>")
 		b.WriteString(html.EscapeString(v.Title))
 		b.WriteString("\u3000/\u3000")
 		b.Write(strconv.AppendInt(numBuf[:0], int64(v.Width), 10))
@@ -86,9 +94,9 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 	}
 	b.WriteString("\">\n")
 	if v.FilesOpen {
-		b.WriteString("<aside class=\"explorer\">\n<div class=\"row\"><h4>EXPLORER</h4><button class=\"tiny\" id=\"refresh-files\">Refresh</button></div>\n<div class=\"row\"><input id=\"search\" placeholder=\"Search designs\" value=\"")
+		b.WriteString("<aside class=\"explorer\">\n<div class=\"row head\"><h4>EXPLORER</h4><button class=\"tiny\" id=\"refresh-files\">↻ Refresh</button></div>\n<div class=\"row\"><input id=\"search\" class=\"field\" placeholder=\"Search designs\" value=\"")
 		b.WriteString(html.EscapeString(v.Query))
-		b.WriteString("\" style=\"display:block;flex:none;min-width:0;width:158px;height:30px;padding:6px;border:1px solid #dfdfe8;border-radius:6px\"><button id=\"search-files\" class=\"tiny\">Find</button></div>\n")
+		b.WriteString("\" style=\"display:block;flex:none;min-width:0;width:158px;height:28px\"><button id=\"search-files\" class=\"tiny find\">Find</button></div>\n")
 		if v.ManyProjects() {
 			b.WriteString("<div class=\"row pagination\"><button id=\"projects-prev\">‹</button>Projects<button id=\"projects-next\">›</button></div>")
 		}
@@ -135,13 +143,14 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 		b.WriteString("\n<button class=\"open-project\" id=\"quick-open\">＋ Open project…</button>\n</aside>")
 	}
 	b.WriteString("\n")
-	if v.Desktop {
-	} else {
-		b.WriteString("<aside>")
-		if v.Drawer {
-			b.WriteString("\n<h4>SHEETS</h4>\n")
-			for i5 := range v.Tree {
-				item6 := &v.Tree[i5]
+	if v.Library {
+		b.WriteString("<aside class=\"explorer library\">\n<div class=\"row head\"><h4>COMPONENTS</h4><button class=\"tiny\" id=\"lib-clear\">Clear</button></div>\n<div class=\"row\"><input id=\"lib-search\" class=\"field\" placeholder=\"Search components\" value=\"")
+		b.WriteString(html.EscapeString(v.LibQuery))
+		b.WriteString("\" style=\"display:block;flex:none;min-width:0;width:158px;height:28px\"><button id=\"lib-find\" class=\"tiny find\">Find</button></div>\n<p class=\"hint\">Drag onto the artboard, or click to add.</p>\n")
+		if len(v.Recents) > 0 {
+			b.WriteString("<h4 class=\"sub\">RECENT</h4>\n")
+			for i5 := range v.Recents {
+				item6 := &v.Recents[i5]
 				_ = item6
 				b.WriteString("<button id=\"")
 				b.WriteString(html.EscapeString(item6.ID))
@@ -149,6 +158,55 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 				b.WriteString(html.EscapeString(item6.Class))
 				b.WriteString("\">")
 				b.WriteString(html.EscapeString(item6.Label))
+				b.WriteString("</button>")
+			}
+			b.WriteString("\n<h4 class=\"sub\">ALL COMPONENTS</h4>")
+		}
+		b.WriteString("\n")
+		if v.NoRecents() {
+			b.WriteString("<p>Items you add show up here for quick reuse.</p><h4 class=\"sub\">ALL COMPONENTS</h4>")
+		}
+		b.WriteString("\n")
+		for i7 := range v.Components {
+			item8 := &v.Components[i7]
+			_ = item8
+			b.WriteString("<button id=\"")
+			b.WriteString(html.EscapeString(item8.ID))
+			b.WriteString("\" class=\"")
+			b.WriteString(html.EscapeString(item8.Class))
+			b.WriteString("\">")
+			b.WriteString(html.EscapeString(item8.Label))
+			b.WriteString("</button>")
+		}
+		b.WriteString("\n")
+		if v.LibraryEmpty() {
+			b.WriteString("<p>No component matches “")
+			b.WriteString(html.EscapeString(v.LibQuery))
+			b.WriteString("”.</p>")
+		}
+		b.WriteString("\n")
+		if v.LibraryPaged() {
+			b.WriteString("<div class=\"row pagination\"><button id=\"lib-prev\">‹</button><span>")
+			b.WriteString(html.EscapeString(v.LibraryInfo()))
+			b.WriteString("</span><button id=\"lib-next\">›</button></div>")
+		}
+		b.WriteString("\n</aside>")
+	}
+	b.WriteString("\n")
+	if v.Desktop {
+	} else {
+		b.WriteString("<aside>")
+		if v.Drawer {
+			b.WriteString("\n<h4>SHEETS</h4>\n")
+			for i9 := range v.Tree {
+				item10 := &v.Tree[i9]
+				_ = item10
+				b.WriteString("<button id=\"")
+				b.WriteString(html.EscapeString(item10.ID))
+				b.WriteString("\" class=\"")
+				b.WriteString(html.EscapeString(item10.Class))
+				b.WriteString("\">")
+				b.WriteString(html.EscapeString(item10.Label))
 				b.WriteString("</button>")
 			}
 			b.WriteString("\n")
@@ -164,15 +222,15 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 			b.WriteString("<div class=\"row trio\"><button id=\"wrap\">Group</button><button id=\"indent\">Nest</button><button id=\"outdent\">Lift</button></div>")
 		}
 		b.WriteString("\n")
-		for i7 := range v.Choices {
-			item8 := &v.Choices[i7]
-			_ = item8
+		for i11 := range v.Choices {
+			item12 := &v.Choices[i11]
+			_ = item12
 			b.WriteString("<button id=\"")
-			b.WriteString(html.EscapeString(item8.ID))
+			b.WriteString(html.EscapeString(item12.ID))
 			b.WriteString("\" class=\"")
-			b.WriteString(html.EscapeString(item8.Class))
+			b.WriteString(html.EscapeString(item12.Class))
 			b.WriteString("\">")
-			b.WriteString(html.EscapeString(item8.Label))
+			b.WriteString(html.EscapeString(item12.Label))
 			b.WriteString("</button>")
 		}
 		b.WriteString("\n")
@@ -199,9 +257,9 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 		if v.Drawer {
 			b.WriteString("<p>Nest into the layer above. Lift to move out.</p>")
 		} else {
-			b.WriteString("<h4>ARTBOARD</h4>\n<div class=\"row\"><input style=\"display:block;flex:none;min-width:0;max-width:88px;width:88px;height:28px;border:1px solid #d9dae6;padding:5px;border-radius:5px\" size=\"14\" id=\"dimensions\" value=\"")
+			b.WriteString("<h4>ARTBOARD</h4>\n<div class=\"row\"><input class=\"field\" style=\"display:block;flex:none;min-width:0;max-width:88px;width:88px;height:28px\" size=\"14\" id=\"dimensions\" value=\"")
 			b.WriteString(html.EscapeString(v.Dimensions()))
-			b.WriteString("\"><input style=\"display:block;flex:none;min-width:0;max-width:74px;width:74px;height:28px;border:1px solid #d9dae6;padding:5px;border-radius:5px\" size=\"11\" id=\"paper\" value=\"")
+			b.WriteString("\"><input class=\"field\" style=\"display:block;flex:none;min-width:0;max-width:74px;width:74px;height:28px\" size=\"11\" id=\"paper\" value=\"")
 			b.WriteString(html.EscapeString(v.Paper))
 			b.WriteString("\"></div>\n<div class=\"row pair\"><button id=\"board-apply\">Apply</button><button id=\"duplicate\">Duplicate</button></div>")
 		}
@@ -212,33 +270,33 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 	b.WriteString("\"><article id=\"board\" style=\"")
 	b.WriteString(html.EscapeString(v.BoardStyle()))
 	b.WriteString("\">\n")
-	for i9 := range v.Objects {
-		item10 := &v.Objects[i9]
-		_ = item10
-		if item10.Close {
+	for i13 := range v.Objects {
+		item14 := &v.Objects[i13]
+		_ = item14
+		if item14.Close {
 			b.WriteString("</div>")
-		} else if item10.Image != "" {
+		} else if item14.Image != "" {
 			b.WriteString("<img id=\"art-")
-			b.WriteString(html.EscapeString(item10.Name))
+			b.WriteString(html.EscapeString(item14.Name))
 			b.WriteString("\" class=\"")
-			b.WriteString(html.EscapeString(item10.Class))
+			b.WriteString(html.EscapeString(item14.Class))
 			b.WriteString("\" src=\"")
-			b.WriteString(html.EscapeString(item10.Asset))
+			b.WriteString(html.EscapeString(item14.Asset))
 			b.WriteString("\" alt=\"")
-			b.WriteString(html.EscapeString(item10.Text))
+			b.WriteString(html.EscapeString(item14.Text))
 			b.WriteString("\" style=\"")
-			b.WriteString(html.EscapeString(item10.Style))
+			b.WriteString(html.EscapeString(item14.Style))
 			b.WriteString("\">")
 		} else {
 			b.WriteString("<div id=\"art-")
-			b.WriteString(html.EscapeString(item10.Name))
+			b.WriteString(html.EscapeString(item14.Name))
 			b.WriteString("\" class=\"")
-			b.WriteString(html.EscapeString(item10.Class))
+			b.WriteString(html.EscapeString(item14.Class))
 			b.WriteString("\" style=\"")
-			b.WriteString(html.EscapeString(item10.Style))
+			b.WriteString(html.EscapeString(item14.Style))
 			b.WriteString("\">")
-			b.WriteString(html.EscapeString(item10.Text))
-			if item10.Group {
+			b.WriteString(html.EscapeString(item14.Text))
+			if item14.Group {
 			} else {
 				b.WriteString("</div>")
 			}
@@ -255,11 +313,14 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 	b.WriteString("\n</article></div></section>\n<aside class=\"tools\">\n")
 	if v.Desktop {
 		b.WriteString("<nav class=\"inspector\"><button id=\"tab-design\" class=\"")
-		if v.Drawer {
-		} else {
+		if v.DesignTab() {
 			b.WriteString("on")
 		}
-		b.WriteString("\">Design</button><button id=\"tab-layers\" class=\"")
+		b.WriteString("\">Design</button><button id=\"tab-motion\" class=\"")
+		if v.Motion {
+			b.WriteString("on")
+		}
+		b.WriteString("\">Effects</button><button id=\"tab-layers\" class=\"")
 		if v.Drawer {
 			b.WriteString("on")
 		}
@@ -268,15 +329,15 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 	b.WriteString("\n")
 	if v.LayerPanel() {
 		b.WriteString("<h4>SHEETS</h4>\n")
-		for i11 := range v.Tree {
-			item12 := &v.Tree[i11]
-			_ = item12
+		for i15 := range v.Tree {
+			item16 := &v.Tree[i15]
+			_ = item16
 			b.WriteString("<button id=\"")
-			b.WriteString(html.EscapeString(item12.ID))
+			b.WriteString(html.EscapeString(item16.ID))
 			b.WriteString("\" class=\"")
-			b.WriteString(html.EscapeString(item12.Class))
+			b.WriteString(html.EscapeString(item16.Class))
 			b.WriteString("\">")
-			b.WriteString(html.EscapeString(item12.Label))
+			b.WriteString(html.EscapeString(item16.Label))
 			b.WriteString("</button>")
 		}
 		b.WriteString("\n")
@@ -288,15 +349,15 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 			b.WriteString("<div class=\"row trio\"><button id=\"wrap\">Group</button><button id=\"indent\">Nest</button><button id=\"outdent\">Lift</button></div>")
 		}
 		b.WriteString("\n")
-		for i13 := range v.Choices {
-			item14 := &v.Choices[i13]
-			_ = item14
+		for i17 := range v.Choices {
+			item18 := &v.Choices[i17]
+			_ = item18
 			b.WriteString("<button id=\"")
-			b.WriteString(html.EscapeString(item14.ID))
+			b.WriteString(html.EscapeString(item18.ID))
 			b.WriteString("\" class=\"")
-			b.WriteString(html.EscapeString(item14.Class))
+			b.WriteString(html.EscapeString(item18.Class))
 			b.WriteString("\">")
-			b.WriteString(html.EscapeString(item14.Label))
+			b.WriteString(html.EscapeString(item18.Label))
 			b.WriteString("</button>")
 		}
 		b.WriteString("\n")
@@ -319,32 +380,74 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 			}
 			b.WriteString("</button></div>")
 		}
-		b.WriteString("\n<h4>ARTBOARD</h4>\n<div class=\"row\"><input style=\"display:block;flex:none;min-width:0;max-width:88px;width:88px;height:28px;border:1px solid #d9dae6;padding:5px;border-radius:5px\" size=\"14\" id=\"dimensions\" value=\"")
+		b.WriteString("\n<h4>ARTBOARD</h4>\n<div class=\"row\"><input class=\"field\" style=\"display:block;flex:none;min-width:0;max-width:88px;width:88px;height:28px\" size=\"14\" id=\"dimensions\" value=\"")
 		b.WriteString(html.EscapeString(v.Dimensions()))
-		b.WriteString("\"><input style=\"display:block;flex:none;min-width:0;max-width:74px;width:74px;height:28px;border:1px solid #d9dae6;padding:5px;border-radius:5px\" size=\"11\" id=\"paper\" value=\"")
+		b.WriteString("\"><input class=\"field\" style=\"display:block;flex:none;min-width:0;max-width:74px;width:74px;height:28px\" size=\"11\" id=\"paper\" value=\"")
 		b.WriteString(html.EscapeString(v.Paper))
 		b.WriteString("\"></div>\n<div class=\"row pair\"><button id=\"board-apply\">Apply</button><button id=\"duplicate\">Duplicate</button></div>\n")
+	} else if v.MotionPanel() {
+		if len(v.Layers) > 0 {
+			if w19 := v.Active(); true {
+				b.WriteString("<div class=\"row\"><strong>")
+				b.WriteString(html.EscapeString(w19.Name))
+				b.WriteString("</strong><small>")
+				if w19.Anim != "" {
+					b.WriteString(html.EscapeString(w19.Anim))
+				} else {
+					b.WriteString("no animation")
+				}
+				b.WriteString("</small></div>")
+			}
+			b.WriteString("\n<h4>ANIMATION PRESET</h4>\n<div class=\"presets\" id=\"anims\">")
+			for i20 := range v.Anims {
+				item21 := &v.Anims[i20]
+				_ = item21
+				b.WriteString("<button id=\"")
+				b.WriteString(html.EscapeString(item21.ID))
+				b.WriteString("\" class=\"pick ")
+				b.WriteString(html.EscapeString(item21.Class))
+				b.WriteString("\">")
+				b.WriteString(html.EscapeString(item21.Label))
+				b.WriteString("</button>")
+			}
+			b.WriteString("</div>\n<div class=\"row\"><small>")
+			b.WriteString(html.EscapeString(v.AnimInfo()))
+			b.WriteString("</small><span class=\"pair2\"><button id=\"anims-up\">▲</button><button id=\"anims-down\">▼</button></span></div>\n<h4>TIMING</h4>\n<div class=\"row step\"><span>Speed</span><button id=\"speed-dec\">−</button><b>")
+			b.Write(strconv.AppendInt(numBuf[:0], int64(v.Active().SpeedMS()), 10))
+			b.WriteString(" ms</b><button id=\"speed-inc\">+</button></div>\n<div class=\"row\"><button id=\"loop\" class=\"wide\">")
+			if v.Active().Once {
+				b.WriteString("Plays once · switch to loop")
+			} else {
+				b.WriteString("Loops · switch to play once")
+			}
+			b.WriteString("</button></div>\n<h4>SHADOW</h4>\n<div class=\"row pair\"><button id=\"fx-none\">None</button><button id=\"fx-soft\">Soft</button></div>\n<div class=\"row pair\"><button id=\"fx-lift\">Lifted</button><button id=\"fx-hard\">Hard</button></div>\n<h4>CORNERS</h4>\n<div class=\"row step\"><span>Radius</span><button id=\"radius-dec\">−</button><b>")
+			b.Write(strconv.AppendInt(numBuf[:0], int64(v.Active().Radius), 10))
+			b.WriteString(" px</b><button id=\"radius-inc\">+</button></div>\n<div class=\"row pair\"><button id=\"radius-square\">Square</button><button id=\"radius-pill\">Pill</button></div>\n<p>Press ▷ Preview in the top bar to play animations.</p>\n")
+		} else {
+			b.WriteString("<h4>EFFECTS</h4><p>Add or select a layer to animate it.</p>")
+		}
+		b.WriteString("\n")
 	} else {
 		b.WriteString("\n\n")
 		if len(v.Layers) > 0 {
 			b.WriteString("\n")
-			if w15 := v.Active(); true {
+			if w22 := v.Active(); true {
 				b.WriteString("\n<div class=\"row\"><strong>")
-				b.WriteString(html.EscapeString(w15.Name))
+				b.WriteString(html.EscapeString(w22.Name))
 				b.WriteString("</strong>")
-				if w15.Starter() {
+				if w22.Starter() {
 					b.WriteString("<button id=\"reset\">Reset layer</button>")
 				} else {
 					b.WriteString("<button id=\"copy-layer\">Copy layer</button>")
 				}
 				b.WriteString("</div>\n<h4>TRANSFORM</h4>\n<div class=\"row step\"><span>X</span><button id=\"left\">−</button><b>")
-				b.Write(strconv.AppendInt(numBuf[:0], int64(w15.X), 10))
+				b.Write(strconv.AppendInt(numBuf[:0], int64(w22.X), 10))
 				b.WriteString(" px</b><button id=\"right\">+</button></div>\n<div class=\"row step\"><span>Y</span><button id=\"up\">−</button><b>")
-				b.Write(strconv.AppendInt(numBuf[:0], int64(w15.Y), 10))
+				b.Write(strconv.AppendInt(numBuf[:0], int64(w22.Y), 10))
 				b.WriteString(" px</b><button id=\"down\">+</button></div>\n<div class=\"row step\"><span>Angle</span><button id=\"ccw\">−</button><b>")
-				b.Write(strconv.AppendInt(numBuf[:0], int64(w15.Angle), 10))
+				b.Write(strconv.AppendInt(numBuf[:0], int64(w22.Angle), 10))
 				b.WriteString("°</b><button id=\"cw\">+</button></div>\n<div class=\"row step\"><span>Opacity</span><button id=\"fade\">−</button><b>")
-				b.Write(strconv.AppendInt(numBuf[:0], int64(w15.Opacity), 10))
+				b.Write(strconv.AppendInt(numBuf[:0], int64(w22.Opacity), 10))
 				b.WriteString("%</b><button id=\"bright\">+</button></div>\n")
 			}
 			b.WriteString("\n<div class=\"row trio\"><button id=\"align\">Center</button><button class=\"")
@@ -361,7 +464,7 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 			} else {
 				b.WriteString("TEXT")
 			}
-			b.WriteString("</h4><input style=\"display:block;width:250px;height:30px;padding:6px;border:1px solid #d9dae6;border-radius:5px\" size=\"36\" id=\"content\" value=\"")
+			b.WriteString("</h4><input class=\"field\" style=\"display:block;width:260px;height:28px\" size=\"36\" id=\"content\" value=\"")
 			b.WriteString(html.EscapeString(v.Active().Text))
 			b.WriteString("\">\n<div class=\"row\"><small>")
 			if v.Source {
@@ -377,11 +480,11 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 			}
 			b.WriteString("</button></div>\n")
 			if v.Source {
-				b.WriteString("<textarea id=\"markup\" readonly style=\"display:block;width:250px;height:148px;white-space:pre-wrap;overflow:hidden;background:#f4f5fa;border:1px solid #d9dae6;border-radius:5px;font:12px monospace;padding:7px\">")
+				b.WriteString("<textarea id=\"markup\" class=\"code\" readonly style=\"display:block;width:260px;height:148px;white-space:pre-wrap;overflow:hidden\">")
 				b.WriteString(html.EscapeString(v.Markup()))
 				b.WriteString("</textarea>")
 			} else {
-				b.WriteString("<textarea style=\"display:block;width:250px;height:148px;overflow:hidden;white-space:pre-wrap;background:#f4f5fa;border:1px solid #d9dae6;border-radius:5px;font:12px monospace;padding:7px\" rows=\"8\" cols=\"30\" id=\"css\">")
+				b.WriteString("<textarea class=\"code\" style=\"display:block;width:260px;height:148px;overflow:hidden;white-space:pre-wrap\" rows=\"8\" cols=\"30\" id=\"css\">")
 				b.WriteString(html.EscapeString(v.Editor()))
 				b.WriteString("</textarea>")
 			}
@@ -402,15 +505,15 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 		b.WriteString("\n")
 	}
 	b.WriteString("</aside></main>\n<footer><nav><button id=\"prev\">‹</button>")
-	for i16 := range v.Tabs {
-		item17 := &v.Tabs[i16]
-		_ = item17
+	for i23 := range v.Tabs {
+		item24 := &v.Tabs[i23]
+		_ = item24
 		b.WriteString("<button id=\"")
-		b.WriteString(html.EscapeString(item17.ID))
+		b.WriteString(html.EscapeString(item24.ID))
 		b.WriteString("\" class=\"")
-		b.WriteString(html.EscapeString(item17.Class))
+		b.WriteString(html.EscapeString(item24.Class))
 		b.WriteString("\">")
-		b.WriteString(html.EscapeString(item17.Label))
+		b.WriteString(html.EscapeString(item24.Label))
 		b.WriteString("</button>")
 	}
 	b.WriteString("<button id=\"next\">›</button><button id=\"new\">+ Sheet</button></nav>\n<span id=\"status\">")
@@ -430,15 +533,15 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 		b.WriteString("<div class=\"cover\" id=\"dismiss\"></div><div class=\"popup menu ")
 		b.WriteString(html.EscapeString(v.Menu))
 		b.WriteString("\">")
-		for i18 := range v.MenuRows {
-			item19 := &v.MenuRows[i18]
-			_ = item19
+		for i25 := range v.MenuRows {
+			item26 := &v.MenuRows[i25]
+			_ = item26
 			b.WriteString("<button class=\"")
-			b.WriteString(html.EscapeString(item19.Class))
+			b.WriteString(html.EscapeString(item26.Class))
 			b.WriteString("\" id=\"")
-			b.WriteString(html.EscapeString(item19.ID))
+			b.WriteString(html.EscapeString(item26.ID))
 			b.WriteString("\">")
-			b.WriteString(html.EscapeString(item19.Label))
+			b.WriteString(html.EscapeString(item26.Label))
 			b.WriteString("</button>")
 		}
 		b.WriteString("</div>")
@@ -451,22 +554,22 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 		if v.Browsing() {
 			b.WriteString("\n")
 			if v.Creating() {
-				b.WriteString("<p>Project name</p><input id=\"new-name\" placeholder=\"My project\" style=\"display:block;width:414px;height:34px;border:1px solid #c8c6da;border-radius:6px;padding:7px\"><p>Choose the parent folder.</p>")
+				b.WriteString("<p>Project name</p><input id=\"new-name\" class=\"field\" placeholder=\"My project\" style=\"display:block;width:414px;height:32px\"><p>Choose the parent folder.</p>")
 			} else {
 				b.WriteString("<p>Choose a folder or enter its path.</p>")
 			}
-			b.WriteString("\n<input id=\"project-path\" value=\"")
+			b.WriteString("\n<input id=\"project-path\" class=\"field\" value=\"")
 			b.WriteString(html.EscapeString(v.Directory))
-			b.WriteString("\" style=\"display:block;width:414px;height:34px;border:1px solid #c8c6da;border-radius:6px;padding:7px\">\n<div class=\"row\"><button id=\"browse-up\">↑ Parent folder</button><button id=\"browse-go\">Browse path</button></div>\n")
-			for i20 := range v.Folders {
-				item21 := &v.Folders[i20]
-				_ = item21
+			b.WriteString("\" style=\"display:block;width:414px;height:32px\">\n<div class=\"row\"><button id=\"browse-up\">↑ Parent folder</button><button id=\"browse-go\">Browse path</button></div>\n")
+			for i27 := range v.Folders {
+				item28 := &v.Folders[i27]
+				_ = item28
 				b.WriteString("<button id=\"")
-				b.WriteString(html.EscapeString(item21.ID))
+				b.WriteString(html.EscapeString(item28.ID))
 				b.WriteString("\" class=\"")
-				b.WriteString(html.EscapeString(item21.Class))
+				b.WriteString(html.EscapeString(item28.Class))
 				b.WriteString("\">")
-				b.WriteString(html.EscapeString(item21.Label))
+				b.WriteString(html.EscapeString(item28.Label))
 				b.WriteString("</button>")
 			}
 			b.WriteString("\n")
@@ -479,7 +582,7 @@ func RenderStudioBuf(b *bytes.Buffer, v *studioView) {
 			b.WriteString(html.EscapeString(v.RootName()))
 			b.WriteString(" / ")
 			b.WriteString(html.EscapeString(v.Folder))
-			b.WriteString("</p>\n<input id=\"new-name\" placeholder=\"Name\" style=\"display:block;width:414px;height:34px;border:1px solid #c8c6da;border-radius:6px;padding:7px\">\n")
+			b.WriteString("</p>\n<input id=\"new-name\" class=\"field\" placeholder=\"Name\" style=\"display:block;width:414px;height:32px\">\n")
 		}
 		b.WriteString("\n")
 		if v.DialogError != "" {

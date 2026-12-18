@@ -79,6 +79,22 @@ func (s *studio) click(_ context.Context, b ownframe.Box) error {
 	switch {
 	case id == "drawer":
 		s.Drawer = !s.Drawer
+	case id == "library":
+		s.Library = !s.Library
+		s.FilesOpen = s.FilesOpen && !s.Library
+	case id == "anims-up" || id == "anims-down":
+		s.scrollAnims(map[bool]int{true: -animRows + 1, false: animRows - 1}[id == "anims-up"])
+	case id == "lib-prev":
+		s.LibPage = max(0, s.LibPage-1)
+	case id == "lib-next":
+		s.LibPage++
+	case id == "lib-find" || id == "lib-clear":
+		s.LibQuery, s.LibPage = "", 0
+		if id == "lib-find" {
+			s.LibQuery = strings.TrimSpace(s.page.Form().FormValue("lib-search"))
+		} else {
+			s.page.Form().SetFormValue("lib-search", "")
+		}
 	case s.Desktop && (id == "files" || strings.HasPrefix(id, "entry-") || slices.Contains([]string{"file-prev", "file-next", "folder-root", "refresh-files", "search-files"}, id)):
 		if err := s.projectClick(id); err != nil {
 			s.projectError(err)
@@ -103,9 +119,10 @@ func (s *studio) click(_ context.Context, b ownframe.Box) error {
 		if err == nil && i >= 0 && i < len(s.Sheets) {
 			s.switchTo(i)
 		}
-	case strings.HasPrefix(id, "add-"):
+	case isAdd(id):
+		kind, _ := addKind(id)
 		s.record()
-		s.insert(strings.TrimPrefix(id, "add-"), s.Width/insertDivision, s.Height/insertDivision)
+		s.insert(kind, s.Width/insertDivision, s.Height/insertDivision)
 	case id == "source":
 		s.Source = !s.Source
 	case id == "preview":
@@ -190,7 +207,7 @@ func (s *studio) click(_ context.Context, b ownframe.Box) error {
 		}
 	case id == "board-apply":
 		s.applyBoard()
-	case id == "markup" || id == "content" || id == "css" || id == "paper" || id == "dimensions":
+	case id == "markup" || id == "content" || id == "css" || id == "lib-search" || id == "anims" || id == "paper" || id == "dimensions":
 		return nil
 	default:
 		if !s.edit(id) {
@@ -265,7 +282,7 @@ func (s *studio) edit(id string) bool {
 	default:
 		if fill := swatch(id); fill != "" {
 			l.Color = fill
-		} else {
+		} else if !l.effect(id) {
 			return false
 		}
 	}
@@ -333,7 +350,13 @@ func (s *studio) apply() bool {
 	}
 	return true
 }
+func isAdd(id string) bool { _, ok := addKind(id); return ok }
 func (s *studio) change(_ context.Context, b ownframe.Box) error {
+	if b.ID == "lib-search" {
+		s.LibQuery, s.LibPage = strings.TrimSpace(s.page.Form().FormValue("lib-search")), 0
+		s.page.SetData(s)
+		return nil
+	}
 	if b.ID == "content" || b.ID == "css" {
 		s.apply()
 		if s.Source {
@@ -373,7 +396,7 @@ func (s *studio) start(_ context.Context, b ownframe.Box) (bool, error) {
 		if len(s.Layers) == 0 || s.Active().Locked || s.blocked(s.Selected) {
 			return false, nil
 		}
-	case id == "canvas" || id == "mat" || id == "board" || strings.HasPrefix(id, "add-") || swatch(id) != "":
+	case id == "canvas" || id == "mat" || id == "board" || isAdd(id) || swatch(id) != "":
 	default:
 		return false, nil
 	}
@@ -410,7 +433,7 @@ func (s *studio) move(ctx context.Context, dx, dy float64) error {
 	case g.id == "canvas" || g.id == "mat" || g.id == "board":
 		s.PanX = g.panX + int(g.dx)
 		s.PanY = g.panY + int(g.dy)
-	case strings.HasPrefix(g.id, "add-") || swatch(g.id) != "":
+	case isAdd(g.id) || swatch(g.id) != "":
 		s.Status = "Drop on the artboard"
 	default:
 		switch g.id {
@@ -444,11 +467,11 @@ func (s *studio) end(ctx context.Context) error {
 	if !g.moved {
 		return nil
 	}
-	if strings.HasPrefix(g.id, "add-") || swatch(g.id) != "" {
+	if isAdd(g.id) || swatch(g.id) != "" {
 		x, y := s.units(g.x+g.dx-g.boardX), s.units(g.y+g.dy-g.boardY)
 		s.Status = "Drop cancelled"
 		if x >= 0 && y >= 0 && x < s.Width && y < s.Height {
-			if kind, ok := strings.CutPrefix(g.id, "add-"); ok {
+			if kind, ok := addKind(g.id); ok {
 				s.record()
 				s.insert(kind, x, y)
 			} else {

@@ -26,6 +26,11 @@ type workspace struct {
 	Directory                              string
 	folders                                []string
 	folderOffset                           int
+	Library, Motion                        bool
+	LibQuery, ctxTarget                    string
+	LibPage, AnimOffset                    int
+	recent                                 []string
+	lastHeight                             int
 }
 
 type projectRow struct {
@@ -48,9 +53,9 @@ func (s *studio) projectRows() []projectRow {
 		class := "project-row"
 		if active && !s.Folded {
 			class += " current"
-			name = "−  " + name
+			name = "▾  " + name
 		} else {
-			name = "›  " + name
+			name = "▸  " + name
 		}
 		if session.Dirty {
 			name += "  •"
@@ -231,12 +236,15 @@ func (s *studio) workspaceAction(id string) (bool, error) {
 	case id == "close-project":
 		s.dismiss()
 		return true, s.closeProject()
-	case id == "show-design" || id == "show-layers" || id == "tab-design" || id == "tab-layers":
+	case id == "show-design" || id == "show-layers" || id == "tab-design" || id == "tab-layers" || id == "tab-motion":
 		s.Drawer = id == "show-layers" || id == "tab-layers"
+		s.Motion = id == "tab-motion"
 		s.dismiss()
 	default:
 		return false, nil
 	}
 	return true, nil
 }
-func (s *studio) LayerPanel() bool { return s.Desktop && s.Drawer }
+func (s *studio) LayerPanel() bool  { return s.Desktop && s.Drawer }
+func (s *studio) MotionPanel() bool { return s.Desktop && s.Motion && !s.Drawer }
+func (s *studio) DesignTab() bool   { return !s.Drawer && !s.Motion }

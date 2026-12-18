@@ -74,7 +74,7 @@ func parseCSS(l *layer, css string) error {
 			l.Origin = v
 		case "display":
 			l.Hidden = v == "none"
-		case "position", "box-sizing", "line-height", "white-space":
+		case "position", "box-sizing", "line-height", "white-space", "animation":
 		case "mask-image", "mask-size", "mask-position", "object-fit", "object-position", "box-shadow", "text-shadow", "border", "border-top", "padding-top", "text-align", "filter", "clip-path", "mix-blend-mode", "backdrop-filter", "text-decoration", "overflow":
 			fmt.Fprintf(&extra, "%s:%s;", name, v)
 		default:
@@ -112,7 +112,10 @@ func (s *studio) matchesSaved() bool {
 }
 
 func (l layer) writeHTML(b *bytes.Buffer) {
-	attrs := fmt.Sprintf(`data-layer="%s" data-locked="%t" style="%s"`, html.EscapeString(l.Name), l.Locked, html.EscapeString(l.CSS()))
+	attrs := fmt.Sprintf(`data-layer="%s" data-locked="%t" style="%s"`, html.EscapeString(l.Name), l.Locked, html.EscapeString(l.CSS()+l.animationCSS()))
+	if l.animationCSS() != "" {
+		attrs += fmt.Sprintf(` data-anim="%s" data-speed="%d" data-once="%t"`, l.Anim, l.speed(), l.Once)
+	}
 	switch {
 	case l.Group:
 		if l.Mock {
@@ -167,7 +170,17 @@ func (s *studio) Markup() string {
 
 func (s *studio) document() []byte {
 	var b bytes.Buffer
-	b.WriteString("<!doctype html>\n<html><head><meta charset=\"utf-8\"/><title>OwnDesign</title></head><body>\n")
+	used := map[string]bool{}
+	for _, a := range s.Sheets {
+		for _, l := range a.Layers {
+			used[l.Anim] = true
+		}
+	}
+	b.WriteString("<!doctype html>\n<html><head><meta charset=\"utf-8\"/><title>OwnDesign</title>")
+	if sheet := animationSheet(used); sheet != "" {
+		b.WriteString("<style>\n" + sheet + "</style>")
+	}
+	b.WriteString("</head><body>\n")
 	for _, a := range s.Sheets {
 		fmt.Fprintf(&b, "<article data-sheet=\"%s\" data-parent=\"%d\" style=\"position:relative;overflow:hidden;width:%dpx;height:%dpx;background:%s;\">\n", html.EscapeString(a.Title), a.Parent, a.Width, a.Height, html.EscapeString(a.Paper))
 		writeLayers(&b, a.Layers, false)
@@ -185,6 +198,9 @@ type layerNode struct {
 	Action  string      `xml:"data-action,attr"`
 	Name    string      `xml:"data-layer,attr"`
 	Locked  bool        `xml:"data-locked,attr"`
+	Anim    string      `xml:"data-anim,attr"`
+	Speed   int         `xml:"data-speed,attr"`
+	Once    bool        `xml:"data-once,attr"`
 	Style   string      `xml:"style,attr"`
 	Text    string      `xml:",chardata"`
 	Nested  []layerNode `xml:",any"`
@@ -251,6 +267,12 @@ func parseDocument(data []byte) ([]sheet, error) {
 				}
 				if err := parseCSS(&l, entry.Style); err != nil {
 					return err
+				}
+				if _, ok := findPreset(entry.Anim); ok {
+					l.Anim, l.Once = entry.Anim, entry.Once
+					if entry.Speed >= minSpeed && entry.Speed <= maxSpeed {
+						l.Speed = entry.Speed
+					}
 				}
 				sh.Layers = append(sh.Layers, l)
 				if err := appendChildren(entry.Nested, depth+1); err != nil {
@@ -390,6 +412,13 @@ func (s *studio) poll(ctx context.Context) (string, bool, error) {
 }
 
 func (s *studio) tick(ctx context.Context) error {
+	// The component list sizes itself to the window, so repaint after a resize.
+	if _, h := s.page.Size(); h != s.lastHeight {
+		s.lastHeight = h
+		if s.Library {
+			s.page.SetData(s)
+		}
+	}
 	if time.Now().Before(s.next) {
 		return nil
 	}

@@ -24,6 +24,28 @@ section{position:relative;flex:1;flex-direction:column;justify-content:center;he
 article{position:absolute;flex:none;overflow:hidden;box-shadow:0 10px 20px #25224421;color:#191b36}
 .layer{cursor:move}
 @keyframes pulse{0%{opacity:1}50%{opacity:0.35}100%{opacity:1}}
+@keyframes own-fade{0%{opacity:0}100%{opacity:1}}
+@keyframes own-fadeup{0%{opacity:0;transform:translateY(24px)}100%{opacity:1;transform:translateY(0px)}}
+@keyframes own-slide{0%{transform:translateX(-40px);opacity:0}100%{transform:translateX(0px);opacity:1}}
+@keyframes own-slideright{0%{transform:translateX(40px);opacity:0}100%{transform:translateX(0px);opacity:1}}
+@keyframes own-slideup{0%{transform:translateY(40px);opacity:0}100%{transform:translateY(0px);opacity:1}}
+@keyframes own-slidedown{0%{transform:translateY(-40px);opacity:0}100%{transform:translateY(0px);opacity:1}}
+@keyframes own-zoomin{0%{transform:scale(0.2);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes own-pop{0%{transform:scale(0.6)}70%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes own-pulse{0%{opacity:1}50%{opacity:0.35}100%{opacity:1}}
+@keyframes own-bounce{0%{transform:translateY(0px)}40%{transform:translateY(-24px)}70%{transform:translateY(0px)}85%{transform:translateY(-6px)}100%{transform:translateY(0px)}}
+@keyframes own-float{0%{transform:translateY(0px)}50%{transform:translateY(-12px)}100%{transform:translateY(0px)}}
+@keyframes own-spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+@keyframes own-shake{0%{transform:translateX(0px)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}100%{transform:translateX(0px)}}
+@keyframes own-heartbeat{0%{transform:scale(1)}14%{transform:scale(1.2)}28%{transform:scale(1)}42%{transform:scale(1.2)}70%{transform:scale(1)}100%{transform:scale(1)}}
+@keyframes own-blink{0%{opacity:1}49%{opacity:1}50%{opacity:0}100%{opacity:0}}
+@keyframes own-flash{0%{opacity:1}25%{opacity:0}50%{opacity:1}75%{opacity:0}100%{opacity:1}}
+@keyframes own-wobble{0%{transform:translateX(0px) rotate(0deg)}15%{transform:translateX(-20px) rotate(-5deg)}30%{transform:translateX(14px) rotate(3deg)}45%{transform:translateX(-10px) rotate(-3deg)}60%{transform:translateX(6px) rotate(2deg)}75%{transform:translateX(-3px) rotate(-1deg)}100%{transform:translateX(0px) rotate(0deg)}}
+@keyframes own-swing{0%{transform:rotate(0deg)}20%{transform:rotate(15deg)}40%{transform:rotate(-10deg)}60%{transform:rotate(5deg)}80%{transform:rotate(-5deg)}100%{transform:rotate(0deg)}}
+@keyframes own-tada{0%{transform:scale(1) rotate(0deg)}10%{transform:scale(0.9) rotate(-3deg)}30%{transform:scale(1.1) rotate(3deg)}50%{transform:scale(1.1) rotate(-3deg)}70%{transform:scale(1.1) rotate(3deg)}100%{transform:scale(1) rotate(0deg)}}
+@keyframes own-rubber{0%{transform:scale(1)}30%{transform:scale(1.25)}40%{transform:scale(0.75)}60%{transform:scale(1.15)}80%{transform:scale(0.95)}100%{transform:scale(1)}}
+@keyframes own-zoomout{0%{transform:scale(1);opacity:1}100%{transform:scale(0.2);opacity:0}}
+@keyframes own-fadeout{0%{opacity:1}100%{opacity:0}}
 .preview{animation:pulse 1800ms ease-in-out infinite}
 .paused{animation-play-state:paused}
 .locked{cursor:default}
@@ -42,63 +64,111 @@ footer b{width:55px;text-align:center}
 p{line-height:19px;color:#636377;margin:9px 0}
 #status{color:#585772;font-size:12px;max-width:275px}
 
-/* Desktop workspace */
-.bar{height:49px;padding:0 16px;background:#fff;color:#272536;border-bottom:1px solid #dedee6}
-.bar button,.rail button,.inspector button{background:transparent;color:#585767;font-weight:normal;font-size:13px;margin:0;padding:7px 10px 0}
-.bar button:hover,.rail button:hover,.inspector button:hover{background:#eeedf6;color:#393258}
-.bar .brand{font-size:16px;margin-right:18px}
-.logo{background:#6245de;color:white;font-size:16px;font-weight:bold;border-radius:8px;width:27px;height:27px;padding-top:4px;text-align:center;margin-right:8px}
-.bar .filename{font-size:12px;color:#565568;max-width:275px;white-space:nowrap;overflow:hidden}
-.bar #export{margin-left:10px;font-weight:bold;padding:7px 14px 0}
-.bar #preview{color:#5441b9;font-weight:bold}
-.rail{height:45px;background:#fff;border-bottom:1px solid #dedee6;padding:0 16px;justify-content:space-between}
-.bar button.on,.rail button.on,.inspector button.on{background:#ede9ff;color:#5039bc;font-weight:bold}
-.rail .divider{height:18px;width:1px;background:#dddce6;margin:0 9px}
-.rail small{color:#777789;letter-spacing:0}
-.workspace{height:calc(100vh - 142px)}
-.explorer{width:244px;background:#f7f7fa;padding:12px;border-right:1px solid #dcdce6}
-.explorer h4{margin:5px 0;color:#656477}
+/* Desktop workspace: dark, panel-based, Adobe-style chrome */
+.field{border:1px solid #d9dae6;padding:6px;border-radius:5px;background:#fff;color:#242437}
+.code{font:12px monospace;background:#f4f5fa;border:1px solid #d9dae6;border-radius:5px;padding:7px}
+.pro{background:#1d1d1d;color:#d2d2d2}
+.pro button{background:transparent;color:#c9c9c9;font:12px sans-serif;height:26px;padding:5px 9px 0;border-radius:4px}
+.pro button:hover{background:#3d3d3d;color:#fff}
+.pro button.on{background:#444;color:#fff}
+.pro .bar #export,.pro #apply,.pro .primary{background:#2d8ceb;color:#fff;font-weight:bold}
+.pro .bar #export:hover,.pro #apply:hover,.pro .primary:hover{background:#4a9df0;color:#fff}
+.pro h4{color:#8e8e8e;font-size:10px;letter-spacing:1px}
+.pro small{color:#8e8e8e}
+.pro p{color:#8e8e8e}
+.pro .field{background:#161616;border:1px solid #3c3c3c;color:#e0e0e0;border-radius:3px;padding:5px 7px}
+.pro .code{background:#161616;border:1px solid #3c3c3c;color:#c4d4e8;border-radius:3px}
+.bar{height:36px;padding:0 12px;background:#1d1d1d;border-bottom:1px solid #0e0e0e}
+.bar .brand{font-size:13px;color:#f0f0f0;margin-right:14px}
+.logo{background:#2d8ceb;color:white;font-size:13px;font-weight:bold;border-radius:5px;width:22px;height:22px;padding-top:3px;text-align:center;margin-right:8px}
+.bar .filename{font-size:12px;color:#9a9a9a;max-width:300px;white-space:nowrap;overflow:hidden}
+.bar #export{margin-left:8px;padding:5px 14px 0}
+.bar #preview{color:#7ab8f5;font-weight:bold}
+.rail{height:40px;background:#2f2f2f;border-bottom:1px solid #151515;padding:0 12px;justify-content:space-between}
+.rail .divider{height:18px;width:1px;background:#4a4a4a;margin:0 8px}
+.rail small{color:#9a9a9a;letter-spacing:0;font-size:11px}
+.workspace{height:calc(100vh - 112px);background:#1d1d1d}
+.pro aside{background:#262626}
+.explorer{width:240px;padding:0 10px 10px;border-right:1px solid #121212}
 .explorer .row{margin:0 0 8px}
-.explorer button{background:transparent;color:#545366;font-weight:normal}
-.explorer button:hover{background:#e8e8f1}
-.explorer .project-row,.explorer .file,.explorer .open-project{display:block;width:100%;text-align:left;height:30px;overflow:hidden;padding:7px 9px 0;font-size:13px}
-.explorer .project-row{font-weight:bold;color:#39374a;margin-top:4px}
-.explorer .current{color:#242235}
-.explorer .file{padding-left:20px;height:28px;margin:1px 0;color:#575568;font-size:12px}
-.explorer .dir{font-weight:bold;color:#494759}
-.explorer .target{background:#e8e8f1}
-.explorer .on{background:#e7e2fc;color:#5137bc;font-weight:bold}
-.explorer .open-project{color:#665190;margin-top:9px;border-top:1px solid #e1e0ea;padding-top:10px;height:36px}
-.explorer .tiny{padding:5px 7px 0;height:26px;color:#56556b}
-.explorer .entry-actions{margin:5px 0 3px;padding-left:7px}
-.entry-actions button{font-size:11px;padding:5px 6px 0;height:24px}
-.explorer .pagination{margin-top:5px;color:#706e82}
-.explorer .pagination button{height:24px;padding-top:4px}
-.inspector{margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #e3e2eb}
-.inspector button{width:50%}
-.workspace .tools h4{margin:8px 0 5px}
+.explorer h4{margin:0;color:#b4b4b4;padding:12px 0 10px;font-size:11px;letter-spacing:1.5px}
+.explorer .head{border-bottom:1px solid #151515;margin:0 0 10px;padding:0}
+.explorer .field{display:block;flex:none;min-width:0;width:158px;height:28px}
+.explorer h4.sub{padding:8px 0 6px;font-size:10px;color:#8e8e8e}
+.explorer .recent{background:#2a3a52}
+.explorer .hint{margin:0 0 8px;font-size:11px;line-height:15px;color:#7d7d7d}
+.explorer .find{background:#363636;color:#d0d0d0;width:50px;height:28px;padding:6px 0 0;text-align:center}
+.explorer .find:hover{background:#2d8ceb;color:#fff}
+.explorer .project-row,.explorer .file,.explorer .open-project,.explorer .comp{display:block;width:100%;text-align:left;height:28px;overflow:hidden;padding:7px 8px 0;font-size:12px;border-radius:3px}
+.explorer .project-row{font-weight:bold;color:#f0f0f0;margin:2px 0 6px;background:#303030;border-bottom:1px solid #151515;border-radius:3px}
+.explorer .project-row:hover{background:#3a3a3a}
+.explorer .file{padding-left:10px;height:26px;margin:1px 0;color:#bdbdbd;font-size:12px;padding-top:6px}
+.explorer .file:hover{background:#333;color:#fff}
+.explorer .dir{font-weight:bold;color:#dcdcdc}
+.explorer .target{background:#333}
+.explorer .on{background:#24456e;color:#fff;font-weight:normal;border-left:2px solid #2d8ceb}
+.explorer .comp{height:26px;margin:1px 0;padding-top:6px;color:#d0d0d0;background:#2f2f2f;cursor:move}
+.explorer .comp:hover{background:#2a4a73;color:#fff}
+.explorer .open-project{color:#7ab8f5;margin-top:12px;border:1px solid #3a4a60;padding-top:7px;height:30px;text-align:center}
+.explorer .open-project:hover{background:#24456e;color:#fff}
+.explorer .tiny{padding:5px 8px 0;height:24px;color:#bbb;font-size:11px}
+.explorer .entry-actions{margin:0 0 8px;padding:0}
+.entry-actions button{width:32%;font-size:11px;padding:5px 0 0;height:24px;background:#333;border:1px solid #454545;text-align:center}
+.entry-actions button:hover{background:#2d8ceb;border:1px solid #2d8ceb}
+.explorer .pagination{margin-top:6px;color:#8e8e8e;font-size:11px}
+.explorer .pagination button{height:22px;padding-top:3px;background:#333}
+.inspector{margin:0 -12px 8px;padding:0 12px;border-bottom:1px solid #151515;height:34px}
+.inspector button{width:33%;height:34px;padding:10px 0 0;border-radius:0;color:#9a9a9a}
+.pro .inspector button.on{background:transparent;color:#fff;border-bottom:2px solid #2d8ceb}
+.workspace .tools{padding:0 12px 12px;width:284px;border-left:1px solid #121212}
+.workspace .tools h4{margin:10px 0 6px;padding-top:10px;border-top:1px solid #151515}
 .workspace .tools p{font-size:11px;line-height:15px}
 .workspace .tools .row{margin:4px 0}
-.workspace .tools .pick{padding-left:8px}
+.workspace .tools .pick{padding-left:8px;color:#c4c4c4;height:24px;padding-top:4px;border-radius:3px}
+.workspace .tools .pick.on{background:#2a4a73;color:#fff;font-weight:normal}
+.workspace .tools .row button{background:#363636}
+.workspace .tools .pair2 button{width:34px;margin-left:4px;padding:4px 0 0;height:22px}
+.workspace .tools .presets{display:block;border:1px solid #1a1a1a;background:#202020;border-radius:3px;padding:2px}
+.workspace .tools .wide{width:100%;font-size:11px}
+.workspace .tools .row button:hover{background:#474747}
+.workspace .tools .row button.on{background:#2d8ceb;color:#fff}
 .workspace .tools .step button{height:24px;padding-top:4px}
 .workspace .tools .step{margin:3px 0}
-.workspace .tools .layer-pages{margin-top:0}
-.workspace section{background:#ebebf1}
+.workspace .tools .step b{color:#e8e8e8;font-weight:normal}
+.workspace .tools .paint button{border:1px solid #0d0d0d}
+.workspace .tools #apply{background:#2d8ceb;color:#fff}
+.workspace .tools strong{color:#f0f0f0;font-size:14px}
+.pro section{background:#383838}
+.pro article{box-shadow:0 6px 28px #000000aa}
+.pro .active{outline:1px solid #2d8ceb;outline-offset:2px}
+.pro .handle{background:#2d8ceb;border:1px solid white;border-radius:1px}
+.pro #rotate{background:#fff;border:2px solid #2d8ceb;border-radius:7px}
+.pro footer{height:34px;padding:0 10px;background:#2f2f2f;border-top:1px solid #151515}
+.pro footer button{margin:0 2px;height:24px;padding:4px 8px 0}
+.pro footer .tab{width:90px;background:#3a3a3a;border-radius:4px 4px 0 0;color:#bbb}
+.pro footer .tab.on{background:#4a4a4a;color:#fff;border-bottom:2px solid #2d8ceb}
+.pro footer b{color:#d8d8d8;font-weight:normal;width:50px}
+.pro #status{color:#9a9a9a;font-size:11px}
 .cover{position:absolute;left:0;top:0;width:100vw;height:100vh;z-index:100}
-.dim{background:#17122e55}
-.popup{position:absolute;background:#fff;z-index:101;border:1px solid #dfdeea;box-shadow:0 12px 32px #1c19342b;border-radius:10px}
-.menu{top:44px;width:224px;padding:6px}
-.menu.file{left:151px}.edit{left:199px}.view{left:246px}
-.command,.folder-row{display:block;width:100%;height:33px;background:white;font-weight:normal;font-size:13px;text-align:left;overflow:hidden;padding:8px 12px 0}
+.dim{background:#000000aa}
+.popup{position:absolute;background:#fff;z-index:101;border:1px solid #dfdeea;border-radius:10px}
+.pro .popup{background:#2f2f2f;border:1px solid #4a4a4a;box-shadow:none;border-radius:6px;color:#e0e0e0}
+.menu{top:34px;width:210px;padding:4px}
+.menu.file{left:130px}.edit{left:174px}.view{left:220px}
+.command,.folder-row{display:block;width:100%;height:30px;background:white;font-weight:normal;font-size:13px;text-align:left;overflow:hidden;padding:8px 12px 0}
+.pro .command,.pro .folder-row{background:transparent;color:#d8d8d8;font-size:12px;height:28px;padding:7px 12px 0;border-radius:3px}
+.pro .command:hover,.pro .folder-row:hover{background:#2d8ceb;color:#fff}
 .split{border-top:1px solid #eae9f1}
+.pro .split{border-top:1px solid #444}
 .dialog{width:460px;padding:20px;left:calc(50% - 230px);top:132px}
 .dialog p{margin:8px 0;overflow:hidden}
-.dialog .primary{background:#6046db;color:white}
-.dialog .error{color:#a12848}
-.dialog .folder-row{height:29px;padding-top:6px}
+.dialog .error{color:#ff7a8e}
+.dialog .folder-row{height:27px;padding-top:6px}
 .dialog .actions{margin:15px 0 0}
-@media(max-width:1120px){.bar .filename{max-width:230px}.rail small{display:none}.rail button{font-size:12px;padding:7px 7px 0}.bar button{padding:7px 7px 0}.explorer{width:232px}}
-</style></head><body>
+.pro .dialog button{background:#3d3d3d}
+.pro .dialog .primary{background:#2d8ceb}
+@media(max-width:1120px){.bar .filename{max-width:200px}.rail small{display:none}.pro button{padding:5px 7px 0}.explorer{width:224px}}
+</style></head><body class="{{if .Desktop}}pro{{end}}">
 {{if .Desktop}}
 <header class="bar">
 <nav><div class="logo">O</div><strong class="brand">OwnDesign</strong><button id="file">File</button><button id="edit">Edit</button><button id="view">View</button></nav>
@@ -106,8 +176,8 @@ p{line-height:19px;color:#636377;margin:9px 0}
 <nav><button id="preview">{{if .Playing}}{{if .Paused}}Resume{{else}}Pause{{end}}{{else}}▷ Preview{{end}}</button>{{if .Playing}}<button id="stop">Stop</button>{{end}}<button id="export">Save HTML</button></nav>
 </header>
 <nav class="rail">
-<nav><button id="files" class="{{if .FilesOpen}}on{{end}}">☰ Explorer</button><div class="divider"></div><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button></nav>
-<nav><small>INSERT</small><button id="add-Box">□ Box</button><button id="add-Circle">○ Circle</button><button id="add-Text">T　Text</button><button id="add-Button">Button</button></nav>
+<nav><button id="files" class="{{if .FilesOpen}}on{{end}}">☰ Explorer</button><button id="library" class="{{if .Library}}on{{end}}">▦ Components</button><div class="divider"></div><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button></nav>
+<nav><small>Open ▦ Components to drag shapes, text and forms onto the artboard</small></nav>
 <nav><small>{{.Title}}　/　{{.Width}} × {{.Height}} px</small></nav>
 </nav>
 {{else}}<header><nav><strong>OwnDesign</strong><button id="drawer">{{if .Drawer}}Insert{{else}}Tree{{end}}</button></nav><small>{{.Title}} / {{.Width}} × {{.Height}} PX</small>
@@ -116,8 +186,8 @@ p{line-height:19px;color:#636377;margin:9px 0}
 {{end}}
 <main class="{{if .Desktop}}workspace{{end}}">
 {{if .FilesOpen}}<aside class="explorer">
-<div class="row"><h4>EXPLORER</h4><button class="tiny" id="refresh-files">Refresh</button></div>
-<div class="row"><input id="search" placeholder="Search designs" value="{{.Query}}" style="display:block;flex:none;min-width:0;width:158px;height:30px;padding:6px;border:1px solid #dfdfe8;border-radius:6px"><button id="search-files" class="tiny">Find</button></div>
+<div class="row head"><h4>EXPLORER</h4><button class="tiny" id="refresh-files">↻ Refresh</button></div>
+<div class="row"><input id="search" class="field" placeholder="Search designs" value="{{.Query}}" style="display:block;flex:none;min-width:0;width:158px;height:28px"><button id="search-files" class="tiny find">Find</button></div>
 {{if .ManyProjects}}<div class="row pagination"><button id="projects-prev">‹</button>Projects<button id="projects-next">›</button></div>{{end}}
 {{range .Projects}}<button class="{{.Class}}" id="{{.ID}}">{{.Name}}</button>
 {{if .Active}}
@@ -127,6 +197,18 @@ p{line-height:19px;color:#636377;margin:9px 0}
 {{if $.Files}}{{else}}<p>{{$.Listing}}</p>{{end}}
 {{end}}{{end}}
 <button class="open-project" id="quick-open">＋ Open project…</button>
+</aside>{{end}}
+{{if .Library}}<aside class="explorer library">
+<div class="row head"><h4>COMPONENTS</h4><button class="tiny" id="lib-clear">Clear</button></div>
+<div class="row"><input id="lib-search" class="field" placeholder="Search components" value="{{.LibQuery}}" style="display:block;flex:none;min-width:0;width:158px;height:28px"><button id="lib-find" class="tiny find">Find</button></div>
+<p class="hint">Drag onto the artboard, or click to add.</p>
+{{if .Recents}}<h4 class="sub">RECENT</h4>
+{{range .Recents}}<button id="{{.ID}}" class="{{.Class}}">{{.Label}}</button>{{end}}
+<h4 class="sub">ALL COMPONENTS</h4>{{end}}
+{{if .NoRecents}}<p>Items you add show up here for quick reuse.</p><h4 class="sub">ALL COMPONENTS</h4>{{end}}
+{{range .Components}}<button id="{{.ID}}" class="{{.Class}}">{{.Label}}</button>{{end}}
+{{if .LibraryEmpty}}<p>No component matches “{{.LibQuery}}”.</p>{{end}}
+{{if .LibraryPaged}}<div class="row pagination"><button id="lib-prev">‹</button><span>{{.LibraryInfo}}</span><button id="lib-next">›</button></div>{{end}}
 </aside>{{end}}
 {{if .Desktop}}{{else}}<aside>{{if .Drawer}}
 <h4>SHEETS</h4>
@@ -145,7 +227,7 @@ p{line-height:19px;color:#636377;margin:9px 0}
 {{if .Layers}}<div class="row trio"><button id="raise">Raise</button><button id="lower">Lower</button><button id="remove">Delete</button></div>
 <div class="row pair"><button id="lock">{{if .Active.Locked}}Unlock{{else}}Lock{{end}}</button><button id="hide">{{if .Active.Hidden}}Show{{else}}Hide{{end}}</button></div>{{end}}
 {{if .Drawer}}<p>Nest into the layer above. Lift to move out.</p>{{else}}<h4>ARTBOARD</h4>
-<div class="row"><input style="display:block;flex:none;min-width:0;max-width:88px;width:88px;height:28px;border:1px solid #d9dae6;padding:5px;border-radius:5px" size="14" id="dimensions" value="{{.Dimensions}}"><input style="display:block;flex:none;min-width:0;max-width:74px;width:74px;height:28px;border:1px solid #d9dae6;padding:5px;border-radius:5px" size="11" id="paper" value="{{.Paper}}"></div>
+<div class="row"><input class="field" style="display:block;flex:none;min-width:0;max-width:88px;width:88px;height:28px" size="14" id="dimensions" value="{{.Dimensions}}"><input class="field" style="display:block;flex:none;min-width:0;max-width:74px;width:74px;height:28px" size="11" id="paper" value="{{.Paper}}"></div>
 <div class="row pair"><button id="board-apply">Apply</button><button id="duplicate">Duplicate</button></div>{{end}}
 </aside>{{end}}
 <section id="canvas"><div id="mat" style="{{.FrameStyle}}"><article id="board" style="{{.BoardStyle}}">
@@ -153,7 +235,7 @@ p{line-height:19px;color:#636377;margin:9px 0}
 {{if .Handles}}<div class="handle" id="resize" style="{{.ResizeStyle}}"></div><div class="handle" id="rotate" style="{{.RotateStyle}}"></div>{{end}}
 </article></div></section>
 <aside class="tools">
-{{if .Desktop}}<nav class="inspector"><button id="tab-design" class="{{if .Drawer}}{{else}}on{{end}}">Design</button><button id="tab-layers" class="{{if .Drawer}}on{{end}}">Layers</button></nav>{{end}}
+{{if .Desktop}}<nav class="inspector"><button id="tab-design" class="{{if .DesignTab}}on{{end}}">Design</button><button id="tab-motion" class="{{if .Motion}}on{{end}}">Effects</button><button id="tab-layers" class="{{if .Drawer}}on{{end}}">Layers</button></nav>{{end}}
 {{if .LayerPanel}}<h4>SHEETS</h4>
 {{range .Tree}}<button id="{{.ID}}" class="{{.Class}}">{{.Label}}</button>{{end}}
 {{if .ManySheets}}<div class="row pair"><button id="sheet-less">Previous</button><button id="sheet-more">Next</button></div>{{end}}
@@ -165,8 +247,23 @@ p{line-height:19px;color:#636377;margin:9px 0}
 {{if .Layers}}<div class="row trio"><button id="raise">Raise</button><button id="lower">Lower</button><button id="remove">Delete</button></div>
 <div class="row pair"><button id="lock">{{if .Active.Locked}}Unlock{{else}}Lock{{end}}</button><button id="hide">{{if .Active.Hidden}}Show{{else}}Hide{{end}}</button></div>{{end}}
 <h4>ARTBOARD</h4>
-<div class="row"><input style="display:block;flex:none;min-width:0;max-width:88px;width:88px;height:28px;border:1px solid #d9dae6;padding:5px;border-radius:5px" size="14" id="dimensions" value="{{.Dimensions}}"><input style="display:block;flex:none;min-width:0;max-width:74px;width:74px;height:28px;border:1px solid #d9dae6;padding:5px;border-radius:5px" size="11" id="paper" value="{{.Paper}}"></div>
+<div class="row"><input class="field" style="display:block;flex:none;min-width:0;max-width:88px;width:88px;height:28px" size="14" id="dimensions" value="{{.Dimensions}}"><input class="field" style="display:block;flex:none;min-width:0;max-width:74px;width:74px;height:28px" size="11" id="paper" value="{{.Paper}}"></div>
 <div class="row pair"><button id="board-apply">Apply</button><button id="duplicate">Duplicate</button></div>
+{{else}}{{if .MotionPanel}}{{if .Layers}}{{with .Active}}<div class="row"><strong>{{.Name}}</strong><small>{{if .Anim}}{{.Anim}}{{else}}no animation{{end}}</small></div>{{end}}
+<h4>ANIMATION PRESET</h4>
+<div class="presets" id="anims">{{range .Anims}}<button id="{{.ID}}" class="pick {{.Class}}">{{.Label}}</button>{{end}}</div>
+<div class="row"><small>{{.AnimInfo}}</small><span class="pair2"><button id="anims-up">▲</button><button id="anims-down">▼</button></span></div>
+<h4>TIMING</h4>
+<div class="row step"><span>Speed</span><button id="speed-dec">−</button><b>{{.Active.SpeedMS}} ms</b><button id="speed-inc">+</button></div>
+<div class="row"><button id="loop" class="wide">{{if .Active.Once}}Plays once · switch to loop{{else}}Loops · switch to play once{{end}}</button></div>
+<h4>SHADOW</h4>
+<div class="row pair"><button id="fx-none">None</button><button id="fx-soft">Soft</button></div>
+<div class="row pair"><button id="fx-lift">Lifted</button><button id="fx-hard">Hard</button></div>
+<h4>CORNERS</h4>
+<div class="row step"><span>Radius</span><button id="radius-dec">−</button><b>{{.Active.Radius}} px</b><button id="radius-inc">+</button></div>
+<div class="row pair"><button id="radius-square">Square</button><button id="radius-pill">Pill</button></div>
+<p>Press ▷ Preview in the top bar to play animations.</p>
+{{else}}<h4>EFFECTS</h4><p>Add or select a layer to animate it.</p>{{end}}
 {{else}}
 
 {{if .Layers}}
@@ -181,13 +278,13 @@ p{line-height:19px;color:#636377;margin:9px 0}
 <div class="row trio"><button id="align">Center</button><button class="{{if .Snap}}on{{end}}" id="snap">Snap 10</button><button class="{{if .Aspect}}on{{end}}" id="aspect">Ratio</button></div>
 <h4>FILL · DRAG OR CLICK</h4>
 <div class="row paint"><button id="coral" aria-label="Coral"></button><button id="ink" aria-label="Ink"></button><button id="lemon" aria-label="Lemon"></button><button id="iris" aria-label="Iris"></button></div>
-<h4>{{if .Active.Image}}ALT TEXT{{else}}TEXT{{end}}</h4><input style="display:block;width:250px;height:30px;padding:6px;border:1px solid #d9dae6;border-radius:5px" size="36" id="content" value="{{.Active.Text}}">
+<h4>{{if .Active.Image}}ALT TEXT{{else}}TEXT{{end}}</h4><input class="field" style="display:block;width:260px;height:28px" size="36" id="content" value="{{.Active.Text}}">
 <div class="row"><small>{{if .Source}}HTML PREVIEW{{else}}INLINE CSS{{end}}</small><button id="source">{{if .Source}}Edit CSS{{else}}View HTML{{end}}</button></div>
-{{if .Source}}<textarea id="markup" readonly style="display:block;width:250px;height:148px;white-space:pre-wrap;overflow:hidden;background:#f4f5fa;border:1px solid #d9dae6;border-radius:5px;font:12px monospace;padding:7px">{{.Markup}}</textarea>{{else}}<textarea style="display:block;width:250px;height:148px;overflow:hidden;white-space:pre-wrap;background:#f4f5fa;border:1px solid #d9dae6;border-radius:5px;font:12px monospace;padding:7px" rows="8" cols="30" id="css">{{.Editor}}</textarea>{{end}}
+{{if .Source}}<textarea id="markup" class="code" readonly style="display:block;width:260px;height:148px;white-space:pre-wrap;overflow:hidden">{{.Markup}}</textarea>{{else}}<textarea class="code" style="display:block;width:260px;height:148px;overflow:hidden;white-space:pre-wrap" rows="8" cols="30" id="css">{{.Editor}}</textarea>{{end}}
 <div class="row"><button id="apply">Apply changes</button><small>{{.Active.W}} × {{.Active.H}}</small></div>
 <p>{{if .Active.Mock}}Mock button · action not implemented{{else}}Square resizes · dot rotates{{end}}<br>Drag empty space to pan.</p>
 {{else}}<h4>BLANK SHEET</h4><p>Drag a shape or a text block from Insert onto your new canvas.</p>{{end}}
-{{end}}</aside></main>
+{{end}}{{end}}</aside></main>
 <footer><nav><button id="prev">‹</button>{{range .Tabs}}<button id="{{.ID}}" class="{{.Class}}">{{.Label}}</button>{{end}}<button id="next">›</button><button id="new">+ Sheet</button></nav>
 <span id="status">{{.Status}}</span><nav><button id="minus">−</button><b>{{.Zoom}}%</b><button id="plus">+</button><button id="center">Reset view</button></nav></footer>
 {{if .Ghost}}<div style="position:absolute;pointer-events:none;color:white;padding:6px 12px;border-radius:5px;{{.GhostStyle}}">{{.Ghost}}</div>{{end}}
@@ -196,14 +293,14 @@ p{line-height:19px;color:#636377;margin:9px 0}
 <div class="popup dialog">
 <strong>{{.DialogTitle}}</strong>
 {{if .Browsing}}
-{{if .Creating}}<p>Project name</p><input id="new-name" placeholder="My project" style="display:block;width:414px;height:34px;border:1px solid #c8c6da;border-radius:6px;padding:7px"><p>Choose the parent folder.</p>{{else}}<p>Choose a folder or enter its path.</p>{{end}}
-<input id="project-path" value="{{.Directory}}" style="display:block;width:414px;height:34px;border:1px solid #c8c6da;border-radius:6px;padding:7px">
+{{if .Creating}}<p>Project name</p><input id="new-name" class="field" placeholder="My project" style="display:block;width:414px;height:32px"><p>Choose the parent folder.</p>{{else}}<p>Choose a folder or enter its path.</p>{{end}}
+<input id="project-path" class="field" value="{{.Directory}}" style="display:block;width:414px;height:32px">
 <div class="row"><button id="browse-up">↑ Parent folder</button><button id="browse-go">Browse path</button></div>
 {{range .Folders}}<button id="{{.ID}}" class="{{.Class}}">{{.Label}}</button>{{end}}
 {{if .ManyFolders}}<div class="row"><button id="browse-prev">Previous</button><button id="browse-next">Next</button></div>{{end}}
 {{else}}
 <p>{{.RootName}} / {{.Folder}}</p>
-<input id="new-name" placeholder="Name" style="display:block;width:414px;height:34px;border:1px solid #c8c6da;border-radius:6px;padding:7px">
+<input id="new-name" class="field" placeholder="Name" style="display:block;width:414px;height:32px">
 {{end}}
 {{if .DialogError}}<p class="error">{{.DialogError}}</p>{{end}}
 <div class="row actions"><button id="cancel">Cancel</button><button id="{{.Dialog}}" class="primary">{{.DialogTitle}}</button></div>

@@ -59,7 +59,9 @@ func TestProjectFolders(t *testing.T) {
 	if s.Path != filepath.Join(root, "card.html") || len(s.Layers) != 0 {
 		t.Fatal("expected blank design", s.Path, s.Status)
 	}
-	click(t, s, "add-Text")
+	s.record()
+	s.insert("Text", 10, 10)
+	s.refresh()
 	if !s.FilesOpen {
 		t.Fatal("insert hid explorer")
 	}
@@ -211,7 +213,9 @@ func TestProjectSessions(t *testing.T) {
 		t.Fatal(s.Root, s.Status, s.DialogError)
 	}
 	click(t, s, "new")
-	click(t, s, "add-Text")
+	s.record()
+	s.insert("Text", 10, 10)
+	s.refresh()
 	click(t, s, "tab-layers")
 	if !s.FilesOpen || !s.Drawer {
 		t.Fatal("explorer should remain visible beside layers")
