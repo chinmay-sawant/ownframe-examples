@@ -124,12 +124,6 @@ func (s *studio) Objects() []item {
 		c := "layer"
 		if i == s.Selected {
 			c += " active"
-			if s.Playing && !s.Reduced && !s.anyAnimated() {
-				c += " preview"
-				if s.Paused {
-					c += " paused"
-				}
-			}
 		}
 		if l.Locked {
 			c += " locked"
@@ -231,6 +225,9 @@ func (s *studio) switchTo(i int) {
 	s.Offset = 0
 }
 func (s *studio) refresh() {
+	if s.Playing && !s.anyAnimated() {
+		s.Playing, s.Paused = false, false
+	}
 	s.Sheets[s.Index] = s.sheet
 	if s.Dirty && s.matchesSaved() {
 		s.Dirty = false
@@ -343,8 +340,8 @@ func (s *studio) GhostStyle() string {
 	return fmt.Sprintf("left:%gpx;top:%gpx;background:%s;", g.x+g.dx, g.y+g.dy, fill)
 }
 
-// anyAnimated reports whether a layer has its own animation. Without one,
-// Preview falls back to pulsing the selection so the control still responds.
+// anyAnimated reports whether any layer has an effect. Preview only plays
+// real effects; it never invents a placeholder animation.
 func (s *studio) anyAnimated() bool {
 	return slices.ContainsFunc(s.Layers, func(l layer) bool { return l.animationCSS() != "" })
 }

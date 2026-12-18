@@ -283,6 +283,12 @@ func TestPanZoomAndInspector(t *testing.T) {
 
 func TestPreview(t *testing.T) {
 	s := setup(t)
+	click(t, s, "preview")
+	if s.Playing || s.Active().Anim != "" {
+		t.Fatal("preview must not play, or invent an animation, when no layer has an effect")
+	}
+	s.Layers[s.Selected].Anim = "pulse"
+	s.refresh()
 	start := s.document()
 	click(t, s, "preview")
 	if !s.Playing || s.Paused {
@@ -301,6 +307,12 @@ func TestPreview(t *testing.T) {
 	}
 	if !bytes.Equal(start, s.document()) {
 		t.Fatal("preview modified document")
+	}
+	s.Reduced, s.Playing = false, true
+	s.Layers[s.Selected].Anim = ""
+	s.refresh()
+	if s.Playing {
+		t.Fatal("removing the last effect should stop the preview")
 	}
 }
 

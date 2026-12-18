@@ -76,6 +76,9 @@ func (s *studio) click(_ context.Context, b ownframe.Box) error {
 			s.page.SetData(s)
 		}
 	}
+	if id != "fx-keep" && !strings.HasPrefix(id, "anim") {
+		s.KeepOnly = false
+	}
 	switch {
 	case id == "drawer":
 		s.Drawer = !s.Drawer
@@ -128,6 +131,10 @@ func (s *studio) click(_ context.Context, b ownframe.Box) error {
 	case id == "source":
 		s.Source = !s.Source
 	case id == "preview" || id == "fx-play":
+		if !s.anyAnimated() {
+			s.Status = "Add an effect first: Effects tab, then pick one"
+			break
+		}
 		if len(s.Layers) == 0 || s.Reduced {
 			s.Status = "Select a layer and enable motion"
 			break
@@ -211,7 +218,16 @@ func (s *studio) click(_ context.Context, b ownframe.Box) error {
 		s.applyBoard()
 	case id == "markup" || id == "content" || id == "css" || id == "lib-search" || id == "anims" || id == "paper" || id == "dimensions":
 		return nil
+	case id == "fx-keep":
+		s.KeepOnly = !s.KeepOnly
+		s.Status = ""
+		if s.KeepOnly {
+			s.Status = "Pick the effect to keep. All others are cleared."
+		}
 	default:
+		if s.keepOnly(id) {
+			break
+		}
 		if !s.edit(id) {
 			return nil
 		}
@@ -520,4 +536,18 @@ func (s *studio) autoplay(id string) {
 	}
 	s.Playing, s.Paused = true, false
 	s.Status = "Playing: " + s.Active().ActiveNames()
+}
+
+// keepOnly finishes "Clear all except…": the effect picked next becomes the
+// layer's only effect, whether or not it was on before.
+func (s *studio) keepOnly(id string) bool {
+	name, ok := strings.CutPrefix(id, "anim-")
+	if _, found := findPreset(name); !s.KeepOnly || !ok || !found || len(s.Layers) == 0 || s.Active().Locked || s.blocked(s.Selected) {
+		return false
+	}
+	s.KeepOnly = false
+	s.record()
+	s.Layers[s.Selected].Anim = name
+	s.autoplay(id)
+	return true
 }

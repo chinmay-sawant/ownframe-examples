@@ -49,7 +49,7 @@ func (s *studio) contextRows(id string) []ownframe.MenuItem {
 			row("tab-motion", "Animation and effects…", "", true),
 		}
 		if l.Anim != "" {
-			rows = append(rows, row("anim-none", "Remove animation", "", free))
+			rows = append(rows, row("fx-clear", "Clear all effects", "", free))
 		}
 		return append(rows, row("lock", lock, "", true), row("hide", hide, "", true), row("remove", "Delete layer", "Del", free))
 	}

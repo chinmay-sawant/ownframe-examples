@@ -26,7 +26,7 @@ type workspace struct {
 	Directory                              string
 	folders                                []string
 	folderOffset                           int
-	Library, Motion, Style                 bool
+	Library, Motion, Style, KeepOnly       bool
 	LibQuery, ctxTarget                    string
 	LibPage, AnimOffset                    int
 	recent                                 []string

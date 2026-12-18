@@ -242,3 +242,71 @@ func TestPresetListScrolls(t *testing.T) {
 		t.Fatal("visible preset row should apply")
 	}
 }
+
+func TestPlayWithoutEffectsDoesNotFlicker(t *testing.T) {
+	s := openDesktop(t)
+	click(t, s, "tab-motion")
+	click(t, s, "fx-play")
+	must(t, s.page.Redraw(t.Context()))
+	for _, l := range s.Layers {
+		if a := box(t, s, "art-"+l.Name).Animations; len(a) != 0 {
+			t.Fatalf("%s runs %d animation(s) though no effect was chosen", l.Name, len(a))
+		}
+	}
+	if s.Playing {
+		t.Fatal("play with no effects should not start")
+	}
+	// Only the layer that has an effect animates; the others stay still.
+	fire(t, s, "anim-fade")
+	s.refresh()
+	must(t, s.page.Redraw(t.Context()))
+	for i, l := range s.Layers {
+		want := 0
+		if i == s.Selected {
+			want = 1
+		}
+		if a := box(t, s, "art-"+l.Name).Animations; len(a) != want {
+			t.Fatalf("%s runs %d animation(s), want %d", l.Name, len(a), want)
+		}
+	}
+}
+
+func TestClearAllAndClearAllExcept(t *testing.T) {
+	s := openDesktop(t)
+	click(t, s, "tab-motion")
+	fire(t, s, "anim-bounce")
+	fire(t, s, "anim-fade")
+	fire(t, s, "anim-spin")
+	s.refresh()
+	must(t, s.page.Redraw(t.Context()))
+	click(t, s, "fx-keep")
+	if !s.KeepOnly {
+		t.Fatal("keep-only should arm")
+	}
+	fire(t, s, "anim-fade")
+	if s.Active().Anim != "fade" || s.KeepOnly {
+		t.Fatalf("expected only fade, got %q (armed %v)", s.Active().Anim, s.KeepOnly)
+	}
+	// Disarms when another control is used first.
+	fire(t, s, "anim-bounce")
+	click(t, s, "fx-keep")
+	fire(t, s, "speed-inc")
+	if s.KeepOnly {
+		t.Fatal("using another control should disarm keep-only")
+	}
+	fire(t, s, "anim-spin")
+	if s.Active().Anim != "fade,bounce,spin" {
+		t.Fatalf("disarmed click should stack, got %q", s.Active().Anim)
+	}
+	s.refresh()
+	must(t, s.page.Redraw(t.Context()))
+	click(t, s, "fx-clear")
+	if s.Active().Anim != "" || s.Playing {
+		t.Fatalf("clear all left %q (playing %v)", s.Active().Anim, s.Playing)
+	}
+	// Undo brings the stack back.
+	must(t, s.page.Edit().Undo(t.Context()))
+	if s.Active().Anim != "fade,bounce,spin" {
+		t.Fatalf("undo restored %q", s.Active().Anim)
+	}
+}

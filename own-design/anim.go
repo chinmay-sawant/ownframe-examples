@@ -264,7 +264,7 @@ func (l *layer) setExtra(name, value string) {
 // for an id it does not own.
 func (l *layer) effect(id string) bool {
 	switch id {
-	case "anim-none":
+	case "anim-none", "fx-clear":
 		l.Anim = ""
 	case "speed-dec":
 		l.Speed = max(minSpeed, l.speed()-speedStep)
