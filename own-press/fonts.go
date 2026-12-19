@@ -55,11 +55,15 @@ var fontFiles = []fontFile{
 // fontFaceFor returns @font-face rules only for the families the given CSS
 // names. Sending all 25 on every redraw made each switch re-read a 5 MB
 // Japanese face the page never used.
-func fontFaceFor(css string) string {
+func (p *press) fontFaceFor(css string) string {
 	var b strings.Builder
 	for _, f := range fontFiles {
 		if strings.Contains(css, `"`+f.Alias+`"`) {
-			fmt.Fprintf(&b, "@font-face{font-family:\"%s\";src:url(\"%s%s\")}\n", f.Alias, fontBase, f.Path)
+			url := p.localFonts[f.Alias]
+			if url == "" {
+				continue
+			}
+			fmt.Fprintf(&b, "@font-face{font-family:\"%s\";src:url(\"%s\")}\n", f.Alias, url)
 		}
 	}
 	return b.String()

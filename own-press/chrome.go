@@ -5,9 +5,8 @@ import (
 	"sync"
 )
 
-// chromeFont is the interface face: a clean grotesque with Liberation as
-// the offline fallback. The reading sheet never inherits it.
-const chromeFont = `"Manrope", "Inter", "Liberation Sans", sans-serif`
+// chromeFont is the interface face: a neutral offline sans serif. The reading sheet never inherits it.
+const chromeFont = `"Liberation Sans", sans-serif`
 
 // chromeCSS styles the studio around the sheet: top bar, rail and status.
 var (
@@ -23,57 +22,59 @@ func chromeCSS() string {
 func buildChromeCSS() string {
 	return fmt.Sprintf(`
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;background:#101216;min-height:100vh}
-body{font:13px %[1]s;color:#e6e8ee}
-.app{position:relative;min-height:100vh;background:#101216}
-.topbar{position:fixed;left:0;right:0;top:0;height:%[2]dpx;z-index:20;display:flex;align-items:center;gap:18px;padding:0 20px;background:#14171d;border-bottom:1px solid #262a33}
-.brand{display:flex;align-items:baseline;gap:3px;width:150px;flex:none}
-.logo{font:30px "Playfair","DM Serif",Georgia,serif;color:#f5efe3;letter-spacing:-.01em}
-.logo2{font:30px "Playfair Italic","Playfair",Georgia,serif;color:#e0a458}
-.editions{display:flex;gap:5px;flex:1;min-width:0}
-button{font:12px %[1]s;color:#cfd3dc;cursor:pointer;border:1px solid #2c313c;background:#1a1e26;border-radius:8px;padding:0 10px;height:32px;display:inline-flex;align-items:center;justify-content:center;gap:5px;line-height:1;transition:background-color .14s ease,color .14s ease,border-color .14s ease}
-button:hover{background:#252a35;color:#ffffff;border-color:#3b4250}
-button:active{background:#2f3542}
-button:focus-visible{border-color:#e0a458}
-.chip{height:34px;padding:0 9px 0 7px;font-weight:bold;font-size:12px}
-.chip i{display:block;width:6px;height:16px;border-radius:2px}
-.chip span{margin-left:3px}
-.chip.on{background:#f3ead8;color:#1a1612;border-color:#f3ead8}
-.chip.on:hover{background:#fff6e3;color:#1a1612}
-.seg{display:flex;flex:none;border:1px solid #2c313c;border-radius:9px;overflow:hidden}
-.segb{border:none;border-radius:0;height:32px;padding:0 14px;background:#171a21}
-.segb.on{background:#e0a458;color:#1a1308;font-weight:bold}
-.segb.on:hover{background:#ecb369;color:#1a1308}
-.themes{display:flex;gap:7px;flex:none;align-items:center}
-.tdot{width:26px;height:26px;padding:0;border-radius:50%%;border:2px solid #3a404c}
-.tdot.on{border-color:#e0a458}
-.t-light{background:#ffffff}
-.t-dark{background:#15181e}
-.t-sepia{background:#e8d6b3}
-.t-paper{background:#f4efe4}
-.rail{position:fixed;left:0;top:%[2]dpx;bottom:%[3]dpx;width:%[4]dpx;z-index:10;padding:14px 12px;display:flex;flex-direction:column;gap:10px;background:#12151b;border-right:1px solid #232730;overflow:hidden}
-.card{border-radius:12px;background:#171b22;border:1px solid #252a34;padding:10px 12px}
-.eyebrow{margin:0 0 7px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#7d8596;font-weight:bold}
-.ed-card{background:#1d222b}
-.edname{margin:0 0 4px;font:24px "Playfair","DM Serif",Georgia,serif;color:#f5efe3;line-height:1.1}
-.tag{margin:0;color:#9aa2b2;line-height:1.4;font-size:12px}
-.row{display:flex;align-items:center;gap:6px;height:30px}
-.lab{width:62px;flex:none;color:#9aa2b2;font-size:12px}
-.val{flex:1;text-align:center;color:#f1f3f8;font-weight:bold;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mini{width:28px;height:26px;padding:0;font-size:15px;border-radius:7px}
-.toggles{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.tog{height:30px;font-size:11px;color:#8b93a4;background:#14171d}
-.tog.on{background:#26303a;color:#9ee0c4;border-color:#3d5a52}
-.keys p{margin:0;color:#7d8596;font-size:11px;line-height:1.5}
+html,body{margin:0;padding:0;background:#e9e7e1;min-height:100vh}
+body{font:13px %[1]s;color:#242724}
+.app{position:relative;min-height:100vh}
+.topbar{position:fixed;left:0;right:0;top:0;height:%[2]dpx;z-index:20;display:flex;align-items:center;gap:14px;padding:0 18px;background:#171d1c}
+.brand{display:flex;align-items:baseline;flex:none}
+.logo,.logo2{font:28px "DM Serif",Georgia,serif;color:#fffcf1}
+.logo2{color:#ffae87}
+button{font:13px %[1]s;color:#282d29;cursor:pointer;border:none;background:transparent;border-radius:3px;padding:0 8px;height:30px;line-height:30px;text-align:center;white-space:nowrap}
+button:hover{background:#deded5}
+button:focus-visible{outline:2px solid #bd6035}
+.editions{flex:1;display:flex;justify-content:center;gap:2px;min-width:0}
+.chip{border-radius:0;height:60px;line-height:58px;color:#d3d7d2;padding:0 7px;border-bottom:3px solid transparent}
+.chip:hover,.segb:hover{color:white;background:#28312f}
+.chip.on{color:#ffba99;border-bottom-color:#ff996e}
+.seg{display:flex;flex:none;background:#2b3330;padding:3px;border-radius:4px}
+.segb{height:26px;line-height:26px;color:#ced2cf;padding:0 9px}
+.segb.on{background:#f6f3ec;color:#171d1c;font-weight:bold}
+.focus{color:#ffd3bd;border:1px solid #a77259;min-width:66px;line-height:28px}
+.focus:hover{background:#49372d}
+.rail{position:fixed;left:0;top:%[2]dpx;bottom:%[3]dpx;width:%[4]dpx;z-index:10;padding:4px 16px 20px;background:#f9f8f4;border-right:1px solid #d1d2ca;overflow-y:auto}
+.card{padding:11px 0;border-bottom:1px solid #d9d9d0}
+.eyebrow{margin:0 0 9px;font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:#61685f;font-weight:bold}
+.ed-card{padding-top:14px}
+.ed-card .eyebrow{color:#994323}
+.edname{margin:0;font:24px "DM Serif",Georgia,serif;line-height:1.13;color:#172421}
+.themes{display:flex;gap:5px}
+.tdot{flex:1;padding:0;font-size:11px;border:1px solid #cccac3;line-height:28px}
+.t-light{background:#fff}
+.t-dark{background:#202529;color:#fff}
+.t-sepia{background:#ead8b9}
+.t-paper{background:#f6f0e4}
+.tdot.t-dark:hover{background:#303633}
+.tdot:hover,.tdot.on{outline:2px solid #ba5934;outline-offset:1px}
+.row{display:flex;align-items:center;gap:4px;height:32px}
+.lab{width:63px;flex:none;color:#414940;font-size:12px}
+.val{flex:1;text-align:center;color:#161c18;font-weight:bold;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini{width:26px;height:26px;line-height:24px;padding:0;font-size:16px;background:#eeeee8;border:1px solid #dedfd8}
+.mini:hover{background:#d6ddd6}
+.toggles{display:flex;flex-wrap:wrap;gap:6px}
+.tog{width:111px;font-size:11px;color:#505751;border:1px solid #cecec7;line-height:28px}
+.tog.on{background:#dce8df;color:#204c3e;border-color:#abc6b5;font-weight:bold}
+.tog.on:hover{background:#c5ddcd}
+.keys{border:none}
+.keys p{margin:0 0 5px;color:#636a63;font-size:11px;line-height:1.5}
 .stage{position:relative;margin-left:%[4]dpx;padding:%[5]dpx %[6]dpx %[7]dpx;min-height:100vh}
-.status{position:fixed;left:0;right:0;bottom:0;height:%[3]dpx;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 18px;background:#14171d;border-top:1px solid #262a33;font-size:11px;color:#8b93a4}
-.check{font-weight:bold;color:#9ee0c4}
-.check.bad{color:#ff8a7a}
-.pager{position:fixed;left:%[4]dpx;right:0;bottom:%[3]dpx;z-index:15;display:flex;align-items:center;justify-content:center;gap:6px;height:52px;background:#14171d;border-top:1px solid #262a33}
-.pager button{height:32px;min-width:34px}
-.pager .pnum.on{background:#e0a458;color:#1a1308;border-color:#e0a458;font-weight:bold}
-.pager .pgap{color:#7d8596;padding:0 4px}
-.pager .pback{margin-left:10px;color:#9ee0c4}
+.status{position:fixed;left:0;right:0;bottom:0;height:%[3]dpx;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;background:#171d1c;color:#d9ddd8;font-size:11px}
+.check{color:#abd8be}
+.check.bad{color:#ff997f}
+.pager{position:fixed;left:%[4]dpx;right:0;bottom:%[3]dpx;z-index:15;display:flex;align-items:center;justify-content:center;gap:6px;height:50px;background:#f9f8f4;border-top:1px solid #cccac3}
+.pager button{height:32px;min-width:32px}
+.pager .pnum.on{background:#19382f;color:#fff}
+.pager .pgap{color:#595f5a;padding:0 4px}
+.pager .pback{margin-left:10px;color:#914326}
 `, chromeFont, topbarPx, statusPx, railPx, topbarPx+stagePad, stagePad, statusPx+stagePad)
 }
 
@@ -82,10 +83,25 @@ button:focus-visible{border-color:#e0a458}
 func sheetCSS() string {
 	return fmt.Sprintf(`
 .press{width:var(--measure,760px);max-width:100%%;margin:0 auto}
-.press.mode-pages{box-shadow:0 14px 36px rgba(0,0,0,.45);border-radius:3px;overflow:hidden}
+.press.mode-pages{margin-bottom:52px}
+.press[lang="en"] .continuous{column-count:1}
+.press .columns{display:flex;align-items:flex-start;gap:var(--gap)}
+.press .column{flex:1;min-width:0}
+.press .column+.column{border-left:1px solid var(--rule);padding-left:calc(var(--gap) / 2);margin-left:calc(var(--gap) / -2)}
+.press.no-rule .column+.column{border:none}
+.press .flow .fig.round .art-bay{background-image:url("penhallow.svg");background-size:cover;background-position:35%% center}
+.press .panorama{display:block;width:100%%;height:auto;margin:0 0 22px}
+.press .flow.opening{column-count:1;column-rule:none;text-align:left;margin:0 0 20px;padding-bottom:18px;border-bottom:1px solid var(--rule)}
+.press.mode-scroll.ed-newspaper .masthead{text-align:left;border:0;padding:0;margin-bottom:20px}
+.press.mode-scroll.ed-newspaper .kicker{border:0;letter-spacing:.2em;padding:0}
+.press.mode-scroll.ed-newspaper .headline{font-size:var(--news-title,2.65em);margin:.18em 0}
+.press.mode-scroll.ed-newspaper .deck{margin:0;max-width:35em;font-size:1.15em}
+.press.mode-scroll.ed-newspaper .byline{border:0;margin:12px 0 0;padding:0;letter-spacing:.13em}
+.press.mode-scroll.ed-fashion .deck{width:auto}
+.press.mode-scroll.ed-fashion .headline{font-size:3.4em}
 .press .sheet{padding:34px 44px 22px}
-.press.mode-pages .sheet{height:%[1]dpx}
-.press.mode-pages .flow{height:%[2]dpx;overflow:hidden}
+.press.mode-pages .sheet{min-height:%[1]dpx}
+.press.mode-pages .flow{min-height:%[2]dpx}
 .press .folio{display:flex;justify-content:space-between;margin-top:14px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
 .press p.cont{text-indent:0}
 .press.no-shape .fig.round{shape-outside:none !important}
@@ -93,4 +109,25 @@ func sheetCSS() string {
 .press.no-hyph .flow{hyphens:none !important}
 .press.no-drop .dc{float:none !important;font-size:inherit !important;line-height:inherit !important;padding:0 !important;color:inherit !important;font-family:inherit !important}
 `, PageFlowPx+120, PageFlowPx)
+}
+
+func (p *press) readerCSS() string {
+	css := chromeCSS() + artCSS() + p.edition().CSS + p.theme().CSS + sheetCSS()
+	if p.theme().ID == "dark" {
+		css += `
+body,.app{background:#080b0f}
+.rail,.pager{background:#11171f;border-color:#313943}
+.card{border-color:#313943}
+.edname,.val,.pager button{color:#f5ede2}
+.lab,.eyebrow,.keys p{color:#c4cbd4}
+.ed-card .eyebrow{color:#efb285}
+.mini,.tog{background:#212933;border-color:#394450;color:#e5e9ed}
+.tog.on{background:#21443e;color:#c9fbea}
+.mini:hover,.tog:hover,.pager button:hover{background:#364651}`
+	}
+	if p.Focus {
+		css += ".rail,.status{display:none}.stage{margin-left:0}.pager{left:0;bottom:0}"
+	}
+
+	return css
 }

@@ -59,7 +59,7 @@ func (p *press) fontName(idx int, own string) string {
 	return fs[idx].Name
 }
 
-// topbarHTML draws the wordmark, edition chips, mode switch and themes.
+// topbarHTML draws the wordmark, edition links, mode switch and reading control.
 func (p *press) topbarHTML() string {
 	var b strings.Builder
 	b.WriteString(`<div class="brand"><span class="logo">Own</span><span class="logo2">Press</span></div>`)
@@ -69,8 +69,7 @@ func (p *press) topbarHTML() string {
 		if i == p.Edition {
 			cls = "chip on"
 		}
-		fmt.Fprintf(&b, `<button id="pick-ed-%s" class="%s" title="%s"><i style="background:%s"></i><i style="background:%s"></i><i style="background:%s"></i><span>%s</span></button>`,
-			e.ID, cls, esc(e.Tagline), e.Swatch[0], e.Swatch[1], e.Swatch[2], esc(shortName(e)))
+		fmt.Fprintf(&b, `<button id="pick-ed-%s" class="%s" title="%s">%s</button>`, e.ID, cls, esc(e.Tagline), esc(shortName(e)))
 	}
 	b.WriteString(`</nav><div class="seg">`)
 	for _, m := range []struct{ id, label string }{{"scroll", "Scroll"}, {"pages", "Pages"}} {
@@ -80,15 +79,11 @@ func (p *press) topbarHTML() string {
 		}
 		fmt.Fprintf(&b, `<button id="mode-%s" class="%s">%s</button>`, m.id, cls, m.label)
 	}
-	b.WriteString(`</div><div class="themes">`)
-	for i, t := range themes() {
-		cls := "tdot t-" + t.ID
-		if i == p.Theme {
-			cls += " on"
-		}
-		fmt.Fprintf(&b, `<button id="pick-th-%s" class="%s" title="%s"></button>`, t.ID, cls, esc(t.Name))
+	label := "Read"
+	if p.Focus {
+		label = "Typeset"
 	}
-	b.WriteString(`</div>`)
+	fmt.Fprintf(&b, `</div><button id="focus-reader" class="focus">%s</button>`, label)
 	return b.String()
 }
 
@@ -96,7 +91,7 @@ func (p *press) topbarHTML() string {
 func shortName(e Edition) string {
 	switch e.ID {
 	case "tokyo":
-		return "Tokyo 縦"
+		return "Tokyo"
 	case "bidi":
 		return "Bidi"
 	}
@@ -107,8 +102,16 @@ func shortName(e Edition) string {
 func (p *press) railHTML() string {
 	var b strings.Builder
 	e := p.edition()
-	fmt.Fprintf(&b, `<section class="card ed-card"><p class="eyebrow">Edition</p><h2 class="edname">%s</h2><p class="tag">%s</p></section>`, esc(e.Name), esc(e.Tagline))
-
+	fmt.Fprintf(&b, `<section class="card ed-card"><p class="eyebrow">Edition %02d / %02d</p><h2 class="edname">%s</h2></section>`, p.Edition+1, len(editions()), esc(e.Name))
+	b.WriteString(`<section class="card"><p class="eyebrow">Paper</p><div class="themes">`)
+	for i, t := range themes() {
+		cls := "tdot t-" + t.ID
+		if i == p.Theme {
+			cls += " on"
+		}
+		fmt.Fprintf(&b, `<button id="pick-th-%s" class="%s">%s</button>`, t.ID, cls, esc(t.Name))
+	}
+	b.WriteString(`</div></section>`)
 	b.WriteString(`<section class="card"><p class="eyebrow">Typeface</p>`)
 	for _, f := range []struct {
 		id, label string
@@ -116,7 +119,7 @@ func (p *press) railHTML() string {
 		own       string
 	}{
 		{"body", "Body", p.BodyFont, e.BodyFont},
-		{"head", "Head", p.HeadFont, "Edition"},
+		{"head", "Title", p.HeadFont, "Edition"},
 	} {
 		name := p.fontName(f.idx, f.own)
 		fmt.Fprintf(&b, `<div class="row"><span class="lab">%s</span><button id="font-%s-prev" class="mini">‹</button><span class="val fv">%s</span><button id="font-%s-next" class="mini">›</button></div>`,
@@ -145,7 +148,7 @@ func (p *press) railHTML() string {
 		fmt.Fprintf(&b, `<button id="tg-%s" class="%s">%s</button>`, t.id, cls, t.label)
 	}
 	b.WriteString(`</div></section>`)
-	b.WriteString(`<section class="card keys"><p class="eyebrow">Keys</p><p>← → page or scroll · [ ] edition · T theme · M mode · Home End · Backspace last spot</p></section>`)
+	b.WriteString(`<section class="card keys"><p class="eyebrow">Shortcuts</p><p>[ ] Editions &nbsp; T Paper &nbsp; M Mode &nbsp; F Read</p></section>`)
 	return b.String()
 }
 
@@ -154,6 +157,9 @@ func (p *press) pressVars() string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "--cols:%d;--fs:%dpx;--lh:%.2f;--measure:%dpx;--gap:%dpx;--indent:%.1f;--track:%.3fem;--vh:%dpx;",
 		p.cols(), p.FS, p.lh(), p.sheetWidth(), p.Gap, float64(p.Indent)/10, float64(p.Track)/1000, PageFlowPx)
+	if p.sheetWidth() < 820 {
+		b.WriteString("--news-title:2.15em;")
+	}
 	if p.BodyFont >= 0 {
 		b.WriteString("--body-font:" + fontFamilies()[p.BodyFont].Stack + ";")
 	}
@@ -196,25 +202,36 @@ func (p *press) pressHTML() (markup string, audit string) {
 		pages := p.paged()
 		pg := clampPage(p.Pg, len(pages))
 		b.WriteString(`<div class="sheet paged">`)
+		var pageBlocks []Block
 		for _, it := range pages[pg] {
 			if it.Block == 0 {
 				continue
 			}
-			body.WriteString(pageItemHTML(a.Blocks[it.Block-1], it))
+			blk := a.Blocks[it.Block-1]
+			blk.HTML = pageItemHTML(blk, it)
+			pageBlocks = append(pageBlocks, blk)
 		}
 		if pg == 0 {
 			b.WriteString(mastheadHTML(a))
 		}
-		b.WriteString(`<div class="flow">`)
+		body.WriteString(p.articleBody(pageBlocks))
+		b.WriteString(`<div class="flow continuous">`)
 		b.WriteString(body.String())
 		fmt.Fprintf(&b, `</div><footer class="folio"><span class="folio-l">%s</span><span class="folio-r">%d / %d</span></footer></div>`, esc(a.Title), pg+1, len(pages))
 		b.WriteString(`</div>`)
 		return b.String(), body.String()
 	}
-	b.WriteString(`<div class="sheet">` + mastheadHTML(a) + `<div class="flow">`)
-	for _, blk := range a.Blocks {
-		body.WriteString(blk.HTML)
+	b.WriteString(`<div class="sheet">` + mastheadHTML(a))
+	if a.ID == "coast" {
+		b.WriteString(`<img class="panorama" src="penhallow.svg" alt="A fishing boat leaving Penhallow at sunrise"/>`)
 	}
+	blocks := a.Blocks
+	if a.ID == "coast" && len(blocks) > 0 {
+		body.WriteString(`<div class="flow opening">` + blocks[0].HTML + `</div>`)
+		blocks = blocks[1:]
+	}
+	body.WriteString(`<div class="flow continuous">`)
+	body.WriteString(p.articleBody(blocks))
 	b.WriteString(body.String())
 	fmt.Fprintf(&b, `</div><footer class="folio"><span class="folio-l">%s</span><span class="folio-r">%s</span></footer></div></div>`, esc(a.Title), esc(a.Byline))
 	return b.String(), body.String()

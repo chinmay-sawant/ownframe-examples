@@ -7,16 +7,21 @@ package main
 
 import (
 	"context"
+	_ "embed"
 	"flag"
 	"fmt"
 	"io"
 	"log"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/chinmay-sawant/ownframe"
 )
 
 //go:generate go run github.com/chinmay-sawant/ownframe/cmd/ownframegen -in press.html -out press_gen.go -pkg main -type PressView
+
+//go:embed harbour.svg
+var harbourArt []byte
 
 // renderView builds the whole screen from the reader state.
 func renderView(out io.Writer, data any) error {
@@ -30,25 +35,33 @@ func renderView(out io.Writer, data any) error {
 
 // view assembles the template fields.
 func (p *press) view() *PressView {
-	css := chromeCSS() + artCSS() + p.edition().CSS + p.theme().CSS + sheetCSS()
-	css = fontFaceFor(css+p.pressVars()) + css
+	css := p.readerCSS()
+	css = p.fontFaceFor(css+p.pressVars()) + css
 	markup, body := p.pressHTML()
 	markup += p.pagerHTML()
 	a := p.article()
 	check, cls := p.checkLine(body)
-	pos := "start"
+	pos := "Opening"
 	if p.Pos > 0 && p.Pos <= len(a.Blocks) {
-		pos = a.Blocks[p.Pos-1].ID
+		pos = fmt.Sprintf("Block %d of %d", p.Pos, len(a.Blocks))
+	}
+	length := fmt.Sprintf("%d words", wordCount(a))
+	if a.Vertical {
+		count := 0
+		for _, block := range a.Blocks {
+			count += utf8.RuneCountInString(strings.TrimSpace(stripTags(block.HTML)))
+		}
+		length = fmt.Sprintf("%d characters", count)
 	}
 	return NewPressView().
 		WithCSS(css).
 		WithTopbarHTML(p.topbarHTML()).
 		WithRailHTML(p.railHTML()).
 		WithPressHTML(markup).
-		WithStatusLeft(fmt.Sprintf("%s · %s · %d words", p.edition().Name, strings.ToUpper(p.Mode[:1])+p.Mode[1:], wordCount(a))).
+		WithStatusLeft(fmt.Sprintf("%s · %s · %s", p.edition().Name, strings.ToUpper(p.Mode[:1])+p.Mode[1:], length)).
 		WithStatusCheck(check).
 		WithCheckClass(cls).
-		WithStatusRight(fmt.Sprintf("%d columns · %d px · reading at %s", p.cols(), p.sheetWidth(), pos))
+		WithStatusRight(fmt.Sprintf("%d col · %d px · %s", p.cols(), p.sheetWidth(), pos))
 }
 
 // checkLine is the PRESS-10 readout: paragraph ids against the article.
@@ -89,6 +102,10 @@ func newPress(devtools, perf bool) (*press, error) {
 		return nil, err
 	}
 	p := newPressState()
+	if err := p.startFonts(); err != nil {
+		return nil, fmt.Errorf("start embedded font service: %w", err)
+	}
+	pg.SetImage("penhallow.svg", harbourArt)
 	p.page = pg
 	pg.Handle(ownframe.Handlers{Click: p.click, KeyDown: p.key})
 	pg.SetData(p)
@@ -125,6 +142,11 @@ func (p *press) setEdition(i int) {
 	p.relayout()
 }
 
+func (p *press) toggleFocus() {
+	p.Focus = !p.Focus
+	p.relayout()
+}
+
 func (p *press) setMode(m string) {
 	if m == p.Mode {
 		return
@@ -157,7 +179,7 @@ func (p *press) click(_ context.Context, b ownframe.Box) error {
 	case strings.HasPrefix(id, "pick-ed-"):
 		for i, e := range editions() {
 			if "pick-ed-"+e.ID == id {
-				p.setEdition(i)
+				return p.requestEdition(i)
 			}
 		}
 	case strings.HasPrefix(id, "pick-th-"):
@@ -181,6 +203,8 @@ func (p *press) click(_ context.Context, b ownframe.Box) error {
 		if _, err := fmt.Sscanf(id, "pg-go-%d", &n); err == nil {
 			p.goPage(n - 1)
 		}
+	case id == "focus-reader":
+		p.toggleFocus()
 	case id == "mode-scroll":
 		p.setMode("scroll")
 	case id == "mode-pages":
@@ -229,6 +253,8 @@ func (p *press) key(_ context.Context, key string) error {
 	k := strings.ToLower(key)
 	p.syncPos()
 	switch k {
+	case "f":
+		p.toggleFocus()
 	case "right", "pagedown", "space":
 		if p.Mode == "pages" {
 			p.goPage(p.Pg + 1)
@@ -260,9 +286,9 @@ func (p *press) key(_ context.Context, key string) error {
 	case "backspace":
 		p.returnToLast()
 	case "]":
-		p.setEdition(p.Edition + 1)
+		return p.requestEdition(p.targetEdition()+1)
 	case "[":
-		p.setEdition(p.Edition - 1)
+		return p.requestEdition(p.targetEdition()-1)
 	case "t":
 		p.Theme = (p.Theme + 1) % len(themes())
 	case "m":
@@ -281,13 +307,14 @@ func (p *press) key(_ context.Context, key string) error {
 func main() {
 	web := flag.Bool("web", false, "serve in a browser")
 	addr := flag.String("addr", "127.0.0.1:8212", "web address")
-	devtools := flag.Bool("dev", true, "developer tools dock (F12 toggles); -dev=false disables F12 too")
+	devtools := flag.Bool("dev", false, "developer tools dock (F12 toggles); -dev=false disables F12 too")
 	perf := flag.Bool("perf", false, "record pipeline and frame timings")
 	flag.Parse()
 	app, err := newPress(*devtools, *perf)
 	if err != nil {
 		log.Fatal(err)
 	}
+	defer app.closeFonts()
 	ctx := context.Background()
 	if *web {
 		if err := ownframe.ServeWithOptions(ctx, app.page, *addr, ownframe.ServeOptions{InsecureAllowPprof: *perf}); err != nil {

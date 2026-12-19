@@ -364,24 +364,14 @@ const tokyoCSS = `& {--tk-red:#c8321e}
 & .deck{font-size:1.05em;line-height:1.7;color:var(--muted);letter-spacing:.04em}
 & .byline{font-family:@M;font-size:.8em;letter-spacing:.2em;color:var(--muted)}
 & .byline::before{content:"\5370";display:inline-block;background:var(--tk-red);color:#fff;font-size:.8em;padding:.1em .3em;margin-right:.8em;letter-spacing:0}
-& .flow{writing-mode:vertical-rl;text-orientation:mixed;column-count:1;column-gap:0;column-rule:none;height:var(--vh,420px);line-break:strict;font-variant-east-asian:proportional-width;text-autospace:normal;hyphens:manual;text-align:justify;letter-spacing:.04em}
-& .flow p{margin:0;text-indent:calc(var(--indent,1)*1em)}
-& .flow p+p{margin:0;text-indent:calc(var(--indent,1)*1em)}
-& .flow h2{font-family:@H;font-size:1.25em;letter-spacing:.2em;margin:0 1.6em 0 .6em;padding:0;color:var(--tk-red);border:0;text-indent:0}
-& .flow h2::before{content:"\25A0";font-size:.6em;margin-bottom:.6em;display:block}
-& figure.fig{margin:0 1.4em;padding:0}
-& .fig.round{float:none;width:auto;shape-outside:none;margin:0 1.4em}
-& .fig .art{width:160px;height:160px;min-height:0}
-& .fig.round .art{width:112px;height:112px}
-& figcaption{font-family:@M;font-size:.78em;letter-spacing:.1em;color:var(--muted)}
-& .fig.round figcaption{width:auto;text-align:left;font-size:.78em}
-& blockquote.pull{margin:0 1.6em;padding:0 .8em 0 0;border-right:3px solid var(--tk-red);font-family:@H;font-size:1.15em;line-height:1.7;letter-spacing:.1em}
-& ul,& ol.counted{margin:0 1.4em;padding:0}
-& ul{list-style:none}
-& ul li::before{content:"\30FB";color:var(--tk-red)}
-& ol.counted li{padding-left:0;padding-top:2.4em;margin:0 .4em;break-inside:avoid}
-& ol.counted li::before{left:0;top:0;font-size:.9em}
-& table.data{width:auto;margin:0 1.4em;font-size:.82em}
+& .flow{column-count:1;column-rule:none;hyphens:manual;letter-spacing:0}
+& .jp-band{position:relative;margin:0 0 22px}
+& .jp-line{position:absolute;top:0;white-space:pre;text-align:center}
+& .jp-h2{font-family:var(--head-font,@H);font-weight:bold;color:var(--tk-red);border-top:3px solid var(--tk-red)}
+& .jp-quote{font-family:var(--head-font,@H);color:var(--muted)}
+& .fig.round{float:none;width:auto;shape-outside:none;display:flex;align-items:center;gap:20px;padding:12px;margin:12px 0 22px}
+& .fig.round .art{width:90px;height:90px;flex:none}
+& .fig.round figcaption{font-family:@M;width:auto;text-align:left;font-size:.85em}
 & .folio{font-family:@M;letter-spacing:.2em}
 `
 

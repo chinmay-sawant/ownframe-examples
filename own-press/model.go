@@ -10,8 +10,8 @@ import (
 )
 
 // Window and page geometry. The engine cannot measure text, so pagination
-// is planned from these numbers (see paginate.go) and the paged sheet clips
-// to PageFlowPx, which keeps the plan honest.
+// is planned from these numbers (see paginate.go) and the sheet grows when
+// a section takes more space than the estimate.
 const (
 	windowWidth   = 1280
 	windowHeight  = 820
@@ -21,16 +21,32 @@ const (
 	railPx        = 264
 	statusPx      = 30
 	stagePad      = 26
-	// PageFlowPx is the height of the multicol flow on one printed page.
+	// PageFlowPx is the target height of the multicol flow on one printed page.
 	PageFlowPx = 470
 )
 
 // stage is the reading area the sheet lives in.
-func stageWidth() int { return windowWidth - railPx - 2*stagePad }
+func (p *press) stageWidth() int {
+	w := windowWidth
+	if p.page != nil {
+		if width, _ := p.page.Size(); width > 0 {
+			w = width
+		}
+	}
+	if !p.Focus {
+		w -= railPx
+	}
+	return max(360, w-2*stagePad)
+}
 
 // press holds every piece of reader state.
 type press struct {
-	page *ownframe.Page
+	page          *ownframe.Page
+	Focus         bool
+	pending       *int
+	restoreNotice func(*ownframe.Display)
+	localFonts    map[string]string
+	closeFonts    func() error
 
 	Edition int    // index into editions()
 	Theme   int    // index into themes()
@@ -61,7 +77,7 @@ func newPressState() *press {
 	return &press{
 		Edition: 0, Theme: 0, Mode: "scroll", Back: -1,
 		BodyFont: -1, HeadFont: -1,
-		FS: 17, LH: 150, Measure: 760, Gap: 32, Indent: 0, Track: 0,
+		FS: 17, LH: 150, Measure: 900, Gap: 32, Indent: 0, Track: 0,
 	}
 }
 
@@ -87,7 +103,7 @@ func (p *press) lh() float64 { return float64(p.LH) / 100 }
 // sheetWidth is the used reading width, clamped to the stage.
 func (p *press) sheetWidth() int {
 	w := p.Measure
-	if sw := stageWidth(); w > sw {
+	if sw := p.stageWidth(); w > sw {
 		w = sw
 	}
 	return w
@@ -136,7 +152,11 @@ func (p *press) paged() [][]PageItem {
 	s := p.spec()
 	key := fmt.Sprintf("%s|%v", p.article().ID, s)
 	if key != p.pagesKey || p.pages == nil {
-		p.pages = paginate(p.workBlocks(), s)
+		if p.Vertical() {
+			p.pages = p.verticalPages()
+		} else {
+			p.pages = paginate(p.workBlocks(), s)
+		}
 		p.pagesKey = key
 	}
 	return p.pages
