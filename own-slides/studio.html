@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>OwnSlides</title>
+<style>
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;width:100%;height:100%;background:#000000;color:#dcdcdc;font-family:sans-serif;font-size:12px;overflow:hidden;}
+  .app{display:flex;flex-direction:column;width:100%;height:100%;}
+
+  {{.ComponentCSS}}
+
+  /* Top toolbar — calm borderless desktop chrome */
+  .topbar{height:52px;background:#080808;border-bottom:1px solid #292929;display:flex;align-items:center;gap:4px;padding:0 12px;flex-shrink:0;}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:#f0f0f0;margin-right:6px;}
+  .brand-mark{width:26px;height:26px;border-radius:7px;background:#86efd0;color:#00160f;font-size:16px;font-weight:800;line-height:26px;text-align:center;}
+  .sep{width:1px;height:18px;background:#333333;margin:0 6px;}
+  .spacer{flex:1;}
+
+  /* Main 3-column studio workspace */
+  .main{flex:1;display:flex;min-height:0;overflow:hidden;}
+
+  /* Left sidebar: slide strip */
+  .sidebar{width:196px;background:#0b0b0b;border-right:1px solid #262626;display:flex;flex-direction:column;padding:12px 10px;gap:9px;overflow:hidden;flex-shrink:0;}
+  .os-row{display:flex;flex-wrap:wrap;gap:4px;}
+  .os-grid2{display:flex;gap:8px;}
+  .os-grid2 .os-field{flex:1;}
+  .os-hint{font-size:12px;color:#bdbdbd;line-height:1.45;}
+
+  /* Center stage canvas + private notes bar */
+  .center{flex:1;display:flex;flex-direction:column;min-width:0;background:#000000;}
+  .stage-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto;position:relative;}
+  .stage{position:relative;border-radius:6px;overflow:hidden;outline:1px solid #333333;flex-shrink:0;}
+  .stage-el{cursor:pointer;}
+  .stage-el.selected{outline:1.5px solid #62dfbf;outline-offset:1px;}
+  .handle{position:absolute;width:14px;height:14px;border-radius:3px;background:#62dfbf;border:2px solid #ffffff;z-index:20;cursor:nwse-resize;box-shadow:0 2px 6px rgba(0,0,0,0.45);}
+  .handle.rot{border-radius:7px;background:#000000;border-color:#62dfbf;cursor:grab;}
+
+  .notes-bar{height:72px;background:#080808;border-top:1px solid #292929;padding:7px 14px 8px;display:flex;flex-direction:column;gap:3px;flex-shrink:0;}
+  .notes-label{font-size:12px;font-weight:600;color:#d5d5d5;}
+  .notes-input{width:100%;flex:1;background:transparent;color:#d8d8d8;border:none;padding:2px 0;font-size:12px;font-family:sans-serif;resize:none;}
+
+  /* Right inspector */
+  .inspector{width:274px;background:#0b0b0b;border-left:1px solid #262626;display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;}
+  .tabs{display:flex;padding:6px;gap:3px;border-bottom:1px solid #262626;background:#0b0b0b;flex-shrink:0;}
+  .panel{flex:1;min-height:0;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;}
+
+  /* Bottom timeline bar */
+  .timeline{height:46px;background:#080808;border-top:1px solid #292929;display:flex;align-items:center;gap:6px;padding:0 12px;flex-shrink:0;}
+  .chart-fields .os-field{width:122px;}
+  .chart-fields:empty{display:none;}
+  .scrub{position:relative;width:128px;height:6px;background:#353535;border-radius:3px;margin:0 9px;}
+  .scrub-fill{height:6px;border-radius:3px;background:#62dfbf;}
+  .scrub-knob{position:absolute;top:-4px;margin-left:-7px;width:14px;height:14px;border-radius:7px;background:#baffeb;}
+  .scrub-hit{position:absolute;top:-10px;left:0;width:100%;height:26px;display:flex;}
+  .scrub-stop{flex:1;height:26px;cursor:pointer;}
+  .grid-overlay{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;background-image:linear-gradient(rgba(155,165,205,0.24) 1px,transparent 1px),linear-gradient(90deg,rgba(155,165,205,0.24) 1px,transparent 1px);}
+  .tl-time{padding-left:8px;font-size:12px;color:#d5d5d5;font-family:monospace;white-space:nowrap;}
+  .status{font-size:11px;color:#bcbcbc;margin-left:auto;max-width:440px;overflow:hidden;white-space:nowrap;}
+
+  /* Toast notification banner for exports */
+  .toast{position:absolute;bottom:14px;right:14px;max-width:460px;background:#111111;border-left:3px solid #62dfbf;border-radius:6px;padding:10px 12px;box-shadow:0 12px 32px rgba(0,0,0,0.55);display:flex;flex-direction:column;gap:4px;z-index:40;}
+  .toast-top{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:11px;font-weight:700;color:#f0f6fc;}
+  .toast-path{font-size:10px;color:#9cc8f7;font-family:monospace;word-break:break-all;}
+  .toast-close{background:transparent;border:none;color:#94a3b8;font-size:12px;cursor:pointer;padding:0 4px;}
+
+  /* Fullscreen presenter mode — fills entire viewport cleanly */
+  .presenter{width:100%;height:100%;background:#000000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:12px;}
+  .presenter-hud{display:flex;gap:10px;align-items:center;background:#101010;padding:7px 14px;border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,0.55);}
+  .presenter-count{font-size:12px;font-weight:600;color:#e0e0e0;padding:0 10px;white-space:nowrap;min-width:52px;text-align:center;}
+  .presenter-notes{position:fixed;right:24px;bottom:76px;width:340px;max-height:180px;overflow:auto;background:#101010;border-left:3px solid #62dfbf;border-radius:6px;padding:12px 14px;color:#e4e4e4;font-size:12px;line-height:1.5;box-shadow:0 12px 32px rgba(0,0,0,0.5);}
+
+  .filmstrip{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:5px;}
+  .slide-actions{border-top:1px solid #292929;padding-top:10px;height:77px;}
+  .canvas-bar{height:44px;padding:0 18px;display:flex;align-items:center;gap:8px;background:#050505;border-bottom:1px solid #202020;flex-shrink:0;}
+  .canvas-name{font-size:13px;font-weight:600;color:#efefef;overflow:hidden;white-space:nowrap;flex:1;}
+  .canvas-count{font-size:12px;color:#86efd0;font-weight:600;}
+  .control-group{display:flex;align-items:center;background:#111111;border:1px solid #262626;border-radius:8px;padding:2px;gap:2px;flex-shrink:0;}
+  .control-group .os-btn{height:26px;line-height:26px;min-width:27px;padding:0 7px;border:none;}
+  .canvas-bar .os-btn{font-size:12px;}
+  .theme-name{font-size:12px;color:#bcbcbc;margin-left:6px;}
+  .sidebar .os-row,.sidebar .os-section-hdr{flex-shrink:0;}
+  .layouts{height:66px;}
+  .slide-actions .os-btn{width:85px;padding:0;}
+  .layer-actions .os-btn,.motion-options .os-btn{width:80px;padding:0;}
+  .motion-options .os-btn{font-size:11px;}
+  .panel > *{flex-shrink:0;}
+  .topbar .os-btn-ghost{padding:0 6px;}
+  .topbar .os-btn-secondary{padding:0 9px;}
+  .timeline .os-btn-ghost:hover{background:#242424;}
+  .timeline .os-active{background:#15392e;color:#a2ffde;}
+  .layouts .os-btn{width:55px;padding:0;}
+  .tools .os-btn{width:80px;padding:0;}
+  .align-tools .os-btn{width:59px;padding:0;font-size:12px;}
+  .preset{height:54px;line-height:54px;border:none;border-radius:7px;font-size:12px;font-weight:600;text-align:left;padding-left:12px;cursor:pointer;}
+  .preset:hover,.preset.current{outline:2px solid #62dfbf;outline-offset:1px;}
+  {{.Keyframes}}
+</style>
+</head>
+<body>
+{{if .NotPresenting}}
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">S</span>OwnSlides</div>
+    <div class="sep"></div>
+    <button id="tab-presets" class="os-btn os-btn-secondary">Presets</button>
+    <span class="theme-name">{{.ThemeName}}</span>
+    <div class="spacer"></div>
+    <div class="control-group">
+      <button id="{{.UndoBtn.ID}}" class="{{.UndoBtn.Class}}">{{.UndoBtn.Label}}</button>
+      <button id="{{.RedoBtn.ID}}" class="{{.RedoBtn.Class}}">{{.RedoBtn.Label}}</button>
+    </div>
+    <div class="sep"></div>
+    <button id="{{.SaveBtn.ID}}" class="{{.SaveBtn.Class}}">{{.SaveBtn.Label}}</button>
+    <button id="{{.ExportHTMLBtn.ID}}" class="{{.ExportHTMLBtn.Class}}">{{.ExportHTMLBtn.Label}}</button>
+    <button id="{{.ExportMP4Btn.ID}}" class="{{.ExportMP4Btn.Class}}">{{.ExportMP4Btn.Label}}</button>
+    <button id="{{.PresentBtn.ID}}" class="{{.PresentBtn.Class}}">{{.PresentBtn.Label}}</button>
+  </header>
+
+  <div class="main">
+    <aside class="sidebar">
+      <div class="os-section-hdr">Add slide</div>
+      <div class="os-row layouts">{{range .AddTmpls}}<button id="{{.ID}}" class="{{.Class}}">{{.Label}}</button>{{end}}</div>
+      <div class="filmstrip">
+        {{range .Thumbs}}
+        <div id="{{.ID}}" class="{{.Class}}">
+          <div class="os-thumb-row">
+            <span class="os-thumb-num">{{.Number}}</span>
+            <div class="os-thumb-frame" style="background:{{.Bg}};">
+              <div class="os-thumb-bar" style="background:{{.Accent}};"></div>
+              <div class="os-thumb-pv-title" style="color:{{.Ink}};">{{.Preview}}</div>
+              <div class="os-thumb-pv-sub" style="color:{{.Muted}};">{{.Subline}}</div>
+            </div>
+          </div>
+          <div class="os-thumb-info">
+            <span class="os-thumb-title">{{.Title}}</span>
+            <span class="os-thumb-meta">{{.Meta}}</span>
+          </div>
+        </div>
+        {{end}}
+      </div>
+      <div class="os-row slide-actions">{{range .SlideOps}}<button id="{{.ID}}" class="{{.Class}}">{{.Label}}</button>{{end}}</div>
+    </aside>
+
+    <section class="center">
+      <div class="canvas-bar">
+        <span class="canvas-count">{{.SlideNumber}} / {{.SlideCount}}</span>
+        <div class="canvas-name">{{.CanvasTitle}}</div>
+        <div class="control-group">{{range .GuideBtns}}<button id="{{.ID}}" class="{{.Class}}">{{.Label}}</button>{{end}}</div>
+        <div class="control-group">
+          <button id="{{.ZoomOutBtn.ID}}" class="{{.ZoomOutBtn.Class}}">{{.ZoomOutBtn.Label}}</button>
+          <button id="{{.ZoomFitBtn.ID}}" class="{{.ZoomFitBtn.Class}}">{{.ZoomFitBtn.Label}}</button>
+          <button id="{{.ZoomInBtn.ID}}" class="{{.ZoomInBtn.Class}}">{{.ZoomInBtn.Label}}</button>
+        </div>
+      </div>
+      <div class="stage-wrap">
+        <main id="stage" class="stage" style="width:{{.StageW}}px;height:{{.StageH}}px;background:{{.StageBg}};">
+          {{range .StageElems}}
+            <div id="{{.ID}}" class="{{.Class}}" style="{{.Style}}">{{if .IsImage}}<img src="{{.ImgSrc}}" alt="{{.ImgAlt}}" style="{{.ImgStyle}}"/>{{end}}{{if .IsText}}{{.Text}}{{end}}{{.DataHTML}}</div>
+          {{end}}
+          {{if .GridVisible}}<div class="grid-overlay" style="background-size:{{.GridStep}}px {{.GridStep}}px;"></div>{{end}}
+          {{if .HasSel}}
+            <div id="handle-resize" class="handle" style="left:{{.HandleRX}}px;top:{{.HandleRY}}px;"></div>
+            <div id="handle-rotate" class="handle rot" style="left:{{.HandleRotX}}px;top:{{.HandleRotY}}px;"></div>
+          {{end}}
+        </main>
+        {{if .HasToast}}
+        <div class="toast">
+          <div class="toast-top"><span>{{.ToastMsg}}</span><button id="toast-close" class="toast-close">×</button></div>
+          <div class="toast-path">{{.ToastPath}}</div>
+        </div>
+        {{end}}
+      </div>
+      <div class="notes-bar">
+        <div class="notes-label">Speaker notes · Private</div>
+        <textarea id="notes-input" class="notes-input" placeholder="Presenter notes for this slide...">{{.SlideNotes}}</textarea>
+      </div>
+    </section>
+
+    <aside class="inspector">
+      <div class="tabs">
+        {{range .Tabs}}<div id="{{.ID}}" class="{{.Class}}">{{.Label}}</div>{{end}}
+      </div>
+      <div class="panel">
+        {{if .IsPresets}}
+          <div class="os-section-hdr">Starter decks</div>
+          <div class="os-hint">Choosing a preset replaces this deck. Use Undo to restore your work.</div>
+          {{range .Themes}}
+          <button id="{{.ID}}" class="{{.Class}}" style="{{.Style}}">{{.Name}}  /  {{.Tag}}</button>
+          {{end}}
+        {{end}}
+        {{if .IsDesign}}
+          <div class="os-section-hdr">Insert</div>
+          <div class="os-row tools">{{range .InsertBtns}}<button id="{{.ID}}" class="{{.Class}}">{{.Label}}</button>{{end}}</div>
+          <div class="os-section-hdr">Align to slide</div>
+          <div class="os-row align-tools">{{range .AlignBtns}}<button id="{{.ID}}" class="{{.Class}}">{{.Label}}</button>{{end}}</div>
+          {{if .HasElem}}
+            <div class="os-section-hdr">Editing · {{.ElemHdr}}</div>
+            <div class="os-row layer-actions">{{range .ElemOps}}<button id="{{.ID}}" class="{{.Class}}">{{.Label}}</button>{{end}}</div>
+            {{range .DesignFields}}<div class="os-field"><label class="os-label" for="{{.ID}}">{{.Label}}</label><input id="{{.ID}}" class="{{.Class}}" value="{{.Value}}" placeholder="{{.Placeholder}}"/></div>{{end}}
+            <div class="os-row chart-fields">{{range .ChartFields}}<div class="os-field"><label class="os-label" for="{{.ID}}">{{.Label}}</label><input id="{{.ID}}" class="{{.Class}}" value="{{.Value}}"/></div>{{end}}</div>
+            <div class="os-grid2">{{range .DesignRowA}}<div class="os-field"><label class="os-label" for="{{.ID}}">{{.Label}}</label><input id="{{.ID}}" class="{{.Class}}" value="{{.Value}}"/></div>{{end}}</div>
+            <div class="os-grid2">{{range .DesignRowB}}<div class="os-field"><label class="os-label" for="{{.ID}}">{{.Label}}</label><input id="{{.ID}}" class="{{.Class}}" value="{{.Value}}"/></div>{{end}}</div>
+            <div class="os-grid2">{{range .DesignRowC}}<div class="os-field"><label class="os-label" for="{{.ID}}">{{.Label}}</label><input id="{{.ID}}" class="{{.Class}}" value="{{.Value}}"/></div>{{end}}</div>
+            <div class="os-grid2">{{range .DesignRowD}}<div class="os-field"><label class="os-label" for="{{.ID}}">{{.Label}}</label><input id="{{.ID}}" class="{{.Class}}" value="{{.Value}}"/></div>{{end}}</div>
+            {{range .DesignStyle}}<div class="os-field"><label class="os-label" for="{{.ID}}">{{.Label}}</label><input id="{{.ID}}" class="{{.Class}}" value="{{.Value}}" placeholder="{{.Placeholder}}"/></div>{{end}}
+          {{end}}
+        {{end}}
+
+        {{if .IsMaster}}
+          <div class="os-section-hdr">Slide Title</div>
+          <div class="os-field"><label class="os-label">{{.MasterTitle.Label}}</label><input id="{{.MasterTitle.ID}}" class="{{.MasterTitle.Class}}" value="{{.MasterTitle.Value}}"/></div>
+          <div class="os-section-hdr">Master Layout</div>
+          <div class="os-row">{{range .Masters}}<button id="{{.ID}}" class="{{.Class}}">{{.Label}}</button>{{end}}</div>
+          <div class="os-section-hdr">Background Presets</div>
+          <div class="os-row">{{range .BgPresets}}<button id="{{.ID}}" class="{{.Class}}">{{.Label}}</button>{{end}}</div>
+          <div class="os-field"><label class="os-label">{{.BgField.Label}}</label><input id="{{.BgField.ID}}" class="{{.BgField.Class}}" value="{{.BgField.Value}}"/></div>
+        {{end}}
+
+        {{if .IsMotion}}
+          <div class="os-section-hdr">Slide transition</div>
+          <div class="os-row motion-options">{{range .Transitions}}<button id="{{.ID}}" class="{{.Class}}">{{.Label}}</button>{{end}}</div>
+          {{if .HasElem}}{{range .MotionGroups}}
+          <div class="os-section-hdr">{{.Label}}</div>
+          <div class="os-row motion-options">{{range .Buttons}}<button id="{{.ID}}" class="{{.Class}}">{{.Label}}</button>{{end}}</div>
+          {{end}}
+            <div class="os-section-hdr">Timing</div>
+            <div class="os-grid2">{{range .MotionRowA}}<div class="os-field"><label class="os-label" for="{{.ID}}">{{.Label}}</label><input id="{{.ID}}" class="{{.Class}}" value="{{.Value}}"/></div>{{end}}</div>
+            <div class="os-field"><label class="os-label">{{.MotionEasing.Label}}</label><input id="{{.MotionEasing.ID}}" class="{{.MotionEasing.Class}}" value="{{.MotionEasing.Value}}"/></div>
+            <div class="os-grid2">{{range .MotionRowB}}<div class="os-field"><label class="os-label" for="{{.ID}}">{{.Label}}</label><input id="{{.ID}}" class="{{.Class}}" value="{{.Value}}"/></div>{{end}}</div>
+            <div class="os-field"><label class="os-label">{{.MotionComp.Label}}</label><input id="{{.MotionComp.ID}}" class="{{.MotionComp.Class}}" value="{{.MotionComp.Value}}"/></div>
+          {{end}}
+        {{end}}
+
+        {{if .IsData}}
+          <div class="os-section-hdr">Logo &amp; PNG Media</div>
+          <div class="os-hint">Drop any PNG or JPEG onto the window to embed it. Starter slides include generated PNG logo and hero artwork.</div>
+          <div class="os-row">{{range .LogoOps}}<button id="{{.ID}}" class="{{.Class}}">{{.Label}}</button>{{end}}</div>
+          {{if .HasElem}}
+            <div class="os-grid2">{{range .MediaFields}}<div class="os-field"><label class="os-label" for="{{.ID}}">{{.Label}}</label><input id="{{.ID}}" class="{{.Class}}" value="{{.Value}}"/></div>{{end}}</div>
+          {{end}}
+          <div class="os-section-hdr">Video export</div>
+          <span id="{{.FFmpegBadge.ID}}" class="{{.FFmpegBadge.Class}}">{{.FFmpegBadge.Label}}</span>
+          <div class="os-hint">Install in WSL2: sudo apt install -y ffmpeg<br/>Click Export MP4 to render animated frames into an H.264 video.</div>
+          <div class="os-section-hdr">Export History</div>
+          {{if .HasExports}}
+            {{range .Exports}}
+              <div style="padding:6px 8px;background:#030303;border-radius:4px;display:flex;flex-direction:column;gap:2px;">
+                <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#94efcf;"><span>{{.Kind}}</span><span style="color:#8a8a8a;font-weight:500;">{{.Size}} • {{.Time}}</span></div>
+                <div style="font-size:9px;color:#b8b8b8;font-family:monospace;word-break:break-all;">{{.Path}}</div>
+              </div>
+            {{end}}
+          {{else}}
+            <div class="os-hint">No exports yet. Click HTML, Export MP4, or Save above.</div>
+          {{end}}
+        {{end}}
+      </div>
+    </aside>
+  </div>
+
+  <footer class="timeline">
+    <button id="{{.TLPlayBtn.ID}}" class="{{.TLPlayBtn.Class}}">{{.TLPlayBtn.Label}}</button>
+    <button id="{{.TLReplayBtn.ID}}" class="{{.TLReplayBtn.Class}}">{{.TLReplayBtn.Label}}</button>
+    <div class="control-group">
+      <button id="{{.TLStartBtn.ID}}" class="{{.TLStartBtn.Class}}">{{.TLStartBtn.Label}}</button>
+      <button id="{{.TLMidBtn.ID}}" class="{{.TLMidBtn.Class}}">{{.TLMidBtn.Label}}</button>
+      <button id="{{.TLEndBtn.ID}}" class="{{.TLEndBtn.Class}}">{{.TLEndBtn.Label}}</button>
+    </div>
+    <div class="scrub" id="tl-scrub">
+      <div class="scrub-fill" style="width:{{.TimelinePercent}}%;"></div>
+      <div class="scrub-knob" style="left:{{.TimelinePercent}}%;"></div>
+      <div class="scrub-hit">{{range .ScrubStops}}<div id="{{.}}" class="scrub-stop"></div>{{end}}</div>
+    </div>
+    <span class="tl-time">{{.DisplayScrubMs}}ms / {{.TotalAnimMs}}ms</span>
+    <button id="{{.TLReducedBtn.ID}}" class="{{.TLReducedBtn.Class}}">{{.TLReducedBtn.Label}}</button>
+    <span class="status">{{.Status}}</span>
+  </footer>
+</div>
+{{end}}
+
+{{if .Presenting}}
+<div class="presenter">
+  <main class="stage" style="width:{{.PresW}}px;height:{{.PresH}}px;background:{{.StageBg}};{{.TransitionStyle}}">
+    {{range .StageElems}}
+      <div style="{{.Style}}">{{if .IsImage}}<img src="{{.ImgSrc}}" alt="{{.ImgAlt}}" style="{{.ImgStyle}}"/>{{end}}{{if .IsText}}{{.Text}}{{end}}{{.DataHTML}}</div>
+    {{end}}
+  </main>
+  {{if .ShowNotes}}
+  <div class="presenter-notes">
+    <div style="font-size:10px;font-weight:700;color:#62dfbf;margin-bottom:4px;">PRESENTER NOTES</div>
+    {{.SlideNotes}}
+  </div>
+  {{end}}
+  <div class="presenter-hud">
+    <button id="{{.PresPrevBtn.ID}}" class="{{.PresPrevBtn.Class}}">{{.PresPrevBtn.Label}}</button>
+    <span class="presenter-count">{{.SlideNumber}} / {{.SlideCount}}</span>
+    <button id="{{.PresNextBtn.ID}}" class="{{.PresNextBtn.Class}}">{{.PresNextBtn.Label}}</button>
+    <button id="{{.PresNotesBtn.ID}}" class="{{.PresNotesBtn.Class}}">{{.PresNotesBtn.Label}}</button>
+    <button id="{{.PresExitBtn.ID}}" class="{{.PresExitBtn.Class}}">{{.PresExitBtn.Label}}</button>
+  </div>
+</div>
+{{end}}
+</body>
+</html>
