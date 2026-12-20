@@ -150,7 +150,7 @@ func conditionHTML(w *weather) string {
 	curHasClouds := hasCloudsLayer(cond)
 	var b strings.Builder
 	for _, layer := range layers {
-		if layer == "lightning" && !(cond == "storm" && w.Playing && !w.Reduced) {
+		if layer == "lightning" && (cond != "storm" || !w.Playing || w.Reduced) {
 			continue
 		}
 		if layer == "clouds" && !w.Reduced && w.PrevCondition != "" && !prevHasClouds {

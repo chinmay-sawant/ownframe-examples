@@ -267,7 +267,7 @@ func TestCustomLogoPNGSupport(t *testing.T) {
 		t.Fatal(err)
 	}
 	pngPath := filepath.Join(t.TempDir(), "custom-logo.png")
-	if err := os.WriteFile(pngPath, buf.Bytes(), 0o644); err != nil {
+	if err := os.WriteFile(pngPath, buf.Bytes(), 0o600); err != nil {
 		t.Fatal(err)
 	}
 
@@ -378,7 +378,7 @@ func TestStudioScreenshot(t *testing.T) {
 	if len(data) == 0 {
 		t.Fatal("empty PNG from OwnFrame Probe")
 	}
-	if err := os.WriteFile(out, data, 0o644); err != nil {
+	if err := os.WriteFile(out, data, 0o600); err != nil { //nolint:gosec // reason: dev-only screenshot dump to the path the developer names in OWN_SLIDES_SHOT.
 		t.Fatal(err)
 	}
 	t.Logf("Saved UI screenshot: %d bytes -> %s", len(data), out)
@@ -411,7 +411,7 @@ func TestProfilePresent(t *testing.T) {
 	t.Logf("Presenter redraw after click: %v, motion=%+v", time.Since(t1), s.page.Probe().Motion())
 
 	if out := os.Getenv("OWN_SLIDES_PRESENT_SHOT"); out != "" {
-		if err := os.WriteFile(out, s.page.Probe().PNG(), 0o644); err != nil {
+		if err := os.WriteFile(out, s.page.Probe().PNG(), 0o600); err != nil { //nolint:gosec // reason: dev-only screenshot dump to the path the developer names in OWN_SLIDES_PRESENT_SHOT.
 			t.Fatal(err)
 		}
 		t.Logf("Saved presenter screenshot: %s", out)
@@ -469,7 +469,7 @@ func TestAllSlidesScreenshots(t *testing.T) {
 			t.Fatal(err)
 		}
 		out := filepath.Join(dir, s.Deck.Slides[i].ID+".png")
-		if err := os.WriteFile(out, s.page.Probe().PNG(), 0o644); err != nil {
+		if err := os.WriteFile(out, s.page.Probe().PNG(), 0o600); err != nil { //nolint:gosec // reason: dev-only screenshot dump into the directory the developer names in OWN_SLIDES_ALL_DIR.
 			t.Fatal(err)
 		}
 		t.Logf("Captured slide %d (%s) -> %s", i+1, s.Deck.Slides[i].Title, out)

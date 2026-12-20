@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strconv"
 	"strings"
 	"sync"
 )
@@ -92,7 +93,7 @@ func baseCSS(o baseOpts) string {
 	).Replace(b)
 }
 
-func itoa(n int) string { return string(rune('0' + n)) }
+func itoa(n int) string { return strconv.Itoa(n) }
 
 func buildCSS(id string, o baseOpts, extra string) string {
 	css := baseCSS(o) + extra

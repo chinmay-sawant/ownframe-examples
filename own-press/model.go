@@ -196,9 +196,7 @@ func (p *press) returnToLast() {
 	if p.Back < 0 {
 		return
 	}
-	pos := p.Back
-	p.Back = p.Pos
-	p.Pos = pos
+	p.Back, p.Pos = p.Pos, p.Back
 	p.relayout()
 }
 

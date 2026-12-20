@@ -104,7 +104,7 @@ func orbitFrames(front bool) string {
 		case i%2 == 1:
 			op = "0.01"
 		}
-		th := 2 * math.Pi * float64(pct) / 100
+		th := 2 * math.Pi * float64(pct) / fullScale
 		fmt.Fprintf(&b, "%d%%{transform:translate(%.1fpx,%.1fpx);opacity:%s}", pct, orbitA*(math.Cos(th)-1), orbitB*math.Sin(th), op)
 	}
 	return b.String()

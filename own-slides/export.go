@@ -18,6 +18,13 @@ import (
 	"github.com/chinmay-sawant/ownframe"
 )
 
+// exportDirPerm and exportFilePerm keep saved decks and exports owner-only
+// (gosec G301/G306); exported files are local single-user outputs.
+const (
+	exportDirPerm  = 0o750
+	exportFilePerm = 0o600
+)
+
 // SaveDeckJSON persists the deck (including stable slide IDs and private speaker notes).
 func SaveDeckJSON(path string, d Deck) error {
 	data, err := json.MarshalIndent(d, "", "  ")
@@ -25,11 +32,11 @@ func SaveDeckJSON(path string, d Deck) error {
 		return err
 	}
 	if dir := filepath.Dir(path); dir != "" && dir != "." {
-		if err := os.MkdirAll(dir, 0o755); err != nil {
+		if err := os.MkdirAll(dir, exportDirPerm); err != nil {
 			return err
 		}
 	}
-	return os.WriteFile(path, data, 0o644)
+	return os.WriteFile(path, data, exportFilePerm)
 }
 
 // LoadDeckJSON loads a saved deck JSON file.
@@ -238,7 +245,7 @@ func ExportVideo(ctx context.Context, d Deck, opts VideoExportOptions) (int, err
 		return 0, errors.New("output video path is required")
 	}
 	if dir := filepath.Dir(opts.OutputPath); dir != "" && dir != "." {
-		if err := os.MkdirAll(dir, 0o755); err != nil {
+		if err := os.MkdirAll(dir, exportDirPerm); err != nil {
 			return 0, err
 		}
 	}
@@ -258,7 +265,7 @@ func ExportVideo(ctx context.Context, d Deck, opts VideoExportOptions) (int, err
 		return 0, fmt.Errorf("create frame renderer: %w", err)
 	}
 
-	cmd := exec.CommandContext(ctx, ffmpegPath,
+	cmd := exec.CommandContext(ctx, ffmpegPath, //nolint:gosec // reason: ffmpegPath is FindFFmpeg's LookPath result, the remaining args are fixed flags, no shell.
 		"-y",
 		"-f", "image2pipe",
 		"-vcodec", "png",
@@ -286,8 +293,12 @@ func ExportVideo(ctx context.Context, d Deck, opts VideoExportOptions) (int, err
 		slides = slides[:opts.MaxSlides]
 	}
 
-	writeErr := func() error {
-		defer stdin.Close()
+	writeErr := func() (err error) {
+		defer func() {
+			if cerr := stdin.Close(); cerr != nil && err == nil {
+				err = cerr
+			}
+		}()
 		for _, s := range slides {
 			animDur := SlideTotalDurationMs(s)
 			if opts.ReducedMotion {

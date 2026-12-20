@@ -142,6 +142,29 @@ linters:
       - linters: [mnd]
         path: "blinkless-all/(mathml_view|rhythm_blockstep|rhythm_blockstep_cases|rhythm_grid|rhythm_grid_cases|rhythm_lhs|sizing_flex|sizing_frame|sizing_interp|sizing_mis)\\.go"
 
+      # mnd: the own-press reader lists CSS design values, page layout
+      # numbers, and edition geometry (column counts, page sizes, margins)
+      # next to the element they describe, so the number is the data of
+      # the example and a named constant would only hide it. Scoped to
+      # the files that list those values; every other file of the example
+      # keeps mnd.
+      - linters: [mnd]
+        path: "own-press/(chrome|content|editions|local_fonts|main|model|paginate|switch|tokyo|views)\\.go"
+      # mnd: the own-slides studio lists preset tables (theme, background,
+      # and animation definitions), chart and table layout, and media
+      # blend values next to the element they describe, so the number is
+      # the data of the example. Scoped to the files that list those
+      # values; every other file of the example keeps mnd.
+      - linters: [mnd]
+        path: "own-slides/(anim|data_views|export|main|media|model|presets|studio)\\.go"
+      # mnd: the own-weather demo lists fixture data (cities, hourly and
+      # AQI series), map coordinates, and sky/condition blend values next
+      # to the element they describe, so the number is the data of the
+      # example. Scoped to the files that list those values; every other
+      # file of the example keeps mnd.
+      - linters: [mnd]
+        path: "own-weather/(aqi_map|charts|conditions|convert|details|fixtures|glass|input|main|model|sky)\\.go"
+
       # errcheck flags `recover()` because it returns a value, but a bare
       # `recover()` in a deferred guard (internal/ipc/send.go) intentionally
       # discards it: the value never affects control flow. The code spells
@@ -215,6 +238,33 @@ linters:
       # and the remote command tables.
       - linters: [gochecknoglobals]
         path: "lg-remote/(bridge/(accessibility|bridge|phone)|remote/(actions|actions_more|bt|repeat))\\.go"
+      # GEN-19 gochecknoglobals in examples: the own-design animation
+      # preset and easing tables, component catalog, text-field ids, and
+      # glyph width tables compiled into the editor demo.
+      - linters: [gochecknoglobals]
+        path: "own-design/(anim|components|contextmenu|letters)\\.go"
+      # GEN-19 gochecknoglobals in examples: the own-press font-file
+      # registry and Typeset stepper table compiled into the reader demo.
+      - linters: [gochecknoglobals]
+        path: "own-press/(fonts|views)\\.go"
+      # GEN-19 gochecknoglobals in examples: own-press write-once caches
+      # (sync.Once plus value) holding the fixed chrome/art CSS and the
+      # bundled articles, editions, and themes. Each pair is assigned
+      # only inside its Once.Do, never invalidated or reassigned, and
+      # callers only read the returned strings/slices, like
+      # css-preview's catalog_target_cache above. There is no
+      # per-instance state to move onto a struct.
+      - linters: [gochecknoglobals]
+        path: "own-press/(chrome|content|editions|themes)\\.go"
+      # GEN-19 gochecknoglobals in examples: the own-slides animation,
+      # theme, and background preset tables and transition options
+      # compiled into the presentation demo.
+      - linters: [gochecknoglobals]
+        path: "own-slides/(anim|presets)\\.go"
+      # GEN-19 gochecknoglobals in examples: the own-weather heat colour
+      # stops and condition list compiled into the weather demo.
+      - linters: [gochecknoglobals]
+        path: "own-weather/(charts|scenes)\\.go"
 
       # GEN-19 contextcheck in examples: persistence that must survive its
       # caller's cancellation (the transfer ctx is already cancelled when

@@ -12,6 +12,8 @@ import (
 // would be at a given time and the layer is drawn with that as plain CSS.
 // Presets only change transform and opacity, so those are all it handles.
 
+const bezierEpsilon = 1e-6 // curve-solving tolerance for bezier
+
 // fn is one transform function, such as translateY(-12px).
 type fn struct {
 	name  string
@@ -62,11 +64,11 @@ func tracks(frames string) (transform, opacity []stop) {
 			switch strings.TrimSpace(name) {
 			case "transform":
 				if f := parseTransform(val); f != nil {
-					transform = append(transform, stop{at: pct / 100, fns: f})
+					transform = append(transform, stop{at: pct / fullScale, fns: f})
 				}
 			case "opacity":
 				if x, err := strconv.ParseFloat(strings.TrimSpace(val), 64); err == nil {
-					opacity = append(opacity, stop{at: pct / 100, num: x})
+					opacity = append(opacity, stop{at: pct / fullScale, num: x})
 				}
 			}
 		}
@@ -82,19 +84,21 @@ func bezier(x1, y1, x2, y2, x float64) float64 {
 	}
 	lo, hi, t := 0.0, 1.0, x
 	for range 40 {
-		if cx := axis(x1, x2, t); math.Abs(cx-x) < 1e-6 {
+		if cx := axis(x1, x2, t); math.Abs(cx-x) < bezierEpsilon {
 			break
 		} else if cx < x {
 			lo = t
 		} else {
 			hi = t
 		}
-		t = (lo + hi) / 2
+		t = (lo + hi) / 2 //nolint:mnd // bisection midpoint.
 	}
 	return axis(y1, y2, t)
 }
 
 // ease maps linear progress through a named CSS timing function.
+
+//nolint:mnd // The bezier control points are the CSS timing-function definitions.
 func ease(name string, x float64) float64 {
 	switch name {
 	case "linear":
@@ -128,7 +132,9 @@ func segment(stops []stop, p float64, timing string) (a, b stop, f float64) {
 	return last, last, 0
 }
 
-func number(x float64) string { return strconv.FormatFloat(math.Round(x*1000)/1000, 'f', -1, 64) }
+func number(x float64) string {
+	return strconv.FormatFloat(math.Round(x*1000)/1000, 'f', -1, 64) //nolint:mnd // round to 3 decimal places.
+}
 
 // mix interpolates two transform lists that share the same functions.
 func mix(a, b []fn, f float64) string {

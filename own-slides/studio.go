@@ -542,7 +542,7 @@ func (s *Studio) onClick(ctx context.Context, b ownframe.Box) error {
 		out := filepath.Join(s.ExportDir, name)
 		absPath, _ := filepath.Abs(out)
 		content := ExportHTML(s.Deck)
-		if err := os.WriteFile(absPath, []byte(content), 0o644); err != nil {
+		if err := os.WriteFile(absPath, []byte(content), exportFilePerm); err != nil {
 			s.Status = "Export HTML failed: " + err.Error()
 			s.ToastMsg = "Export HTML failed: " + err.Error()
 			s.ToastPath = ""

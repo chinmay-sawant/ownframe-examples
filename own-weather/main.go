@@ -184,18 +184,6 @@ func sidebarHTML(w *weather) string {
 	return b.String()
 }
 
-func (w *weather) cities() []cityButton {
-	out := make([]cityButton, 0, len(w.Data))
-	for i, f := range w.Data {
-		class := ""
-		if i == w.CityIdx {
-			class = "on"
-		}
-		out = append(out, cityButton{ID: "city-" + strconv.Itoa(i), Name: f.City.Name, Class: class})
-	}
-	return out
-}
-
 func detailTabsHTML(w *weather) string {
 	active := strings.ToLower(strings.TrimSpace(w.DetailTab))
 	if active == "" {

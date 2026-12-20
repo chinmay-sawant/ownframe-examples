@@ -12,6 +12,7 @@ import (
 const (
 	statBarW       = 44
 	diffCharW      = 7
+	minDiffCols    = 8
 	minStatTotal   = 1
 	wordDiffLims   = 40000
 	detailTopInset = 8
@@ -542,8 +543,8 @@ func detailUsableH(paneH int) int {
 // diffWrapCols is how many monospace columns fit in the diff code area.
 func diffWrapCols(paneW int) int {
 	cols := (paneW - DiffCodeLeft - DiffRightPad) / diffCharW
-	if cols < 8 {
-		cols = 8
+	if cols < minDiffCols {
+		cols = minDiffCols
 	}
 
 	return cols

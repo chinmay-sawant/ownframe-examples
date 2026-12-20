@@ -39,7 +39,7 @@ type workspace struct {
 	guides                                 []guide
 	TLBase                                 int
 	TLOffset                               int
-	clock, tlNext                          time.Time
+	clock                                  time.Time
 }
 
 type projectRow struct {

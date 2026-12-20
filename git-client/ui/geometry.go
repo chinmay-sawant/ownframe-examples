@@ -32,6 +32,9 @@ const (
 	CommitPad      = 10
 	commitBoxSides = 2
 	commitBtnGap   = 8
+	commitBtnDiv   = 2 // the field splits between Commit and Amend
+	tagFieldChrome = 28
+	tagFieldMinW   = 40
 
 	DiffCodeLeft = 72
 	DiffRightPad = 8
@@ -77,7 +80,7 @@ func commitButtonWidths(fieldW int) (commitW, amendX, amendW int) {
 		return fieldW, CommitPad, 0
 	}
 
-	commitW = (fieldW - commitBtnGap) / 2
+	commitW = (fieldW - commitBtnGap) / commitBtnDiv
 	amendW = fieldW - commitBtnGap - commitW
 	amendX = CommitPad + commitW + commitBtnGap
 

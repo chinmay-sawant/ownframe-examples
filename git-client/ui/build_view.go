@@ -15,6 +15,7 @@ const (
 	branchGroupCount = 3
 	changeGroupCount = 2
 	minGraphLanes    = 1
+	sideHeaderCount  = 2 // the working-tree and branches group headers
 )
 
 // sideGroup is one sidebar section.
@@ -198,7 +199,7 @@ func sideGroups() [branchGroupCount]sideGroup {
 func sideEntries(branches []gitcli.Branch, st gitcli.Status) []sideEntry {
 	staged := st.Staged()
 	unstaged := st.Unstaged()
-	entries := make([]sideEntry, 0, len(branches)+len(staged)+len(unstaged)+branchGroupCount+changeGroupCount+2)
+	entries := make([]sideEntry, 0, len(branches)+len(staged)+len(unstaged)+branchGroupCount+changeGroupCount+sideHeaderCount)
 
 	stagedHint := ""
 	if len(staged) > 0 {

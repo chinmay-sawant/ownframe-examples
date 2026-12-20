@@ -43,24 +43,20 @@ type Forecast struct {
 	Stale, Offline bool
 }
 
-type cityButton struct {
-	ID, Name, Class string
-}
-
 // weather is the OwnWeather app state. Agent-owned logic lives in
 // fixtures.go, convert.go, sky.go, conditions.go, motion.go, charts.go,
 // details.go, glass.go, scenes.go and input.go. This file, main.go and
 // weather.html are owned by the integrator and must not be edited by agents.
 type weather struct {
-	page        *ownframe.Page
-	Data        []Forecast
-	CityIdx     int
-	Hour        int
-	Unit        string // "C" or "F"
-	Reduced     bool
-	Playing     bool
-	AnimEpoch   int
-	Status      string
+	page           *ownframe.Page
+	Data           []Forecast
+	CityIdx        int
+	Hour           int
+	Unit           string // "C" or "F"
+	Reduced        bool
+	Playing        bool
+	AnimEpoch      int
+	Status         string
 	SidebarOpen    bool
 	View           string // "weather" or "aqi"
 	DetailTab      string // "overview", "atmosphere", "air"

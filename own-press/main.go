@@ -286,9 +286,9 @@ func (p *press) key(_ context.Context, key string) error {
 	case "backspace":
 		p.returnToLast()
 	case "]":
-		return p.requestEdition(p.targetEdition()+1)
+		return p.requestEdition(p.targetEdition() + 1)
 	case "[":
-		return p.requestEdition(p.targetEdition()-1)
+		return p.requestEdition(p.targetEdition() - 1)
 	case "t":
 		p.Theme = (p.Theme + 1) % len(themes())
 	case "m":
@@ -314,15 +314,17 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	defer app.closeFonts()
 	ctx := context.Background()
+	var runErr error
 	if *web {
-		if err := ownframe.ServeWithOptions(ctx, app.page, *addr, ownframe.ServeOptions{InsecureAllowPprof: *perf}); err != nil {
-			log.Fatal(err)
-		}
-		return
+		runErr = ownframe.ServeWithOptions(ctx, app.page, *addr, ownframe.ServeOptions{InsecureAllowPprof: *perf})
+	} else {
+		runErr = ownframe.RunWithOptions(ctx, app.page, ownframe.WindowOptions{NoAudio: true})
 	}
-	if err := ownframe.RunWithOptions(ctx, app.page, ownframe.WindowOptions{NoAudio: true}); err != nil {
-		log.Fatal(err)
+	if err := app.closeFonts(); err != nil {
+		log.Printf("close embedded font service: %v", err)
+	}
+	if runErr != nil {
+		log.Fatal(runErr)
 	}
 }

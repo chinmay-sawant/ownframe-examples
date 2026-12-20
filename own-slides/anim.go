@@ -49,10 +49,6 @@ var animPresets = []AnimPreset{
 	{ID: "slidedown", Label: "Slide out", Category: "exit", Keyframes: "0%{opacity:1;transform:translate3d(0,0,0)}100%{opacity:0;transform:translate3d(0,48px,0)}", DefaultMs: 600, Ease: "ease-in"},
 }
 
-var easingOptions = []string{"ease-out", "ease-in", "ease-in-out", "ease", "linear", "steps(4, end)", "cubic-bezier(0.22, 1, 0.36, 1)"}
-var directionOptions = []string{"normal", "reverse", "alternate", "alternate-reverse"}
-var fillModeOptions = []string{"both", "forwards", "backwards", "none"}
-var compositionOptions = []string{"replace", "add", "accumulate"}
 var transitionOptions = []string{"flip", "slide3d", "fade", "zoom", "motion"}
 
 func findAnimPreset(id string) (AnimPreset, bool) {

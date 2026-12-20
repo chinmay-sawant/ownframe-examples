@@ -73,7 +73,7 @@ func (r *Repo) SavePatch(ctx context.Context, hash string) (string, error) {
 	}
 
 	path := filepath.Join(dir, name)
-	if err := os.WriteFile(path, []byte(patch), 0o600); err != nil {
+	if err := os.WriteFile(path, []byte(patch), reportPerm); err != nil {
 		return "", err
 	}
 

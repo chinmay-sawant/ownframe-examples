@@ -9,7 +9,11 @@ import (
 	"strings"
 )
 
-const maxPastedText = 400
+const (
+	maxPastedText = 400
+	maxPastedW    = 260 // widest pasted text layer
+	minPastedH    = 42
+)
 
 // The window turns Ctrl/Cmd+Z, Ctrl+Y, Ctrl+Shift+Z, Ctrl+C, Ctrl+X and
 // Ctrl+V into these page handlers. A focused text field handles its own
@@ -80,8 +84,8 @@ func (s *studio) shortcutPaste(_ context.Context, text string) error {
 		if r := []rune(l.Text); len(r) > maxPastedText {
 			l.Text = string(r[:maxPastedText])
 		}
-		l.W = min(s.Width-l.X, 260)
-		l.H = max(l.H, 42)
+		l.W = min(s.Width-l.X, maxPastedW)
+		l.H = max(l.H, minPastedH)
 	default:
 		return nil
 	}

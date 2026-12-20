@@ -27,7 +27,7 @@ func parseWidths(s string) map[rune]float64 {
 		i++
 		n := 0
 		for i < len(r) && unicode.IsDigit(r[i]) {
-			n = n*10 + int(r[i]-'0')
+			n = n*10 + int(r[i]-'0') //nolint:mnd // decimal radix.
 			i++
 		}
 		out[ch] = float64(n)
@@ -52,12 +52,13 @@ func (l layer) advance(r rune) float64 {
 	if !ok {
 		w = 600
 	}
-	return w * float64(l.Size) / 1000
+	return w * float64(l.Size) / glyphUnitsPerEm
 }
 
 const (
-	waveRise      = 120 // ms between neighbouring letters
-	letterPadding = 4
+	waveRise        = 120 // ms between neighbouring letters
+	letterPadding   = 4
+	glyphUnitsPerEm = 1000 // glyph widths are in thousandths of the font size
 )
 
 // canSplit reports whether a layer is plain text that can become letters.

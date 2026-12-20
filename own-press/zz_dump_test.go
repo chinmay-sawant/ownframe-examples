@@ -9,20 +9,6 @@ import (
 	"github.com/chinmay-sawant/ownframe"
 )
 
-func ledeY(t *testing.T, html string) string {
-	pg, _ := ownframe.New(ownframe.Config{Title: "x", Width: 1280, Height: 820, Render: func(w io.Writer, _ any) error { _, err := io.WriteString(w, html); return err }})
-	pg.SetData(1)
-	if err := pg.Redraw(t.Context()); err != nil {
-		t.Fatal(err)
-	}
-	for _, op := range pg.Probe().Display().Ops {
-		if strings.HasPrefix(op.Text, "he ") {
-			return fmt.Sprintf("y=%.0f", op.Y)
-		}
-	}
-	return "none"
-}
-
 func TestZZDump(t *testing.T) {
 	p := newPressState()
 	var sb strings.Builder

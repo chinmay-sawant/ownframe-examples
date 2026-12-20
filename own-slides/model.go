@@ -271,7 +271,7 @@ func (d *Deck) DuplicateSlide(index int) int {
 	}
 	cp := d.Slides[index].Clone()
 	cp.ID = d.NewSlideID()
-	cp.Title = cp.Title + " (Copy)"
+	cp.Title += " (Copy)"
 	d.Slides = slices.Insert(d.Slides, index+1, cp)
 	return index + 1
 }

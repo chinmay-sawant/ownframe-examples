@@ -187,13 +187,14 @@ func renderView(w io.Writer, data any) error {
 				break
 			}
 		}
-		if slide.MasterID == "chart" {
+		switch slide.MasterID {
+		case "chart":
 			th.Subline = "Bar + Donut charts"
-		} else if slide.MasterID == "table" {
+		case "table":
 			th.Subline = "5-row matrix"
-		} else if slide.MasterID == "split" {
+		case "split":
 			th.Subline = "Media + copy"
-		} else if slide.MasterID == "closing" {
+		case "closing":
 			th.Subline = "Closing slide"
 		}
 		thumbs = append(thumbs, th)
@@ -460,7 +461,7 @@ func renderView(w io.Writer, data any) error {
 			}
 		case KindChart, KindDonut, KindTable:
 			row.Style += "overflow:hidden;"
-			row.DataHTML = template.HTML(dataView{el, z, s.ScrubMs, s.ReducedMotion || (!s.Presenting && s.ScrubMs < 0)}.content())
+			row.DataHTML = template.HTML(dataView{el, z, s.ScrubMs, s.ReducedMotion || (!s.Presenting && s.ScrubMs < 0)}.content()) //nolint:gosec // reason: content() builds the chart markup internally and escapes every user value it prints; the generated renderer writes template.HTML raw and escapes plain strings, so the type is required.
 		default:
 			row.IsText = true
 			row.Text = el.Text
@@ -541,7 +542,7 @@ func main() {
 
 	if *exportHTMLPath != "" {
 		out := ExportHTML(s.Deck)
-		if err := os.WriteFile(*exportHTMLPath, []byte(out), 0o644); err != nil {
+		if err := os.WriteFile(*exportHTMLPath, []byte(out), exportFilePerm); err != nil {
 			log.Fatalf("export html: %v", err)
 		}
 		fmt.Printf("Exported standalone HTML (no speaker notes): %s\n", *exportHTMLPath)

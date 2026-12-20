@@ -280,7 +280,7 @@ func TestScopeTrends(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	body, _ := os.ReadFile(path)
+	body, _ := os.ReadFile(path) //nolint:gosec // reason: test reads back the report WriteReport just wrote under t.TempDir.
 	if !strings.Contains(string(body), "Churn hotspots") {
 		t.Fatal(string(body))
 	}

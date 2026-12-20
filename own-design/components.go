@@ -19,6 +19,10 @@ const (
 	panelPager  = 36
 	minRows     = 5
 	maxRows     = 30
+
+	fallbackLibraryRows = 9  // rows shown when the window height is unknown
+	recentBlockCount    = 2  // the Recent heading and its first row block
+	recentBlockPx       = 26 // height the Recent block takes from the library
 )
 
 // libraryPage is how many components fit under the Recent block for the
@@ -26,11 +30,11 @@ const (
 func (s *studio) libraryPage() int {
 	_, h := s.page.Size()
 	if h <= 0 {
-		return 9
+		return fallbackLibraryRows
 	}
 	free := h - panelChrome - panelTop - panelPager
 	if strings.TrimSpace(s.LibQuery) == "" {
-		free -= 2*26 + max(len(s.recent), 2)*rowPitch
+		free -= recentBlockCount*recentBlockPx + max(len(s.recent), recentBlockCount)*rowPitch
 	}
 	return max(minRows, min(maxRows, free/rowPitch))
 }
@@ -135,6 +139,7 @@ func (s *studio) part(name string, x, y, w, h int, fill string) *layer {
 	return &s.Layers[len(s.Layers)-1]
 }
 
+//nolint:mnd // These part coordinates define the starter component templates.
 func (s *studio) insertComponent(kind string, l layer) bool {
 	centered := "text-align:center;"
 	switch kind {

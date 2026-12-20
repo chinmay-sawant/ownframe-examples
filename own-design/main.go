@@ -21,11 +21,12 @@ const (
 	minimumHeight = 780
 	posterWidth   = 400
 	posterHeight  = 500
+	sunLayerIndex = 2 // in the starter sheet: the Sun, under the orbit halves
 )
 
 func starterSheet() sheet {
-	// Selected 2 is the Sun; the back half of the orbit line and the back moon sit below it.
-	return sheet{Title: "Orbit", Layers: poster(), Paper: "#fff5dc", Width: posterWidth, Height: posterHeight, Selected: 2}
+	// The Sun starts selected; the back half of the orbit line and the back moon sit below it.
+	return sheet{Title: "Orbit", Layers: poster(), Paper: "#fff5dc", Width: posterWidth, Height: posterHeight, Selected: sunLayerIndex}
 }
 
 func newStudio() (*studio, error) { return newStudioOpts(false) }

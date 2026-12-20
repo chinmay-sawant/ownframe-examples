@@ -1,7 +1,10 @@
 package main
 
 import (
+	"context"
 	"embed"
+	"errors"
+	"log"
 	"net"
 	"net/http"
 	"strings"
@@ -14,7 +17,7 @@ var fontAssets embed.FS
 // The renderer resolves @font-face via HTTP. Only serve the embedded files,
 // on a private loopback port, for the lifetime of this reader.
 func (p *press) startFonts() error {
-	listener, err := net.Listen("tcp4", "127.0.0.1:0")
+	listener, err := new(net.ListenConfig).Listen(context.Background(), "tcp4", "127.0.0.1:0")
 	if err != nil {
 		return err
 	}
@@ -35,6 +38,10 @@ func (p *press) startFonts() error {
 	}
 	server := &http.Server{Handler: mux, ReadHeaderTimeout: 3 * time.Second, IdleTimeout: 10 * time.Second, WriteTimeout: 5 * time.Second}
 	p.closeFonts = server.Close
-	go server.Serve(listener)
+	go func() {
+		if err := server.Serve(listener); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			log.Printf("embedded font service: %v", err)
+		}
+	}()
 	return nil
 }

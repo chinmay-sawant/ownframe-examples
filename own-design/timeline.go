@@ -22,6 +22,12 @@ const (
 	minTrack  = 200
 	tlRows    = 5    // layer rows shown at once when the timeline is expanded
 	minLength = 1000 // ms; shortest timeline
+
+	msPerSec     = 1000 // milliseconds in a second, for the clock label
+	minFillScale = 0.01 // smallest filled-track scale that stays visible
+	tlLabelMinW  = 90   // bar width that leaves room for the effect names
+	tlAnimCap    = 2    // shifted animations buffered per layer
+	tlMinBarW    = 3    // narrowest bar still drawn on the track
 )
 
 // Length is the span of the timeline in ms: the longest animation, with its
@@ -113,7 +119,7 @@ func (l layer) animationAt(ms int) string {
 	if css == "" || ms <= 0 {
 		return css
 	}
-	shifted := make([]string, 0, 2)
+	shifted := make([]string, 0, tlAnimCap)
 	for _, id := range l.animIDs() {
 		p, _ := findPreset(id)
 		ease := p.Ease
@@ -157,7 +163,7 @@ func (s *studio) FillCSS() string {
 	case !s.Playing:
 		return ""
 	case s.Paused:
-		return fmt.Sprintf("transform:scaleX(%.3f);", max(0.01, s.frac()))
+		return fmt.Sprintf("transform:scaleX(%.3f);", max(minFillScale, s.frac()))
 	}
 	return fmt.Sprintf("animation:own-tlfill %dms linear %dms infinite normal both;", s.Length(), -s.Seeked)
 }
@@ -168,9 +174,9 @@ func (s *studio) frac() float64 { return float64(s.playhead()) / float64(s.Lengt
 // Clock shows the playhead time when parked, and the length while it runs.
 func (s *studio) Clock() string {
 	if s.Playing && !s.Paused {
-		return fmt.Sprintf("%.1fs loop", float64(s.Length())/1000)
+		return fmt.Sprintf("%.1fs loop", float64(s.Length())/msPerSec)
 	}
-	return fmt.Sprintf("%.1fs / %.1fs", float64(s.playhead())/1000, float64(s.Length())/1000)
+	return fmt.Sprintf("%.1fs / %.1fs", float64(s.playhead())/msPerSec, float64(s.Length())/msPerSec)
 }
 
 // TimelineText is the label of the timeline's play button.
@@ -201,7 +207,7 @@ func (s *studio) bar(l layer) (left, width float64, ok bool) {
 		end = min(n, float64(l.DelayMS()+l.Repeat*l.speed()))
 	}
 	left = min(float64(l.DelayMS()), n) / n * float64(s.TrackW())
-	return left, max(3, (end-float64(l.DelayMS()))/n*float64(s.TrackW())), true
+	return left, max(tlMinBarW, (end-float64(l.DelayMS()))/n*float64(s.TrackW())), true
 }
 
 // TLRows lists the visible layer rows, a window into the layer list.
@@ -219,7 +225,7 @@ func (s *studio) TLRows() []tlRow {
 		}
 		if left, width, ok := s.bar(l); ok {
 			r.BarStyle = fmt.Sprintf("left:%.1fpx;width:%.1fpx;", left, width)
-			if width >= 90 { // room for the effect names
+			if width >= tlLabelMinW { // room for the effect names
 				r.Text = l.ActiveNames()
 			}
 		} else {
