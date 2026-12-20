@@ -1,0 +1,21 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>{{raw .CSS}}</style></head>
+<body><section class="scene" id="scene">
+<div class="hero">{{raw .SkyHTML}}{{raw .ConditionHTML}}
+<header><button id="sidebar-toggle" class="menu-btn" title="Toggle menu" aria-label="Toggle sidebar">&#9776;</button><h1 id="city-title">{{.CityName}}</h1></header>
+</div>
+{{if .IsAQIView}}
+<main class="aqi-main">{{raw .AQIMapHTML}}</main>
+{{else}}
+<main class="weather-grid">
+<section class="panel glass hourly"><div class="hourly-head"><h3>Hourly</h3><div class="hourly-status"><span id="forecast-pill" class="hourly-meta">{{.TempText}} · {{.CondText}} · {{.TimeText}}</span><span id="badge-pill" class="hourly-badge">{{.BadgeText}}</span></div></div>{{raw .HourlyHTML}}</section>
+<section class="panel glass heatpanel"><h3>Past heat map — today</h3>{{raw .HeatHTML}}</section>
+<section class="panel glass daily"><h3>Daily</h3>{{raw .DailyHTML}}</section>
+<section class="panel glass precip"><h3>Precipitation</h3>{{raw .PrecipHTML}}</section>
+<section class="panel glass sun"><h3>Sun path</h3>{{raw .SunArcHTML}}</section>
+<section class="panel glass details-panel"><div class="details-head"><h3>Details</h3><div class="detail-tabs">{{raw .DetailTabsHTML}}</div></div>{{raw .DetailsHTML}}</section>
+</main>
+{{end}}
+{{raw .SidebarHTML}}
+{{if not .IsAQIView}}<button id="reset-zoom" class="reset-zoom-btn" title="Reset layout zoom (Ctrl+0)">{{.ZoomResetLabel}}</button>{{end}}
+</section></body></html>

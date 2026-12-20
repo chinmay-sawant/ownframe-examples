@@ -7,6 +7,10 @@ import (
 	"strings"
 )
 
+// minBlameFields is the field count a blame header needs before its third
+// field (the final line number) can be read.
+const minBlameFields = 3
+
 // BlameLine is one line of `git blame` for a file at a revision.
 type BlameLine struct {
 	Hash   string
@@ -56,7 +60,7 @@ func ParseBlame(out string) []BlameLine {
 		case isBlameHeader(line):
 			fields := strings.Fields(line)
 			cur.Hash = fields[0]
-			if len(fields) >= 3 {
+			if len(fields) >= minBlameFields {
 				cur.Line, _ = strconv.Atoi(fields[2])
 			}
 		}

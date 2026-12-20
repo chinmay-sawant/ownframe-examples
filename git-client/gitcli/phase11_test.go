@@ -267,7 +267,7 @@ func TestFormatPatchContainsSubjectAndSavePath(t *testing.T) {
 		t.Fatalf("save path = %q", path)
 	}
 
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(path) //nolint:gosec // reason: test reads back the patch SavePatch just wrote under the temp repo.
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -280,7 +280,7 @@ func TestFormatPatchContainsSubjectAndSavePath(t *testing.T) {
 func mustRead(t *testing.T, r *Repo, name string) []byte {
 	t.Helper()
 
-	data, err := os.ReadFile(r.Dir + "/" + name)
+	data, err := os.ReadFile(r.Dir + "/" + name) //nolint:gosec // reason: test helper reads a fixed name inside the temp repo.
 	if err != nil {
 		t.Fatal(err)
 	}

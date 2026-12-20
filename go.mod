@@ -2,13 +2,13 @@ module github.com/chinmay-sawant/ownframe-examples
 
 go 1.26.12
 
-// This pins the latest published OwnFrame tag for standalone GOWORK=off
+// This pins the OwnFrame revision for standalone GOWORK=off
 // builds. In-repo development uses the root module listed in go.work. Keep
 // the blinkless version equal to the root go.mod.
 require (
 	github.com/brianvoe/gofakeit/v7 v7.18.0
-	github.com/chinmay-sawant/blinkless v0.2.0
-	github.com/chinmay-sawant/ownframe v0.0.17-0.20261217095610-69199b9e99e8
+	github.com/chinmay-sawant/blinkless v0.2.1-0.20261217070910-efcbd426a788
+	github.com/chinmay-sawant/ownframe v0.0.17-0.20261218074156-8bd65973d1d6
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/gen2brain/mpeg v0.6.2
 	github.com/hajimehoshi/ebiten/v2 v2.10.6

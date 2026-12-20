@@ -31,6 +31,9 @@ const (
 	sizeMidMax     = 50
 	sizeLargeMax   = 200
 	reportPerm     = 0o600
+	mergeParents   = 2 // a merge commit has at least two parents
+	pathDirSegs    = 2 // directory segments pathDir keeps
+	overlapMinSets = 2 // a path must appear in at least this many sets to overlap
 
 	sizeLabelSmall = "1–10"
 	sizeLabelMid   = "11–50"
@@ -461,7 +464,7 @@ func (r *Repo) attachMergeSides(ctx context.Context, stats *ScopeStats) error {
 	}
 
 	parents := strings.Fields(strings.TrimSpace(out))
-	if len(parents) < 2 {
+	if len(parents) < mergeParents {
 		return nil
 	}
 
@@ -825,9 +828,9 @@ func cleanDiffPath(p string) string {
 func pathDir(p string) string {
 	parts := strings.Split(filepath.ToSlash(p), "/")
 	switch {
-	case len(parts) >= 3:
+	case len(parts) > pathDirSegs:
 		return parts[0] + "/" + parts[1]
-	case len(parts) == 2:
+	case len(parts) == pathDirSegs:
 		return parts[0]
 	default:
 		return "(root)"
@@ -869,7 +872,7 @@ func overlapping(sets [][]string) []string {
 
 	names := make([]string, 0, len(counts))
 	for name, n := range counts {
-		if n >= 2 {
+		if n >= overlapMinSets {
 			names = append(names, name)
 		}
 	}

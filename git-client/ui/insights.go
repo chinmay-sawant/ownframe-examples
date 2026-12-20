@@ -29,6 +29,7 @@ const (
 	insightPathClip  = 36
 	hotShareMin      = 40
 	rewriteBand      = 4
+	scopeFactCap     = 12
 
 	scopeKindBranch = "branch"
 	scopeKindPR     = "pr"
@@ -285,7 +286,7 @@ func (a *App) scopeSubtitle(q scopeQuery) string {
 
 func (a *App) scopeFactLines(q scopeQuery, paneW int) []string {
 	s := a.scope
-	lines := make([]string, 0, 12)
+	lines := make([]string, 0, scopeFactCap)
 	lines = append(lines, a.diffInsightLines(paneW)...)
 	if q.kind == scopeKindBranch {
 		if c, ok := a.focusedCommit(); ok && !mergeLike(c) {
@@ -456,7 +457,7 @@ func hotDirFull(s gitcli.ScopeStats) int {
 		return hotShareMin
 	}
 
-	return 100
+	return percentBase
 }
 
 func testFact(s gitcli.ScopeStats) string {
@@ -512,7 +513,7 @@ func insightBars(s gitcli.ScopeStats) (string, []authorCount) {
 		return "How this merges", counts
 	}
 
-	if len(s.Dirs) >= 2 {
+	if len(s.Dirs) > 1 {
 		counts := make([]authorCount, 0, len(s.Dirs))
 		for _, dir := range s.Dirs {
 			counts = append(counts, authorCount{name: dir.Path, count: dir.Lines})

@@ -11,6 +11,8 @@ type templateURL = template.URL
 
 const blameShortHash = 7
 
+const blameAuthorCols = 14
+
 // sideBySideRows lays one hunk out as paired rows: removed lines on the
 // left, added lines on the right, context on both sides.
 func sideBySideRows(h gitcli.Hunk) []DetailLine {
@@ -118,7 +120,7 @@ func applyBlame(rows []DetailLine, lines []gitcli.BlameLine) []DetailLine {
 			hash = hash[:blameShortHash]
 		}
 
-		rows[i].Blame = clip(b.Author, 14) + " " + hash
+		rows[i].Blame = clip(b.Author, blameAuthorCols) + " " + hash
 	}
 
 	return rows

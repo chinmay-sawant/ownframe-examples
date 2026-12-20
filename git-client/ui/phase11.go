@@ -733,16 +733,6 @@ func commitActions(d *gitcli.Detail) []DetailLine {
 	return rows
 }
 
-func fileHistoryRow(i int, name string) DetailLine {
-	return DetailLine{
-		ID:     "file-history-" + strconv.Itoa(i),
-		Action: act("file-history:" + strconv.Itoa(i)),
-		Label:  "History of " + name,
-		Class:  "link",
-		Text:   "History",
-	}
-}
-
 func compareAction(left, right string) templateURL {
 	return act("compare-with:" + url.QueryEscape(left) + ":" + url.QueryEscape(right))
 }
@@ -788,9 +778,9 @@ func tagField(lines []DetailLine, paneW int) (bool, int, int) {
 			continue
 		}
 
-		w := paneW - 28
-		if w < 40 {
-			w = 40
+		w := paneW - tagFieldChrome
+		if w < tagFieldMinW {
+			w = tagFieldMinW
 		}
 
 		return true, line.Top, w

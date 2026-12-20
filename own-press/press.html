@@ -1,0 +1,8 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>{{raw .CSS}}</style></head>
+<body><div class="app" id="app">
+<header class="topbar" id="topbar">{{raw .TopbarHTML}}</header>
+<aside class="rail" id="rail">{{raw .RailHTML}}</aside>
+<main class="stage" id="stage">{{raw .PressHTML}}</main>
+<footer class="status" id="status"><span id="status-left">{{.StatusLeft}}</span><span id="status-check" class="check {{.CheckClass}}">{{.StatusCheck}}</span><span id="status-right">{{.StatusRight}}</span></footer>
+</div></body></html>
