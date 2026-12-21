@@ -17,6 +17,7 @@
     "blinkless-scroll",
     "builder",
     "backup",
+    "benchmarks",
     "codegen",
     "compare",
     "crash",
