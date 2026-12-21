@@ -30,10 +30,10 @@ github.com/benoitkugler/textprocessing v0.0.6 h1:obkMyj62GEPg3xUVYqROlCN22z1Oleu
 github.com/benoitkugler/textprocessing v0.0.6/go.mod h1:Io0gN08/PXEzrSOWFa88xHx2Xv3VjvLMY7H76YoI23A=
 github.com/brianvoe/gofakeit/v7 v7.18.0 h1:vn3tb6OKRUazCkzhotd8xEwz/mhkLFbDoR8OUREFm80=
 github.com/brianvoe/gofakeit/v7 v7.18.0/go.mod h1:QXuPeBw164PJCzCUZVmgpgHJ3Llj49jSLVkKPMtxtxA=
-github.com/chinmay-sawant/blinkless v0.2.1-0.20261220202829-cbf66f4af102 h1:RSdbbbzRez20+AUFl3hMPjCAoCrLIE/TSD55gL2WE6E=
-github.com/chinmay-sawant/blinkless v0.2.1-0.20261220202829-cbf66f4af102/go.mod h1:k425oHlIBLMPCXySB9DR1ECkM6MyHZNvmdvocGGNF5c=
-github.com/chinmay-sawant/ownframe v0.0.17-0.20261220203821-8446e6d761c2 h1:Rzay7UPo7YVPtds0+bFtNP/3oXiU8Z971iNdjDrBlRo=
-github.com/chinmay-sawant/ownframe v0.0.17-0.20261220203821-8446e6d761c2/go.mod h1:iPIpm29ufVsDcnDHUmP8UMypSDRYj8BpJ+7hIlKjaNk=
+github.com/chinmay-sawant/blinkless v0.2.1 h1:yn0Q7RSxuTzgNJ0l6DFeY1vR5K2ObTInTpkCw8XpuKI=
+github.com/chinmay-sawant/blinkless v0.2.1/go.mod h1:k425oHlIBLMPCXySB9DR1ECkM6MyHZNvmdvocGGNF5c=
+github.com/chinmay-sawant/ownframe v0.0.17 h1:CcHufY+T9HAtleATrbgZcH5t70l7ruaPHP9ZTglHqnw=
+github.com/chinmay-sawant/ownframe v0.0.17/go.mod h1:zDRVhirr96fFXEEpmVMoW1dSSNfBw/lzFFiKZl6Oz2M=
 github.com/chinmay-sawant/skialess v0.1.0 h1:k4PGKyYZ7DeSIvMz3Jy4E0AdDbBJQ1QwzGXTK6cytCs=
 github.com/chinmay-sawant/skialess v0.1.0/go.mod h1:stlMH1RelN874luhOBQcROssN6jhic1JtgoCga6efmo=
 github.com/chinmay-sawant/skialess/ebiten v0.1.0 h1:hxNBwCQBLBMTqf7NyvrXrIGEdr/0TVpzLIQPYr+Gka4=
