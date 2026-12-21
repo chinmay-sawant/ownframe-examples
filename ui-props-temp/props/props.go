@@ -74,21 +74,31 @@ const (
 	dotSize   = 24
 	dotRadius = 10.5
 	dotRim    = 2.0
+
+	dotCentreDiv = 2
+	fillRed      = 230
+	fillGreen    = 30
+	rimRed       = 40
+	rimGreen     = 10
+	alphaOpaque  = 255
+
+	winWidth  = 900
+	winHeight = 820
 )
 
 // cursorDotPNG draws a red filled circle with a dark outline, dotSize square.
 func cursorDotPNG() []byte {
 	img := image.NewNRGBA(image.Rect(0, 0, dotSize, dotSize))
-	c := float64(dotSize-1) / 2
+	c := float64(dotSize-1) / dotCentreDiv
 	for y := 0; y < dotSize; y++ {
 		for x := 0; x < dotSize; x++ {
 			dx, dy := float64(x)-c, float64(y)-c
 			d2 := dx*dx + dy*dy
 			switch {
 			case d2 <= (dotRadius-dotRim)*(dotRadius-dotRim):
-				img.Set(x, y, color.NRGBA{R: 230, G: 30, B: 30, A: 255})
+				img.Set(x, y, color.NRGBA{R: fillRed, G: fillGreen, B: fillGreen, A: alphaOpaque})
 			case d2 <= dotRadius*dotRadius:
-				img.Set(x, y, color.NRGBA{R: 40, G: 10, B: 10, A: 255})
+				img.Set(x, y, color.NRGBA{R: rimRed, G: rimGreen, B: rimGreen, A: alphaOpaque})
 			}
 		}
 	}
@@ -137,7 +147,7 @@ func wireClicks(p *ownframe.Page) {
 
 // New builds the page with click counters and the cursor image registered.
 func New() (*ownframe.Page, error) {
-	p, err := ownframe.New(ownframe.Config{Title: "UI props check", HTML: doc, Width: 900, Height: 820})
+	p, err := ownframe.New(ownframe.Config{Title: "UI props check", HTML: doc, Width: winWidth, Height: winHeight})
 	if err != nil {
 		return nil, err
 	}
