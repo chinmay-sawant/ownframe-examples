@@ -215,11 +215,21 @@ func run() error {
 	if *patch {
 		name = "ownframe-patch"
 	}
-	fmt.Printf("toolkit=%s rows=%d build_ms=%.3f warm_ms=%.3f click_ms=%.3f click_bytes=%d\n",
+	fmt.Printf("toolkit=%s rows=%d build_ms=%.3f warm_ms=%.3f click_ms=%.3f click_bytes=%d%s\n",
 		name, *rows, ms(cold), ms(warm), ms(click)/float64(*clicks),
-		(after.TotalAlloc-before.TotalAlloc)/uint64(*clicks))
+		(after.TotalAlloc-before.TotalAlloc)/uint64(*clicks), peakField())
 
 	return nil
 }
 
 func ms(d time.Duration) float64 { return float64(d.Nanoseconds()) / nsPerMs }
+
+// peakField is the rss_kb field of the output line on platforms that can read
+// their own peak memory, and empty elsewhere.
+func peakField() string {
+	if kb := peakRSSKB(); kb > 0 {
+		return fmt.Sprintf(" rss_kb=%d", kb)
+	}
+
+	return ""
+}
