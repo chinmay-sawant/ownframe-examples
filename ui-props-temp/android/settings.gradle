@@ -1,0 +1,4 @@
+rootProject.name = 'uiprops'
+include ':app', ':uiprops'
+include ':android-host'
+project(':android-host').projectDir = file('../../android-host')
