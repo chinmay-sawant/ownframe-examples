@@ -1,0 +1,190 @@
+//kage:unit pixels
+package main
+
+// The stage: the accelerator ring with two beams (Mode 0) or a detector
+// cross-section with particle trails (Mode 1).
+
+const tau = 6.28318530718
+
+var Mode float
+var Time float
+var Phase float  // beam position, radians
+var Beam float   // 1 when the ring is filled
+var Energy float // 0..1
+var Age float    // seconds since the collision
+var Count float
+var Tracks [48]vec4 // start angle, curvature, length, kind
+
+func hash(p vec2) float {
+	p3 := fract(p.xyx * 0.1031)
+	p3 += dot(p3, p3.yzx+33.33)
+	return fract((p3.x + p3.y) * p3.z)
+}
+
+func line(d, w float) float {
+	return exp(-(d * d) / (w * w))
+}
+
+func beam(a, r, head, dir, tail float) float {
+	behind := mod((head-a)*dir, tau)
+	trail := exp(-behind*tail) * line(r, 0.010)
+	knot := line(r, 0.028) * exp(-min(behind, tau-behind)*min(behind, tau-behind)*260)
+	grain := 0.8 + 0.2*sin(behind*90-Time*30)
+	return trail*grain + knot*1.6
+}
+
+func ring(p vec2, px float) vec3 {
+	col := vec3(0)
+	r := length(p)
+	a := atan2(p.y, p.x)
+	d := r - 0.82
+	// vacuum pipe and its two walls
+	col += vec3(0.05, 0.12, 0.28) * line(d, 0.075)
+	col += vec3(0.20, 0.38, 0.70) * (line(abs(d)-0.042, px*1.2) * 0.8)
+	// bending magnets
+	seg := abs(fract(a/tau*48) - 0.5)
+	magnet := step(seg, 0.32) * step(0.05, abs(d)) * step(abs(d), 0.092)
+	col += vec3(0.07, 0.13, 0.25) * magnet * (1 + 0.6*Beam*(0.5+0.5*sin(a*48+Time*3)))
+	// four experiments around the ring
+	for i := 0; i < 4; i++ {
+		q := float(i)*tau/4 + tau/8
+		at := vec2(cos(q), sin(q)) * 0.82
+		h := length(p - at)
+		col += vec3(0.35, 0.75, 1.0) * (line(h-0.075, px*1.5)*0.7 + line(h-0.045, px)*0.4)
+	}
+	// inner injector ring and transfer line
+	col += vec3(0.10, 0.20, 0.40) * line(length(p-vec2(-0.34, 0.20))-0.22, px*1.5)
+	if Beam > 0.5 {
+		tail := mix(3.2, 0.9, Energy)
+		b1 := beam(a, d+0.010, Phase, 1, tail)
+		b2 := beam(a, d-0.010, -Phase, -1, tail)
+		col += vec3(0.20, 0.80, 1.00) * b1 * (0.9 + Energy)
+		col += vec3(1.00, 0.30, 0.65) * b2 * (0.9 + Energy)
+		col += vec3(0.25, 0.20, 0.55) * line(d, 0.18) * (b1 + b2) * 0.35
+	}
+	col += vec3(0.02, 0.06, 0.14) * exp(-r*r*2)
+	return col
+}
+
+func tint(kind float) vec3 {
+	if kind < 0.5 {
+		return vec3(0.29, 0.87, 0.50)
+	}
+	if kind < 1.5 {
+		return vec3(0.22, 0.74, 0.97)
+	}
+	if kind < 2.5 {
+		return vec3(0.98, 0.57, 0.24)
+	}
+	if kind < 3.5 {
+		return vec3(0.99, 0.88, 0.28)
+	}
+	return vec3(0.77, 0.71, 0.99)
+}
+
+func detector(p vec2, px float) vec3 {
+	col := vec3(0)
+	r := length(p) / 0.92
+	a := atan2(p.y, p.x)
+	// tracker, calorimeters, muon chambers
+	col += vec3(0.02, 0.05, 0.10) * step(r, 0.45)
+	col += vec3(0.02, 0.07, 0.11) * step(0.50, r) * step(r, 0.62) * step(0.06, abs(fract(a/tau*64)-0.5))
+	col += vec3(0.09, 0.06, 0.03) * step(0.66, r) * step(r, 0.84) * step(0.06, abs(fract(a/tau*32)-0.5))
+	col += vec3(0.07, 0.03, 0.06) * step(0.90, r) * step(r, 1.0) * step(0.05, abs(fract(a/tau*12)-0.5))
+	for i := 1; i < 5; i++ {
+		col += vec3(0.08, 0.14, 0.26) * line(r-float(i)*0.1, px)
+	}
+	q := p / 0.92
+	w := px * 1.6
+	head := Age * 1.8
+	if r < 1.1 {
+		for i := 0; i < 48; i++ {
+			if float(i) >= Count {
+				break
+			}
+			t := Tracks[i]
+			theta := t.x
+			k := t.y
+			vis := min(head, t.z)
+			d := 0.0
+			s := 0.0
+			dir := vec2(cos(theta), sin(theta))
+			if abs(k) < 0.001 {
+				s = clamp(dot(q, dir), 0, vis)
+				d = length(q - dir*s)
+			} else {
+				side := sign(k)
+				c := vec2(-sin(theta), cos(theta)) / k
+				v := q - c
+				sweep := mod((atan2(v.y, v.x)+side*tau/4-theta)*side, tau)
+				s = sweep / abs(k)
+				if s <= vis {
+					d = abs(length(v) - 1/abs(k))
+				} else {
+					e := theta + k*vis
+					end := vec2(sin(e)-sin(theta), cos(theta)-cos(e)) / k
+					d = length(q - end)
+					s = vis
+					if length(q) < d {
+						d = length(q)
+						s = 0
+					}
+				}
+			}
+			if d > 0.09 {
+				continue
+			}
+			fade := 0.30 + 0.70*exp(-max(Age-s/1.8-0.4, 0)*0.8)
+			dash := 1.0
+			if t.w > 2.5 {
+				dash = 0.35 + 0.65*step(0.4, fract(s*16))
+			}
+			bright := 1.0
+			if t.w < 0.5 {
+				bright = 1.5
+			}
+			c := tint(t.w)
+			col += c * ((line(d, w) + line(d, w*6)*0.22) * fade * dash * bright)
+			// the particle itself while it is still flying
+			if head < t.z {
+				e := theta + k*head
+				end := dir * head
+				if abs(k) >= 0.001 {
+					end = vec2(sin(e)-sin(theta), cos(theta)-cos(e)) / k
+				}
+				col += mix(c, vec3(1), 0.5) * line(length(q-end), 0.018)
+			}
+			// energy left where the track stops
+			if head >= t.z && t.w > 0.5 {
+				col += c * line(length(q)-t.z, 0.02) * line(d, 0.03) * fade * step(abs(s-t.z), 0.02)
+			}
+		}
+	}
+	// burst and shock wave
+	col += vec3(1.0, 0.92, 0.75) * line(r, 0.02+0.10*exp(-Age*5)) * (0.35 + 2*exp(-Age*4))
+	col += vec3(0.45, 0.70, 1.0) * line(r-Age*1.5, 0.025) * exp(-Age*2.5)
+	return col
+}
+
+func Fragment(dst vec4, pos vec2) vec4 {
+	size := imageDstSize()
+	unit := min(size.x, size.y) * 0.5
+	p := (pos - size*0.5) / unit
+	px := 1 / unit
+	col := vec3(0.027, 0.043, 0.086)
+	// faint grid and stars
+	grid := min(abs(fract(p*5)-0.5).x, abs(fract(p*5)-0.5).y)
+	col += vec3(0.012, 0.022, 0.045) * step(grid, px*3)
+	star := hash(floor(pos / 3))
+	col += vec3(0.35) * step(0.9985, star)
+	if Mode < 0.5 {
+		col += ring(p, px)
+	} else {
+		col += detector(p, px)
+	}
+	uv := pos / size
+	col *= 0.55 + 0.45*pow(16*uv.x*uv.y*(1-uv.x)*(1-uv.y), 0.2)
+	// soft clip so overlapping glows stay coloured
+	col = col / (1 + max(col-0.8, 0))
+	return vec4(clamp(col, 0, 1), 1)
+}
