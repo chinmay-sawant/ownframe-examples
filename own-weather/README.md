@@ -13,7 +13,7 @@ A Windows build is at `Downloads/OwnWeather/own-weather.exe` in the Acer
 user profile on this machine (`C:\Users\Acer\Downloads\OwnWeather\`).
 
 OwnWeather shows the same deterministic fixture forecast against animated
-sky and condition scenes for three cities (Pune, London, Reykjavik). There
+sky and condition scenes for five cities (Pune, London, Reykjavik, Stockholm, Moscow). There
 is no network access: hourly and daily readings, sunrise and sunset times,
 and the stale/offline states come from local fixtures in `fixtures.go`.
 
@@ -42,6 +42,12 @@ and the stale/offline states come from local fixtures in `fixtures.go`.
   star; the sun follows its arc across the hero band as a full disc.
 - London's fixture is stale and Reykjavik's is offline; the badge above the
   forecast names the state and its update time.
+
+- On viewports 1200 px tall or more the dashboard grows its rows, type and
+  widgets. The sun path and world map are drawn at their measured size
+  (`layout.go`). Map outlines are Natural Earth 1:110m (public domain).
+- Snow falls in three depth layers; Reykjavik and Stockholm show aurora on
+  clear or cloudy nights. London's winter fixture includes snow hours.
 
 ## Verify
 

@@ -133,6 +133,10 @@ func sunArcHTML(w *weather) string {
 	cx, cy := sunArcPoint(nowHour, sunrise, sunset)
 	night := nowMin < sunrise || nowMin > sunset
 
+	if w.roomy() {
+		return roomySunHTML(w)
+	}
+
 	var b strings.Builder
 	b.WriteString(`<svg viewBox="0 0 720 190" preserveAspectRatio="xMidYMid meet" style="display:block;width:100%;max-width:500px;height:136px;margin:auto">`)
 	b.WriteString(`<path d="M10 150 A350 115 0 0 1 710 150" fill="none" stroke="#ffcf5c" stroke-width="2"/>`)

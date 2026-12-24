@@ -99,9 +99,10 @@ button.dtab.on{background:rgba(56,189,248,.22);border-color:rgba(56,189,248,.55)
 .heatlegend{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:10px}
 .heatlegend .grad{height:8px;flex:1;border-radius:4px}
 .heatlegend span{margin:0 4px}
-.sidebar-backdrop{position:absolute;inset:0;z-index:25;background:rgba(4,8,18,.52);cursor:pointer;animation:backdrop-fade-in .24s ease-out forwards}
-.sidebar{position:absolute;top:0;left:-310px;bottom:0;width:276px;z-index:30;background:rgba(10,14,24,.97);border-right:1px solid rgba(255,255,255,.16);padding:16px 14px;display:flex;flex-direction:column;gap:14px;visibility:hidden;pointer-events:none}
+.sidebar-backdrop{position:absolute;inset:0;z-index:25;background:rgba(4,8,18,.52);cursor:pointer}
+.sidebar{position:absolute;top:0;left:-310px;height:100vh;width:276px;z-index:30;background:rgba(10,14,24,.97);border-right:1px solid rgba(255,255,255,.16);padding:16px 14px;display:flex;flex-direction:column;gap:14px;visibility:hidden;pointer-events:none}
 .sidebar.open{left:0;visibility:visible;pointer-events:auto;animation:sidebar-slide-in .28s ease-out forwards}
+.sidebar.closing{left:0;visibility:visible;animation:sidebar-slide-out .18s ease-in forwards}
 .sb-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.12)}
 .sb-title{font-size:15px;font-weight:bold;letter-spacing:.02em;color:#f8fafc}
 button.sb-close{width:28px;height:28px;padding:0;border:none;background:transparent;border-radius:6px;font-size:14px;color:rgba(255,255,255,.78)}
@@ -131,6 +132,8 @@ func sidebarHTML(w *weather) string {
 	cls := "sidebar"
 	if w.SidebarOpen {
 		cls = "sidebar open"
+	} else if !w.closingAt.IsZero() {
+		cls = "sidebar closing"
 	}
 	fmt.Fprintf(&b, `<aside id="sidebar" class="%s">`, cls)
 	b.WriteString(`<div class="sb-head"><span class="sb-title">OwnWeather</span><button id="sidebar-close" class="sb-close" aria-label="Close sidebar">&#10005;</button></div>`)
@@ -260,10 +263,14 @@ func renderView(out io.Writer, data any) error {
 	f := w.forecast()
 	h := w.hourPoint()
 	zoomPct := w.appZoomPct()
-	fullCSS := scaleCSS(baseCSS+skyCSS(w)+conditionCSS(w)+motionCSS(w)+glassCSS(w)+aqiMapCSS(), zoomPct)
+	fullCSS := scaleCSS(baseCSS+skyCSS(w)+conditionCSS(w)+motionCSS(w)+glassCSS(w)+aqiMapCSS()+w.roomyCSS(), zoomPct)
 	zoomLabel := "Reset Zoom"
 	if zoomPct != 100 {
 		zoomLabel = fmt.Sprintf("Reset %d%%", zoomPct)
+	}
+	mapHTML := ""
+	if w.View == "aqi" {
+		mapHTML = aqiMapHTML(w, w.SelectedAQI)
 	}
 	v := NewWeatherView().
 		WithCSS(fullCSS).
@@ -276,7 +283,7 @@ func renderView(out io.Writer, data any) error {
 		WithSunArcHTML(sunArcHTML(w)).
 		WithDetailTabsHTML(detailTabsHTML(w)).
 		WithDetailsHTML(detailsHTML(w)).
-		WithAQIMapHTML(aqiMapHTML(w, w.SelectedAQI)).
+		WithAQIMapHTML(mapHTML).
 		WithSidebarHTML(sidebarHTML(w)).
 		WithIsAQIView(w.View == "aqi").
 		WithCityName(f.City.Name).
@@ -315,6 +322,8 @@ func newWeatherOpts(devtools, perf bool) (*weather, error) {
 
 func (w *weather) click(_ context.Context, b ownframe.Box) error {
 	id := b.ID
+	wasOpen := w.SidebarOpen
+	w.HoveredAQI = ""
 	switch {
 	case id == "sidebar-toggle":
 		w.SidebarOpen = !w.SidebarOpen
@@ -397,10 +406,15 @@ func (w *weather) click(_ context.Context, b ownframe.Box) error {
 			w.Playing = !w.Playing
 		}
 	}
-	w.page.SetData(w)
-	if w.tweenActive || (w.Playing && !w.Reduced) {
-		w.page.WantFrameIn(6 * time.Millisecond)
+	switch {
+	case w.SidebarOpen:
+		w.closingAt = time.Time{}
+	case wasOpen && !w.Reduced:
+		w.closingAt = time.Now()
 	}
+	w.page.SetData(w)
+	// Always ask for a frame: tick measures the new layout's stages.
+	w.page.WantFrameIn(6 * time.Millisecond)
 	return nil
 }
 
@@ -443,6 +457,18 @@ func (w *weather) animateToHour(target int) {
 }
 
 func (w *weather) tick(ctx context.Context) error {
+	closed := !w.closingAt.IsZero() && time.Since(w.closingAt) > 200*time.Millisecond
+	if closed {
+		w.closingAt = time.Time{}
+	}
+	if w.measureStages() || closed {
+		w.page.SetData(w)
+		w.page.WantFrameIn(6 * time.Millisecond)
+		return w.page.Redraw(ctx)
+	}
+	if !w.closingAt.IsZero() {
+		w.page.WantFrameIn(16 * time.Millisecond)
+	}
 	if w.tweenActive && !w.draggingSlider {
 		elapsed := time.Since(w.tweenStart)
 		t := float64(elapsed) / float64(w.tweenDur)
@@ -581,10 +607,10 @@ func (w *weather) hover(_ context.Context, _, next ownframe.Box) (bool, error) {
 	if w.View != "aqi" {
 		return false, nil
 	}
-	if !strings.HasPrefix(next.ID, "aqi-city-") {
-		return false, nil
+	hovered, _ := strings.CutPrefix(next.ID, "aqi-city-")
+	if hovered == next.ID {
+		hovered = ""
 	}
-	hovered := strings.TrimPrefix(next.ID, "aqi-city-")
 	if hovered == w.HoveredAQI {
 		return false, nil
 	}

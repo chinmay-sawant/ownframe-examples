@@ -46,7 +46,7 @@ func TestAQIGlobalCities(t *testing.T) {
 		categories[aqiCategory(c.AQI)] = true
 	}
 
-	wantForecast := map[string]int{"pune": 0, "london": 1, "reykjavik": 2}
+	wantForecast := map[string]int{"pune": 0, "london": 1, "reykjavik": 2, "stockholm": 3, "moscow": 4}
 	if len(forecastCities) != len(wantForecast) {
 		t.Fatalf("forecast cities = %v, want %v", forecastCities, wantForecast)
 	}

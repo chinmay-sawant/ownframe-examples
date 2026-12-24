@@ -66,6 +66,10 @@ type weather struct {
 	MapZoom        float64
 	AppZoom        int // percent: 70..150, default 100
 	ctrlDown       bool
+	closingAt      time.Time  // sidebar slide-out start
+	mapStage       [2]float64 // measured stage sizes, CSS px
+	sunStage       [2]float64
+	viewH          int
 	draggingSlider bool
 	dragMoved      bool
 	dragX          float64

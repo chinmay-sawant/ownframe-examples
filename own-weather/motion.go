@@ -44,8 +44,13 @@ func motionCSS(w *weather) string {
 @keyframes clouds-fade-in{from{opacity:0}to{opacity:1}}
 @keyframes clouds-fade-out{from{opacity:1}to{opacity:0}}
 @keyframes sidebar-slide-in{from{transform:translateX(-280px)}to{transform:translateX(0)}}
-@keyframes backdrop-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes sidebar-slide-out{from{transform:translateX(0)}to{transform:translateX(-280px)}}
+@keyframes aurora-sway{from{transform:translateX(-4%);opacity:.55}to{transform:translateX(4%);opacity:1}}
 `
+	// The open drawer dims the scene; holding it still keeps the slide smooth.
+	if w.SidebarOpen {
+		css += ".hero *{animation-play-state:paused!important}\n"
+	}
 	if w.Reduced {
 		css += ".scene *{animation:none!important;transition:none!important}\n"
 	} else if !w.Playing {
