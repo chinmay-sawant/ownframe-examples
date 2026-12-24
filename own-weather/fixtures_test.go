@@ -9,15 +9,15 @@ import (
 
 func TestFixtures(t *testing.T) {
 	data := fixtures()
-	if len(data) != 3 {
-		t.Fatalf("len(fixtures()) = %d, want 3", len(data))
+	if len(data) != 5 {
+		t.Fatalf("len(fixtures()) = %d, want 5", len(data))
 	}
 
-	wantNames := []string{"Pune", "London", "Reykjavik"}
-	wantTZ := []string{"IST (UTC+5:30)", "GMT (UTC+0)", "GMT (UTC+0)"}
-	wantSunrise := []int{365, 480, 660}
-	wantSunset := []int{1092, 960, 780}
-	wantUpdated := []string{"2026-12-18 17:30 IST", "2026-12-18 16:00 GMT", "2026-12-18 09:00 GMT"}
+	wantNames := []string{"Pune", "London", "Reykjavik", "Stockholm", "Moscow"}
+	wantTZ := []string{"IST (UTC+5:30)", "GMT (UTC+0)", "GMT (UTC+0)", "CET (UTC+1)", "MSK (UTC+3)"}
+	wantSunrise := []int{365, 480, 660, 524, 538}
+	wantSunset := []int{1092, 960, 780, 889, 958}
+	wantUpdated := []string{"2026-12-18 17:30 IST", "2026-12-18 16:00 GMT", "2026-12-18 09:00 GMT", "2026-12-18 14:00 CET", "2026-12-18 15:00 MSK"}
 	wantDays := []string{"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"}
 
 	validConditions := map[string]bool{

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"html"
 	"math"
+	"strconv"
 	"strings"
 )
 
@@ -117,7 +118,7 @@ func globalAQICities(w *weather) []AQICity {
 			ID: "stockholm", Name: "Stockholm", Country: "Sweden", Region: "Europe",
 			Lat: 59.33, Lon: 18.07, AQI: 22,
 			PM25: 4.9, PM10: 10.2, O3: 27.8, NO2: 8.5,
-			Dominant: "O3", ForecastIdx: -1,
+			Dominant: "O3", ForecastIdx: 3,
 		},
 		{
 			ID: "athens", Name: "Athens", Country: "Greece", Region: "Europe",
@@ -129,7 +130,7 @@ func globalAQICities(w *weather) []AQICity {
 			ID: "moscow", Name: "Moscow", Country: "Russia", Region: "Europe",
 			Lat: 55.75, Lon: 37.62, AQI: 64,
 			PM25: 18.2, PM10: 31.5, O3: 36.8, NO2: 28.4,
-			Dominant: "NO2", ForecastIdx: -1,
+			Dominant: "NO2", ForecastIdx: 4,
 		},
 		// Africa & Middle East
 		{
@@ -208,7 +209,11 @@ func globalAQICities(w *weather) []AQICity {
 			if idx >= 0 && idx < len(w.Data) {
 				hp := w.Data[idx].at(w.Hour)
 				if !hp.Missing && hp.AQI > 0 {
-					cities[i].AQI = hp.AQI
+					c := &cities[i]
+					k := float64(hp.AQI) / float64(c.AQI)
+					scale := func(v float64) float64 { return math.Round(v*k*10) / 10 }
+					c.PM25, c.PM10, c.O3, c.NO2 = scale(c.PM25), scale(c.PM10), scale(c.O3), scale(c.NO2)
+					c.AQI = hp.AQI
 				}
 			}
 		}
@@ -308,36 +313,26 @@ func aqiProject(lat, lon float64) (xPct, yPct float64) {
 	return xPct, yPct
 }
 
-func mapViewBox(zoom float64, centerLat, centerLon float64) (vx, vy, vw, vh float64) {
-	if zoom < 1.0 {
-		zoom = 1.0
+// mapView returns the visible part of the 1000x500 world for a stage with the
+// given width/height ratio. At zoom 1 the whole world is visible.
+func mapView(zoom, centerLat, centerLon, aspect float64) (vx, vy, vw, vh float64) {
+	zoom = math.Min(math.Max(zoom, 1), 3)
+	vw, vh = 1000, 1000/aspect
+	if aspect > 2 {
+		vw, vh = 500*aspect, 500
 	}
-	if zoom > 3.0 {
-		zoom = 3.0
+	vw, vh = vw/zoom, vh/zoom
+	cxPct, cyPct := 50.0, 50.0
+	if zoom > 1.001 {
+		cxPct, cyPct = aqiProject(centerLat, centerLon)
 	}
-	vw = 1000.0 / zoom
-	vh = 500.0 / zoom
-	if zoom <= 1.001 {
-		return 0, 0, 1000, 500
+	clamp := func(center, view, world float64) float64 {
+		if view >= world {
+			return (world - view) / 2
+		}
+		return math.Min(math.Max(center-view/2, 0), world-view)
 	}
-	cxPct, cyPct := aqiProject(centerLat, centerLon)
-	cx := cxPct * 10.0
-	cy := cyPct * 5.0
-	vx = cx - vw/2.0
-	vy = cy - vh/2.0
-	if vx < 0 {
-		vx = 0
-	}
-	if vy < 0 {
-		vy = 0
-	}
-	if vx+vw > 1000 {
-		vx = 1000 - vw
-	}
-	if vy+vh > 500 {
-		vy = 500 - vh
-	}
-	return vx, vy, vw, vh
+	return clamp(cxPct*10, vw, 1000), clamp(cyPct*5, vh, 500), vw, vh
 }
 
 // aqiMapCSS returns the Google-Maps dark-mode stylesheet for the global 2D AQI
@@ -350,7 +345,7 @@ func aqiMapCSS() string {
 .aqi-map-head h2{margin:0;font-size:15px;line-height:1.2;color:#f8fafc}
 .aqi-map-sub{font-size:11px;color:#94a3b8}
 .aqi-map-stage{position:relative;flex:1;min-height:240px;border-radius:10px;overflow:hidden;background:linear-gradient(180deg,#071324 0%,#0c1e36 50%,#071324 100%);border:1px solid rgba(148,163,184,0.22)}
-.world-svg{position:absolute;top:0;left:0;width:100%;height:100%;display:block;z-index:5}
+.world-svg{position:absolute;display:block;z-index:5}
 .map-layers{position:absolute;left:12px;top:12px;z-index:14;width:184px;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:3px 5px;border-radius:10px;background:rgba(16,26,44,0.94);border:1px solid rgba(148,163,184,0.38);white-space:nowrap}
 button.map-lbtn{height:24px;padding:0 10px;border:none;border-radius:7px;background:transparent;color:#cbd5e1;font:bold 11px/1 sans-serif;cursor:pointer;white-space:nowrap}
 button.map-lbtn:hover{background:rgba(255,255,255,0.12);color:#ffffff}
@@ -359,10 +354,10 @@ button.map-pin{position:absolute;transform:translate(-50%,-50%);width:28px;heigh
 button.map-pin:hover{border:2px solid #ffffff;z-index:12}
 button.map-pin.on{border:2.5px solid #ffffff;z-index:10}
 .map-pin .pin-num{display:block;line-height:1}
-.map-hud{position:absolute;left:10px;bottom:10px;z-index:14;max-width:58%;display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 10px;border-radius:10px;background:rgba(16,26,44,0.95);border:1px solid rgba(148,163,184,0.40);color:#f8fafc;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.map-hud{position:absolute;left:10px;bottom:10px;z-index:14;display:inline-flex;align-items:center;gap:8px;padding:6px 28px 6px 10px;border-radius:10px;background:rgba(16,26,44,0.95);border:1px solid rgba(148,163,184,0.40);color:#f8fafc;font-size:11px;white-space:nowrap;pointer-events:none}
 .map-hud-dot{width:9px;height:9px;border-radius:50%;flex:none}
 .map-hud-city{font-weight:bold;color:#ffffff;white-space:nowrap}
-.map-hud-meta{color:#cbd5e1;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.map-hud-meta{color:#cbd5e1;font-size:11px;white-space:nowrap}
 .map-zoom-bar{position:absolute;right:10px;bottom:10px;z-index:14;width:158px;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:3px 5px;border-radius:10px;background:rgba(20,32,52,0.96);border:1px solid rgba(148,163,184,0.45);white-space:nowrap}
 button.map-zbtn{height:24px;min-width:24px;flex:none;padding:0 6px;border:none;border-radius:6px;background:rgba(255,255,255,0.08);color:#ffffff;font:bold 12px/1 sans-serif;cursor:pointer;white-space:nowrap}
 button.map-zbtn:hover{background:rgba(56,189,248,0.32);color:#ffffff}
@@ -371,6 +366,7 @@ button.map-zbtn.reset{font-size:11px;color:#7dd3fc;flex:1;min-width:0}
 .aqi-heat-head{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#cbd5e1}
 .aqi-heat-grid{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px}
 .aqi-hcell{height:20px;border-radius:3px;display:flex;align-items:center;justify-content:center;font:bold 9px/1 sans-serif}
+.aqi-hcell.now{border:2px solid #ffffff}
 .aqi-legend{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;flex:none;font-size:10px;color:#94a3b8}
 .aqi-leg-item{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .aqi-leg-swatch{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
@@ -401,107 +397,108 @@ button.aqi-jump:hover{background:#0ea5e9;color:#ffffff}
 `
 }
 
-// Detailed Google-Maps dark-mode cartographic vector landmasses (1000x500 equirectangular).
-const worldLandPaths = `` +
-	// North America (Alaska, Canada, Hudson Bay, US, Baja, Florida, Central America)
-	`<path d="M 38,68 L 62,56 L 94,54 L 122,64 L 146,56 L 182,58 L 214,66 L 238,56 L 266,62 L 284,78 L 268,94 L 280,104 L 312,96 L 336,104 L 328,118 L 306,124 L 296,138 L 284,154 L 278,176 L 270,180 L 264,168 L 246,166 L 232,174 L 234,192 L 248,204 L 264,218 L 280,228 L 272,235 L 254,224 L 236,214 L 214,200 L 196,184 L 184,166 L 176,174 L 166,158 L 160,136 L 152,118 L 136,102 L 114,90 L 84,84 L 62,92 L 42,84 Z"/>` +
-	// Greenland
-	`<path d="M 336,30 L 372,20 L 420,22 L 444,38 L 432,58 L 404,76 L 374,90 L 354,82 L 342,64 L 328,44 Z"/>` +
-	// Baffin / Arctic islands
-	`<path d="M 278,38 L 308,36 L 322,52 L 304,64 L 280,54 Z"/>` +
-	// Iceland
-	`<path d="M 434,68 L 456,66 L 462,74 L 444,78 L 432,74 Z"/>` +
-	// Cuba & Caribbean
-	`<path d="M 262,188 L 284,190 L 292,196 L 274,196 Z"/>` +
-	// South America
-	`<path d="M 282,226 L 304,220 L 332,228 L 358,244 L 386,256 L 404,268 L 398,292 L 386,316 L 368,334 L 348,354 L 332,378 L 316,404 L 304,406 L 296,384 L 292,350 L 288,314 L 276,282 L 272,256 L 276,238 Z"/>` +
-	// Great Britain & Ireland
-	`<path d="M 484,114 L 494,104 L 492,90 L 502,88 L 506,104 L 502,116 L 488,118 Z"/>` +
-	`<path d="M 474,104 L 482,100 L 484,112 L 474,114 Z"/>` +
-	// Mainland Europe (Iberia, France, Italy, Balkans, Greece, Scandinavia, Baltics)
-	`<path d="M 474,146 L 474,132 L 486,126 L 498,128 L 504,118 L 518,112 L 526,104 L 522,86 L 542,64 L 566,54 L 584,58 L 574,78 L 560,92 L 568,100 L 586,84 L 604,68 L 636,60 L 668,62 L 668,116 L 642,124 L 614,132 L 586,136 L 574,146 L 562,148 L 558,136 L 544,130 L 538,144 L 528,144 L 522,130 L 506,132 L 496,144 L 482,150 Z"/>` +
-	// Africa
-	`<path d="M 474,162 L 498,152 L 528,150 L 552,160 L 576,162 L 594,166 L 604,188 L 618,210 L 642,216 L 634,238 L 618,256 L 612,282 L 602,312 L 584,338 L 562,348 L 548,334 L 538,302 L 532,268 L 524,242 L 502,238 L 478,234 L 456,214 L 452,190 L 460,174 Z"/>` +
-	// Madagascar
-	`<path d="M 634,284 L 642,294 L 634,320 L 624,316 L 626,294 Z"/>` +
-	// Asia (Middle East, Arabia, India, Siberia, China, Korea, SE Asia, Kamchatka)
-	`<path d="M 578,142 L 612,136 L 638,126 L 668,116 L 668,62 L 716,50 L 768,44 L 824,44 L 878,48 L 932,54 L 984,66 L 972,82 L 948,96 L 936,114 L 924,96 L 906,86 L 888,104 L 874,124 L 864,140 L 856,154 L 842,146 L 836,166 L 822,188 L 806,204 L 792,224 L 786,246 L 776,240 L 774,218 L 764,202 L 750,192 L 732,204 L 714,230 L 702,212 L 692,188 L 672,178 L 656,186 L 644,174 L 654,192 L 626,214 L 608,200 L 598,176 L 584,158 Z"/>` +
-	// Sri Lanka
-	`<path d="M 722,226 L 728,232 L 724,238 L 718,234 Z"/>` +
-	// Japan
-	`<path d="M 886,124 L 898,128 L 894,144 L 882,158 L 866,164 L 864,156 L 878,144 Z"/>` +
-	// Taiwan & Philippines
-	`<path d="M 836,182 L 842,186 L 838,194 L 834,190 Z"/>` +
-	`<path d="M 836,204 L 846,208 L 850,226 L 840,228 L 834,214 Z"/>` +
-	// Sumatra, Java, Borneo, New Guinea
-	`<path d="M 766,238 L 786,258 L 796,268 L 788,272 L 768,252 Z"/>` +
-	`<path d="M 796,270 L 824,272 L 826,278 L 798,276 Z"/>` +
-	`<path d="M 804,242 L 826,236 L 828,258 L 808,260 Z"/>` +
-	`<path d="M 868,258 L 904,264 L 916,278 L 896,280 L 870,268 Z"/>` +
-	// Australia & Tasmania
-	`<path d="M 818,312 L 846,294 L 876,284 L 896,286 L 914,306 L 926,332 L 914,354 L 890,358 L 866,342 L 842,344 L 820,342 Z"/>` +
-	`<path d="M 898,366 L 908,366 L 906,374 L 898,374 Z"/>` +
-	// New Zealand
-	`<path d="M 976,346 L 990,354 L 972,380 L 962,374 L 972,358 Z"/>` +
-	// Antarctica subtle southern ice shelf
-	`<path d="M 60,486 L 220,478 L 380,484 L 540,476 L 720,482 L 880,478 L 960,488 L 960,500 L 60,500 Z"/>`
+// svgMaxSide is the engine's inline SVG raster cap: a larger SVG is drawn
+// from a downscaled bitmap, and is sized by that bitmap, not by CSS percents.
+const svgMaxSide = 1024
 
-const worldInteriorBorders = `` +
-	// US-Canada, US-Mexico
-	`<path d="M 156,118 L 236,118 L 274,126 L 298,122"/>` +
-	`<path d="M 176,160 L 216,166 L 236,174"/>` +
-	// Brazil / South America dividers
-	`<path d="M 304,244 L 348,256 L 352,318 L 328,334"/>` +
-	`<path d="M 294,296 L 336,304"/>` +
-	// Europe / Russia / Asia dividers
-	`<path d="M 556,96 L 566,132"/>` +
-	`<path d="M 606,84 L 614,128"/>` +
-	`<path d="M 668,72 L 668,142 L 732,146 L 788,132 L 856,124"/>` +
-	`<path d="M 684,166 L 716,164 L 744,186"/>` +
-	// Africa regional dividers
-	`<path d="M 466,196 L 598,196"/>` +
-	`<path d="M 538,196 L 546,276 L 588,286"/>`
+type mapShape struct {
+	d                      string
+	minX, minY, maxX, maxY float64
+}
 
-func buildWorldSVG(cities []AQICity, vx, vy, vw, vh float64) string {
-	_ = cities
-	var b strings.Builder
-	fmt.Fprintf(&b, `<svg class="world-svg" viewBox="%g %g %g %g" preserveAspectRatio="none" aria-hidden="true">`, vx, vy, vw, vh)
-	b.WriteString(`<rect x="0" y="0" width="1000" height="500" fill="#091628"/>`)
-	// Subtle cartographic graticule.
-	b.WriteString(`<g stroke="#12243d" stroke-width="0.65">`)
-	for lon := -150; lon <= 150; lon += 30 {
-		x := float64(lon+180) / 360.0 * 1000.0
-		fmt.Fprintf(&b, `<line x1="%.1f" y1="0" x2="%.1f" y2="500"/>`, x, x)
+func mapShapes(paths string) []mapShape {
+	var out []mapShape
+	for _, p := range strings.SplitAfter(paths, "/>") {
+		if p == "" {
+			continue
+		}
+		s := mapShape{d: p, minX: 1000, minY: 500}
+		nums := strings.FieldsFunc(p, func(r rune) bool { return (r < '0' || r > '9') && r != '.' && r != '-' })
+		for i := 0; i+1 < len(nums); i += 2 {
+			x, errX := strconv.ParseFloat(nums[i], 64)
+			y, errY := strconv.ParseFloat(nums[i+1], 64)
+			if errX != nil || errY != nil {
+				continue
+			}
+			s.minX, s.maxX = math.Min(s.minX, x), math.Max(s.maxX, x)
+			s.minY, s.maxY = math.Min(s.minY, y), math.Max(s.maxY, y)
+		}
+		out = append(out, s)
 	}
-	for lat := -60; lat <= 60; lat += 30 {
-		y := float64(90-lat) / 180.0 * 500.0
-		if lat == 0 {
-			fmt.Fprintf(&b, `<line x1="0" y1="%.1f" x2="1000" y2="%.1f" stroke="#1b3456" stroke-width="0.9"/>`, y, y)
-		} else {
-			fmt.Fprintf(&b, `<line x1="0" y1="%.1f" x2="1000" y2="%.1f"/>`, y, y)
+	return out
+}
+
+// buildWorldSVG draws the view of the world over a stage of the given pixel
+// size, as tiles small enough to rasterize sharp. Pins use the same view.
+func buildWorldSVG(stageW, stageH, vx, vy, vw, vh float64) string {
+	var b strings.Builder
+	land, borders := mapShapes(worldLandPaths), mapShapes(worldInteriorBorders)
+	k := stageW / vw
+	cols, rows := int(math.Ceil(stageW/svgMaxSide)), int(math.Ceil(stageH/svgMaxSide))
+	tw, th := math.Ceil(stageW/float64(cols)), math.Ceil(stageH/float64(rows))
+	for row := range rows {
+		for col := range cols {
+			px, py := float64(col)*tw, float64(row)*th
+			// The tile's window in world units, padded for stroke width.
+			x0, y0 := vx+px/k, vy+py/k
+			x1, y1 := x0+tw/k, y0+th/k
+			group := func(attrs string, shapes []mapShape) {
+				b.WriteString(`<g ` + attrs + `>`)
+				for _, s := range shapes {
+					if s.maxX >= x0-2 && s.minX <= x1+2 && s.maxY >= y0-2 && s.minY <= y1+2 {
+						b.WriteString(s.d)
+					}
+				}
+				b.WriteString(`</g>`)
+			}
+			fmt.Fprintf(&b, `<svg class="world-svg" viewBox="0 0 %.0f %.0f" preserveAspectRatio="none" aria-hidden="true" style="left:%.0fpx;top:%.0fpx;width:%.0fpx;height:%.0fpx">`, tw, th, px, py, tw, th)
+			fmt.Fprintf(&b, `<rect x="0" y="0" width="%.0f" height="%.0f" fill="#091628"/>`, tw, th)
+			fmt.Fprintf(&b, `<g transform="translate(%.2f %.2f) scale(%.4f)">`, -x0*k, -y0*k, k)
+			b.WriteString(`<g stroke="#12243d" stroke-width="0.65">`)
+			for lon := -150; lon <= 150; lon += 30 {
+				x := float64(lon+180) / 360.0 * 1000.0
+				fmt.Fprintf(&b, `<line x1="%.1f" y1="0" x2="%.1f" y2="500"/>`, x, x)
+			}
+			for lat := -60; lat <= 60; lat += 30 {
+				y := float64(90-lat) / 180.0 * 500.0
+				fmt.Fprintf(&b, `<line x1="0" y1="%.1f" x2="1000" y2="%.1f"/>`, y, y)
+			}
+			b.WriteString(`</g>`)
+			group(`fill="#2a4260"`, land) // no coast stroke: it tripled raster time
+			group(`fill="none" stroke="#47688c" stroke-width="0.45"`, borders)
+			b.WriteString(`<g fill="#35567c" font-size="9" font-family="sans-serif" letter-spacing="2.5" text-anchor="middle">`)
+			b.WriteString(`<text x="115" y="218">PACIFIC OCEAN</text>`)
+			b.WriteString(`<text x="415" y="200">ATLANTIC OCEAN</text>`)
+			b.WriteString(`<text x="720" y="318">INDIAN OCEAN</text>`)
+			b.WriteString(`</g></g></svg>`)
 		}
 	}
-	b.WriteString(`</g>`)
-	// Coastal bathymetry shelf glow (Google Maps / Mapbox dark-mode style).
-	b.WriteString(`<g fill="none" stroke="#122b49" stroke-width="7" stroke-linejoin="round">`)
-	b.WriteString(worldLandPaths)
-	b.WriteString(`</g>`)
-	// Detailed dark-mode landmasses with crisp coastal outline.
-	b.WriteString(`<g fill="#1d2d40" stroke="#3c5674" stroke-width="1.1" stroke-linejoin="round">`)
-	b.WriteString(worldLandPaths)
-	b.WriteString(`</g>`)
-	// Subtle interior country/region borders.
-	b.WriteString(`<g fill="none" stroke="#2c415c" stroke-width="0.7" stroke-dasharray="3,2">`)
-	b.WriteString(worldInteriorBorders)
-	b.WriteString(`</g>`)
-	// Subtle cartographic ocean labels.
-	b.WriteString(`<g fill="#2b4566" font-size="10" font-family="sans-serif" letter-spacing="2.5" text-anchor="middle">`)
-	b.WriteString(`<text x="115" y="218">PACIFIC OCEAN</text>`)
-	b.WriteString(`<text x="415" y="196">ATLANTIC OCEAN</text>`)
-	b.WriteString(`<text x="720" y="318">INDIAN OCEAN</text>`)
-	b.WriteString(`</g>`)
-	b.WriteString(`</svg>`)
 	return b.String()
+}
+
+// layerColor colors a station by the selected layer's EPA breakpoints.
+func layerColor(c AQICity, layer string) (val int, bg, fg string) {
+	var v float64
+	var limits []float64
+	switch layer {
+	case "pm25":
+		v, limits = c.PM25, []float64{12, 35.4, 55.4, 150.4, 250.4}
+	case "o3":
+		v, limits = c.O3, []float64{54, 70, 85, 105, 200}
+	default:
+		return c.AQI, aqiColor(c.AQI), aqiTextColor(c.AQI)
+	}
+	level := 25
+	for _, l := range limits {
+		if v <= l {
+			break
+		}
+		level += 50
+		if level > 225 {
+			level += 50
+		}
+	}
+	return int(math.Round(v)), aqiColor(level), aqiTextColor(level)
 }
 
 func selectAQICity(cities []AQICity, w *weather, selectedID string) AQICity {
@@ -570,7 +567,11 @@ func aqiMapHTML(w *weather, selectedID string) string {
 			layer = w.AQILayer
 		}
 	}
-	vx, vy, vw, vh := mapViewBox(zoom, sel.Lat, sel.Lon)
+	stageW, stageH := 1000.0, 500.0
+	if w != nil && w.mapStage[0] > 0 && w.mapStage[1] > 0 {
+		stageW, stageH = w.mapStage[0], w.mapStage[1]
+	}
+	vx, vy, vw, vh := mapView(zoom, sel.Lat, sel.Lon, stageW/stageH)
 
 	var b strings.Builder
 	b.WriteString(`<div class="aqi-view">`)
@@ -582,8 +583,8 @@ func aqiMapHTML(w *weather, selectedID string) string {
 	fmt.Fprintf(&b, `<span class="aqi-map-sub">%d monitoring stations · hover or click a station</span>`, len(cities))
 	b.WriteString(`</div>`)
 
-	b.WriteString(`<div class="aqi-map-stage">`)
-	b.WriteString(buildWorldSVG(cities, vx, vy, vw, vh))
+	b.WriteString(`<div id="aqi-map-stage" class="aqi-map-stage">`)
+	b.WriteString(buildWorldSVG(stageW, stageH, vx, vy, vw, vh))
 
 	// Top-left layer switcher (AQI / PM2.5 / Ozone).
 	b.WriteString(`<div class="map-layers">`)
@@ -613,15 +614,7 @@ func aqiMapHTML(w *weather, selectedID string) string {
 		if c.ID == sel.ID {
 			cls = "map-pin on"
 		}
-		val := c.AQI
-		switch layer {
-		case "pm25":
-			val = int(math.Round(c.PM25))
-		case "o3":
-			val = int(math.Round(c.O3))
-		}
-		bg := aqiColor(c.AQI)
-		fg := aqiTextColor(c.AQI)
+		val, bg, fg := layerColor(c, layer)
 		tip := fmt.Sprintf("%s, %s — AQI %d (%s)", c.Name, c.Country, c.AQI, aqiCategory(c.AQI))
 		fmt.Fprintf(&b,
 			`<button id="aqi-city-%s" class="%s" title="%s" aria-label="%s" style="left:%.2f%%;top:%.2f%%;background:%s;color:%s">`+
@@ -688,8 +681,12 @@ func aqiMapHTML(w *weather, selectedID string) string {
 	fmt.Fprintf(&b, `<div class="aqi-heat-head"><span>24h AQI heat map — %s</span><span>Low %d · High %d</span></div>`, html.EscapeString(sel.Name), loAQI, hiAQI)
 	b.WriteString(`<div class="aqi-heat-grid">`)
 	for hr, v := range hist {
-		fmt.Fprintf(&b, `<div class="aqi-hcell" title="%02d:00 AQI %d (%s)" style="background:%s;color:%s">%d</div>`,
-			hr, v, html.EscapeString(aqiCategory(v)), aqiColor(v), aqiTextColor(v), v)
+		cls := "aqi-hcell"
+		if w != nil && hr == normalizeHour(w.Hour) {
+			cls = "aqi-hcell now"
+		}
+		fmt.Fprintf(&b, `<div class="%s" title="%02d:00 AQI %d (%s)" style="background:%s;color:%s">%d</div>`,
+			cls, hr, v, html.EscapeString(aqiCategory(v)), aqiColor(v), aqiTextColor(v), v)
 	}
 	b.WriteString(`</div></div>`)
 
@@ -704,6 +701,16 @@ func aqiMapHTML(w *weather, selectedID string) string {
 		{"Unhealthy 151-200", "#ef4444"},
 		{"Very Unhealthy 201-300", "#a855f7"},
 		{"Hazardous 301+", "#be123c"},
+	}
+	switch layer {
+	case "pm25":
+		for i, l := range []string{"0-12", "12-35", "35-55", "55-150", "150-250", "250+"} {
+			legend[i].label = "PM2.5 " + l
+		}
+	case "o3":
+		for i, l := range []string{"0-54", "55-70", "71-85", "86-105", "106-200", "200+"} {
+			legend[i].label = "O3 " + l
+		}
 	}
 	b.WriteString(`<div class="aqi-legend">`)
 	for _, item := range legend {

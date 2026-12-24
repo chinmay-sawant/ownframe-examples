@@ -48,39 +48,39 @@ func fixtures() []Forecast {
 			Updated: "2026-12-18 16:00 GMT",
 			Stale:   true,
 			Hours: []HourPoint{
-				{Hour: 0, TempC: 7, Condition: "rain", Precip: 70, WindKmh: 28, WindDir: "SW", Humidity: 88, UV: 0, AQI: 45},
-				{Hour: 1, TempC: 6.5, Condition: "rain", Precip: 65, WindKmh: 26, WindDir: "SW", Humidity: 90, UV: 0, AQI: 42},
-				{Hour: 2, TempC: 6, Condition: "rain", Precip: 60, WindKmh: 24, WindDir: "W", Humidity: 91, UV: 0, AQI: 40},
-				{Hour: 3, TempC: 6, Condition: "fog", Precip: 10, WindKmh: 12, WindDir: "W", Humidity: 95, UV: 0, AQI: 38},
-				{Hour: 4, TempC: 5.5, Condition: "fog", Precip: 5, WindKmh: 10, WindDir: "NW", Humidity: 96, UV: 0, AQI: 36},
-				{Hour: 5, TempC: 5, Condition: "fog", Precip: 5, WindKmh: 8, WindDir: "NW", Humidity: 94, UV: 0, AQI: 35},
-				{Hour: 6, TempC: 5, Condition: "cloudy", Precip: 10, WindKmh: 12, WindDir: "W", Humidity: 90, UV: 0, AQI: 38},
-				{Hour: 7, TempC: 5.5, Condition: "fog", Precip: 15, WindKmh: 9, WindDir: "W", Humidity: 92, UV: 0, AQI: 40},
-				{Hour: 8, TempC: 6, Condition: "rain", Precip: 40, WindKmh: 16, WindDir: "SW", Humidity: 85, UV: 0, AQI: 44},
-				{Hour: 9, TempC: 7, Condition: "rain", Precip: 55, WindKmh: 20, WindDir: "SW", Humidity: 82, UV: 0.6, AQI: 48},
-				{Hour: 10, TempC: 8, Condition: "cloudy", Precip: 30, WindKmh: 18, WindDir: "W", Humidity: 78, UV: 1, AQI: 52},
-				{Hour: 11, TempC: 9, Condition: "rain", Precip: 45, WindKmh: 22, WindDir: "SW", Humidity: 76, UV: 1.4, AQI: 55},
-				{Hour: 12, TempC: 9.5, Condition: "cloudy", Precip: 25, WindKmh: 20, WindDir: "W", Humidity: 74, UV: 1.8, AQI: 58},
-				{Hour: 13, TempC: 10, Condition: "rain", Precip: 50, WindKmh: 24, WindDir: "SW", Humidity: 80, UV: 1.2, AQI: 55},
-				{Hour: 14, TempC: 9.5, Condition: "fog", Precip: 20, WindKmh: 14, WindDir: "W", Humidity: 86, UV: 0.8, AQI: 50},
-				{Hour: 15, TempC: 8.5, Condition: "rain", Precip: 60, WindKmh: 26, WindDir: "NW", Humidity: 88, UV: 0.4, AQI: 47},
-				{Hour: 16, TempC: 8, Condition: "cloudy", Precip: 35, WindKmh: 20, WindDir: "NW", Humidity: 84, UV: 0, AQI: 45},
-				{Hour: 17, TempC: 7.5, Condition: "rain", Precip: 65, WindKmh: 24, WindDir: "NW", Humidity: 90, UV: 0, AQI: 43},
-				{Hour: 18, TempC: 7, Condition: "fog", Precip: 20, WindKmh: 16, WindDir: "N", Humidity: 93, UV: 0, AQI: 41},
-				{Hour: 19, TempC: 6.5, Condition: "rain", Precip: 55, WindKmh: 22, WindDir: "N", Humidity: 89, UV: 0, AQI: 39},
-				{Hour: 20, TempC: 6, Condition: "cloudy", Precip: 30, WindKmh: 18, WindDir: "NE", Humidity: 85, UV: 0, AQI: 38},
-				{Hour: 21, TempC: 6, Condition: "fog", Precip: 10, WindKmh: 12, WindDir: "NE", Humidity: 91, UV: 0, AQI: 36},
-				{Hour: 22, TempC: 5.5, Condition: "cloudy", Precip: 15, WindKmh: 14, WindDir: "E", Humidity: 88, UV: 0, AQI: 35},
-				{Hour: 23, TempC: 5.5, Condition: "rain", Precip: 40, WindKmh: 16, WindDir: "E", Humidity: 87, UV: 0, AQI: 34},
+				{Hour: 0, TempC: 1, Condition: "snow", Precip: 70, WindKmh: 28, WindDir: "SW", Humidity: 88, UV: 0, AQI: 45},
+				{Hour: 1, TempC: 0.5, Condition: "snow", Precip: 65, WindKmh: 26, WindDir: "SW", Humidity: 90, UV: 0, AQI: 42},
+				{Hour: 2, TempC: 0, Condition: "snow", Precip: 60, WindKmh: 24, WindDir: "W", Humidity: 91, UV: 0, AQI: 40},
+				{Hour: 3, TempC: 0, Condition: "fog", Precip: 10, WindKmh: 12, WindDir: "W", Humidity: 95, UV: 0, AQI: 38},
+				{Hour: 4, TempC: -0.5, Condition: "fog", Precip: 5, WindKmh: 10, WindDir: "NW", Humidity: 96, UV: 0, AQI: 36},
+				{Hour: 5, TempC: -1, Condition: "fog", Precip: 5, WindKmh: 8, WindDir: "NW", Humidity: 94, UV: 0, AQI: 35},
+				{Hour: 6, TempC: -1, Condition: "cloudy", Precip: 10, WindKmh: 12, WindDir: "W", Humidity: 90, UV: 0, AQI: 38},
+				{Hour: 7, TempC: -0.5, Condition: "fog", Precip: 15, WindKmh: 9, WindDir: "W", Humidity: 92, UV: 0, AQI: 40},
+				{Hour: 8, TempC: 0, Condition: "rain", Precip: 40, WindKmh: 16, WindDir: "SW", Humidity: 85, UV: 0, AQI: 44},
+				{Hour: 9, TempC: 1, Condition: "rain", Precip: 55, WindKmh: 20, WindDir: "SW", Humidity: 82, UV: 0.6, AQI: 48},
+				{Hour: 10, TempC: 2, Condition: "cloudy", Precip: 30, WindKmh: 18, WindDir: "W", Humidity: 78, UV: 1, AQI: 52},
+				{Hour: 11, TempC: 3, Condition: "rain", Precip: 45, WindKmh: 22, WindDir: "SW", Humidity: 76, UV: 1.4, AQI: 55},
+				{Hour: 12, TempC: 3.5, Condition: "cloudy", Precip: 25, WindKmh: 20, WindDir: "W", Humidity: 74, UV: 1.8, AQI: 58},
+				{Hour: 13, TempC: 4, Condition: "rain", Precip: 50, WindKmh: 24, WindDir: "SW", Humidity: 80, UV: 1.2, AQI: 55},
+				{Hour: 14, TempC: 3.5, Condition: "fog", Precip: 20, WindKmh: 14, WindDir: "W", Humidity: 86, UV: 0.8, AQI: 50},
+				{Hour: 15, TempC: 2.5, Condition: "rain", Precip: 60, WindKmh: 26, WindDir: "NW", Humidity: 88, UV: 0.4, AQI: 47},
+				{Hour: 16, TempC: 2, Condition: "cloudy", Precip: 35, WindKmh: 20, WindDir: "NW", Humidity: 84, UV: 0, AQI: 45},
+				{Hour: 17, TempC: 1.5, Condition: "snow", Precip: 65, WindKmh: 24, WindDir: "NW", Humidity: 90, UV: 0, AQI: 43},
+				{Hour: 18, TempC: 1, Condition: "fog", Precip: 20, WindKmh: 16, WindDir: "N", Humidity: 93, UV: 0, AQI: 41},
+				{Hour: 19, TempC: 0.5, Condition: "snow", Precip: 55, WindKmh: 22, WindDir: "N", Humidity: 89, UV: 0, AQI: 39},
+				{Hour: 20, TempC: 0, Condition: "cloudy", Precip: 30, WindKmh: 18, WindDir: "NE", Humidity: 85, UV: 0, AQI: 38},
+				{Hour: 21, TempC: 0, Condition: "fog", Precip: 10, WindKmh: 12, WindDir: "NE", Humidity: 91, UV: 0, AQI: 36},
+				{Hour: 22, TempC: -0.5, Condition: "cloudy", Precip: 15, WindKmh: 14, WindDir: "E", Humidity: 88, UV: 0, AQI: 35},
+				{Hour: 23, TempC: -0.5, Condition: "snow", Precip: 40, WindKmh: 16, WindDir: "E", Humidity: 87, UV: 0, AQI: 34},
 			},
 			Days: []DayForecast{
-				{Day: "Mon", HiC: 10, LoC: 6, Condition: "rain", Precip: 70},
-				{Day: "Tue", HiC: 9, LoC: 5, Condition: "fog", Precip: 20},
-				{Day: "Wed", HiC: 11, LoC: 7, Condition: "rain", Precip: 60},
-				{Day: "Thu", HiC: 8, LoC: 5, Condition: "cloudy", Precip: 30},
-				{Day: "Fri", HiC: 10, LoC: 6, Condition: "rain", Precip: 55},
-				{Day: "Sat", HiC: 9, LoC: 5, Condition: "fog", Precip: 15},
-				{Day: "Sun", HiC: 11, LoC: 6, Condition: "cloudy", Precip: 25},
+				{Day: "Mon", HiC: 4, LoC: 0, Condition: "snow", Precip: 70},
+				{Day: "Tue", HiC: 3, LoC: -1, Condition: "fog", Precip: 20},
+				{Day: "Wed", HiC: 5, LoC: 1, Condition: "snow", Precip: 60},
+				{Day: "Thu", HiC: 2, LoC: -1, Condition: "cloudy", Precip: 30},
+				{Day: "Fri", HiC: 4, LoC: 0, Condition: "rain", Precip: 55},
+				{Day: "Sat", HiC: 3, LoC: -1, Condition: "fog", Precip: 15},
+				{Day: "Sun", HiC: 5, LoC: 0, Condition: "cloudy", Precip: 25},
 			},
 		},
 		{
@@ -123,5 +123,28 @@ func fixtures() []Forecast {
 				{Day: "Sun", HiC: 0, LoC: -4, Condition: "snow", Precip: 55},
 			},
 		},
+		snowCity(City{ID: "stockholm", Name: "Stockholm", TZ: "CET (UTC+1)", Sunrise: 524, Sunset: 889}, "2026-12-18 14:00 CET", -5, 22),
+		snowCity(City{ID: "moscow", Name: "Moscow", TZ: "MSK (UTC+3)", Sunrise: 538, Sunset: 958}, "2026-12-18 15:00 MSK", -11, 64),
 	}
+}
+
+// snowCity builds a winter fixture around a base temperature and AQI.
+func snowCity(city City, updated string, baseC float64, aqi int) Forecast {
+	conds := [...]string{"snow", "snow", "snow", "cloudy", "clear", "snow", "snow", "cloudy"}
+	f := Forecast{City: city, Updated: updated}
+	for h := 0; h < 24; h++ {
+		c := conds[(h/2+len(city.ID))%len(conds)]
+		precip := 10.0
+		if c == "snow" {
+			precip = float64(45 + h*7%40)
+		}
+		warm := float64(6-max(h-13, 13-h)/2) / 2
+		f.Hours = append(f.Hours, HourPoint{Hour: h, TempC: baseC + warm, Condition: c, Precip: precip,
+			WindKmh: float64(10 + h*5%18), WindDir: "N", Humidity: 78 + h%10, AQI: aqi + h%5})
+	}
+	for i, d := range []string{"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"} {
+		c := conds[(i+len(city.ID))%len(conds)]
+		f.Days = append(f.Days, DayForecast{Day: d, HiC: baseC + float64(3+i%3), LoC: baseC - float64(i%4), Condition: c, Precip: float64(20 + i*9%50)})
+	}
+	return f
 }

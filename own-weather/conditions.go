@@ -49,6 +49,9 @@ func conditionCSS(w *weather) string {
 		".snow{overflow:hidden}" +
 		".snow span{position:absolute;top:0;border-radius:50%;background:rgba(255,255,255,.92);animation:snow-fall-a 8s linear infinite}" +
 		".snow span.b{animation-name:snow-fall-b}" +
+		".snow .snowbank{position:absolute;left:0;right:0;bottom:0;height:30px;background:radial-gradient(ellipse 18% 60% at 12% 100%,rgba(240,247,255,.95),transparent 75%),radial-gradient(ellipse 24% 45% at 38% 100%,rgba(228,238,250,.9),transparent 75%),radial-gradient(ellipse 20% 70% at 67% 100%,rgba(240,247,255,.95),transparent 75%),radial-gradient(ellipse 22% 50% at 92% 100%,rgba(228,238,250,.9),transparent 75%),linear-gradient(transparent 60%,rgba(230,240,252,.4))}" +
+		".aurora{animation:aurora-sway 9s ease-in-out infinite alternate;background:radial-gradient(ellipse 30% 55% at 28% 30%,rgba(70,240,170,.38),transparent 70%),radial-gradient(ellipse 26% 45% at 52% 42%,rgba(90,210,255,.26),transparent 70%)}" +
+		".aurora.two{animation-duration:13s;animation-direction:alternate-reverse;background:radial-gradient(ellipse 28% 50% at 68% 28%,rgba(80,250,150,.34),transparent 70%),radial-gradient(ellipse 22% 40% at 82% 45%,rgba(180,120,255,.28),transparent 70%)}" +
 		".fog{background:linear-gradient(180deg,transparent 12%,rgba(232,238,244,.42) 30%,rgba(210,220,232,.28) 48%,transparent 68%),linear-gradient(180deg,transparent 38%,rgba(238,243,248,.36) 56%,rgba(214,224,234,.22) 74%,transparent 92%);filter:blur(4px);animation:fog-slide 14s ease-in-out infinite alternate}" +
 		".storm{background:linear-gradient(180deg,rgba(22,28,44,.62),rgba(38,44,62,.38) 55%,rgba(22,28,44,.18))}" +
 		".lightning{background:rgba(255,251,220,.8);animation:lightning-flash 3.2s linear infinite}"
@@ -104,31 +107,42 @@ func rainDropsHTML() string {
 	return b.String()
 }
 
-// snowflakesHTML renders randomized individual snowflakes (deterministic
-// LCG): varied size, opacity, fall duration and delay, alternating drift
-// direction — no repeating tile pattern.
+// snowflakesHTML renders deterministic snow in three depth layers (small and
+// slow far away, large and fast up close) over a drift along the bottom.
 func snowflakesHTML() string {
 	state := uint32(0x85EBCA6B)
 	next := func() uint32 { state = state*1664525 + 1013904223; return state >> 8 }
+	layers := []struct {
+		count, size, spread int
+		alpha, dur          float64
+	}{
+		{70, 2, 2, 0.45, 10},
+		{45, 4, 2, 0.70, 6.5},
+		{18, 7, 4, 0.85, 4},
+	}
 	var b strings.Builder
-	for i := 0; i < 48; i++ {
-		left := float64(next()%990) / 10
-		size := 2 + next()%4
-		if next()%12 == 0 {
-			size = 6
-		}
-		opacity := 0.45 + float64(next()%55)/100
-		dur := 5 + float64(next()%60)/10
-		delay := float64(next()%110) / 10
-		class := "span"
-		_ = class
-		if i%2 == 0 {
-			fmt.Fprintf(&b, `<span style="left:%.1f%%;width:%dpx;height:%dpx;opacity:%.2f;animation-duration:%.1fs;animation-delay:-%.1fs"></span>`, left, size, size, opacity, dur, delay)
-		} else {
-			fmt.Fprintf(&b, `<span class="b" style="left:%.1f%%;width:%dpx;height:%dpx;opacity:%.2f;animation-duration:%.1fs;animation-delay:-%.1fs"></span>`, left, size, size, opacity, dur, delay)
+	b.WriteString(`<div class="snowbank"></div>`)
+	for _, l := range layers {
+		for i := 0; i < l.count; i++ {
+			left := float64(next()%990) / 10
+			size := l.size + int(next())%l.spread
+			opacity := l.alpha + float64(next()%15)/100
+			dur := l.dur + float64(next()%35)/10
+			delay := float64(next()%140) / 10
+			class := ""
+			if i%2 == 1 {
+				class = ` class="b"`
+			}
+			fmt.Fprintf(&b, `<span%s style="left:%.1f%%;width:%dpx;height:%dpx;opacity:%.2f;animation-duration:%.1fs;animation-delay:-%.1fs"></span>`, class, left, size, size, opacity, dur, delay)
 		}
 	}
 	return b.String()
+}
+
+// hasAurora reports whether a northern city shows aurora on this night.
+func hasAurora(city, cond, phase string) bool {
+	north := city == "reykjavik" || city == "stockholm"
+	return north && phase == "night" && (cond == "clear" || cond == "cloudy")
 }
 
 func hasCloudsLayer(cond string) bool {
@@ -149,6 +163,10 @@ func conditionHTML(w *weather) string {
 	prevHasClouds := w.PrevCondition != "" && hasCloudsLayer(w.PrevCondition)
 	curHasClouds := hasCloudsLayer(cond)
 	var b strings.Builder
+	city := w.forecast().City
+	if hasAurora(city.ID, cond, dayPhase(normalizeHour(w.Hour), city.Sunrise, city.Sunset)) {
+		b.WriteString(`<div class="layer aurora"></div><div class="layer aurora two"></div>`)
+	}
 	for _, layer := range layers {
 		if layer == "lightning" && (cond != "storm" || !w.Playing || w.Reduced) {
 			continue

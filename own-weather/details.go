@@ -48,6 +48,19 @@ func aqiCategory(aqi int) string {
 	}
 }
 
+func aqiAdvice(aqi int) string {
+	switch {
+	case aqi <= 50:
+		return "Enjoy outdoors"
+	case aqi <= 100:
+		return "Fine for most"
+	case aqi <= 150:
+		return "Sensitive: ease off"
+	default:
+		return "Limit time outside"
+	}
+}
+
 func uvCategory(uv float64) string {
 	switch {
 	case uv < 3:
@@ -156,6 +169,7 @@ func detailsHTML(w *weather) string {
 			fmt.Sprintf(`<div class="dtile"><span>Pressure</span><strong>%d hPa · %s</strong></div>`, press, trend) +
 			fmt.Sprintf(`<div class="dtile"><span>Visibility</span><strong>%.1f km</strong></div>`, vis) +
 			fmt.Sprintf(`<div class="dtile"><span>Cloud cover</span><strong>%d%%</strong></div>`, clouds) +
+			fmt.Sprintf(`<div class="dtile"><span>Moon</span><strong>%s</strong></div>`, moonPhaseName(h.Hour)) +
 			`</div>`
 	case "air":
 		// Find matching AQI city metrics if available, otherwise derive from hourly AQI.
@@ -175,16 +189,18 @@ func detailsHTML(w *weather) string {
 			fmt.Sprintf(`<div class="dtile"><span>PM10</span><strong>%.1f µg/m³</strong></div>`, pm10) +
 			fmt.Sprintf(`<div class="dtile"><span>Ozone (O3)</span><strong>%.1f ppb</strong></div>`, o3) +
 			fmt.Sprintf(`<div class="dtile"><span>NO2</span><strong>%.1f ppb</strong></div>`, no2) +
+			fmt.Sprintf(`<div class="dtile"><span>Health advice</span><strong>%s</strong></div>`, aqiAdvice(h.AQI)) +
 			`</div>`
 	default:
 		dir := strings.ToUpper(strings.TrimSpace(h.WindDir))
-		svg := fmt.Sprintf(`<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px"><path d="M12 2 L20 21 L12 16 L4 21 Z" fill="currentColor" transform="rotate(%d 12 12)"/></svg>`, windDirectionDeg(h.WindDir))
+		svg := fmt.Sprintf(`<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px"><path d="M12 2 L20 21 L12 16 L4 21 Z" fill="#7dd3fc" transform="rotate(%d 12 12)"/></svg>`, windDirectionDeg(h.WindDir))
 		return `<div class="details">` +
 			fmt.Sprintf(`<div class="dtile"><span>Wind</span><strong>%s %s · %.0f km/h</strong></div>`, svg, dir, h.WindKmh) +
 			fmt.Sprintf(`<div class="dtile"><span>Humidity</span><strong>Humidity: %d%%</strong></div>`, h.Humidity) +
 			fmt.Sprintf(`<div class="dtile"><span>UV index</span><strong>UV index: %.0f (%s)</strong></div>`, h.UV, uvCategory(h.UV)) +
 			fmt.Sprintf(`<div class="dtile"><span>Air quality</span><strong>Air quality: %d (%s)</strong></div>`, h.AQI, aqiCategory(h.AQI)) +
 			fmt.Sprintf(`<div class="dtile"><span>Precipitation</span><strong>Precipitation: %.0f%%</strong></div>`, h.Precip) +
+			fmt.Sprintf(`<div class="dtile"><span>Feels like</span><strong>%d°%s</strong></div>`, convertTemp(feelsLikeC(h.TempC, h.WindKmh, h.Humidity), w.Unit), w.Unit) +
 			`</div>`
 	}
 }
